@@ -913,6 +913,7 @@ def main():
     summary = flag_exploratory(summary)
     summary_path = out_dir / "summary.json"
     summary_path.write_text(json.dumps(summary, indent=2))
+    (out_dir / "DONE").write_text(f"{evaluator_stamp}\n")
 
     if rs is not None:
         rs.artifact(summary_path)
