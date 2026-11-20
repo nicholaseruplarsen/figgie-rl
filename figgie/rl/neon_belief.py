@@ -144,7 +144,10 @@ _FLOW_CACHE: dict[str, tuple] = {}
 
 def load_flow_encoder(path: str | Path) -> tuple:
     """Load a trained flow GRU + head from disk: (gru, head, mu, sd, mask_kind, residual, residual_base)."""
-    key = str(Path(path).resolve())
+    p = Path(path)
+    if not p.is_absolute() and not p.exists():
+        p = Path(__file__).resolve().parents[2] / p
+    key = str(p.resolve())
     if key not in _FLOW_CACHE:
         import torch
 

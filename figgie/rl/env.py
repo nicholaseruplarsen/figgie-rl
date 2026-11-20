@@ -75,7 +75,8 @@ class FiggieEnv:
         if len(g.trades) > n0 and g.trades[-1].buyer == self.seat and act[0] in (LIFT, BID):
             self.lifts += 1
             if self.lift_alpha:
-                self.bonus = self.lift_alpha * max(0.0, eb(self.feat.counts, s, jn) - g.trades[-1].price)
+                lv = self.feat.lift_value(s, jn) if hasattr(self.feat, "lift_value") else eb(self.feat.counts, s, jn)
+                self.bonus = self.lift_alpha * max(0.0, lv - g.trades[-1].price)
 
     def step(self, a: int):
         phi0 = self.phi
