@@ -1,0 +1,28 @@
+{
+ "games": [
+  0,
+  300
+ ],
+ "seeds": [
+  50000,
+  50300
+ ],
+ "record": "/home/nicholas/compute-jobs/geoff-f06149dd/work/nets/none_s0.pt",
+ "ppo": "/home/nicholas/compute-jobs/geoff-f06149dd/work/nets/gru_s0.pt",
+ "enc": "/home/nicholas/compute-jobs/geoff-f06149dd/work/enc/encoder.pt",
+ "deal": 274,
+ "deal_seed": 50274,
+ "goal": 0,
+ "cross_tick": 116,
+ "rule": "sup p(goal) < 0.4 at tick 40, > 0.8 at tick 239, stays > 0.5 from tick nearest 120",
+ "n_candidates": 73,
+ "acc_last": {
+  "random": 48.67,
+  "ppo": 41.67,
+  "sup": 77.0,
+  "input": 50.33
+ },
+ "sup_head_acc_last": 78.0,
+ "cc_acc_last": 42.0,
+ "T": 240
+}
