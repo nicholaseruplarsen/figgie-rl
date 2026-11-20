@@ -16,10 +16,17 @@ Tests rival mechanisms:
 from __future__ import annotations
 
 import argparse
+import gc
+import hashlib
 import json
 import os
+import platform
+import shutil
+import socket
 import sys
 import time
+import uuid
+from datetime import datetime, timezone
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -88,6 +95,101 @@ class _FlowRecorderAgent:
         m = torch.from_numpy(legal_mask(obs)).unsqueeze(0)
         logits, _, self.h = self.net.step(x69, self.h, m)
         return decode(int(logits.argmax(-1)))
+
+
+class _SimpleRSRun:
+    """Pure-stdlib rsrun/1 directory writer so compute-01 jobs never lose tracking if rsrun isn't installed."""
+
+    def __init__(self, project, name, config, out_dir: Path, *, predictions=None, seed=None, tags=None, links=None, ticket=None):
+        self.dir = Path(out_dir)
+        self.dir.mkdir(parents=True, exist_ok=True)
+        (self.dir / "artifacts").mkdir(exist_ok=True)
+        self.run_id = uuid.uuid4().hex[:16]
+        self._t0 = time.time()
+        code = {"repo": "figgie-rl", "commit": "unknown", "dirty": False, "on_remote": False}
+        prov_f = ROOT / "PROVENANCE.json"
+        if prov_f.exists():
+            code = json.loads(prov_f.read_text())
+        else:
+            from provenance import provenance as _prov
+            p = _prov(script="scripts/neon_e1_voi.py")
+            code = {
+                "repo": "figgie-rl",
+                "remote": "origin",
+                "remote_url": "https://github.com/nicholaseruplarsen/figgie-rl.git",
+                "commit": p["code_commit"],
+                "branch": "neon-figgie",
+                "dirty": bool(p["dirty"]),
+                "on_remote": False,
+            }
+        self.meta = {
+            "schema": "rsrun/1",
+            "run_id": self.run_id,
+            "project": project,
+            "name": name,
+            "started": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "status": "running",
+            "backfill": False,
+            "ticket": ticket,
+            "experiment": None,
+            "kind": None,
+            "code": code,
+            "env": {"python": sys.version.split()[0], "platform": platform.platform(), "machine": socket.gethostname()},
+            "data": {},
+            "evaluator": None,
+            "seed": seed,
+            "predictions": list(predictions or []),
+            "config": dict(config or {}),
+            "summary": {},
+            "artifacts": [],
+            "links": {k: str(v) for k, v in (links or {}).items() if v},
+            "tags": {k: str(v) for k, v in (tags or {}).items() if v is not None},
+        }
+        self._fp = open(self.dir / "metrics.jsonl", "a")
+        self._write()
+
+    def _write(self):
+        tmp = self.dir / "run.json.tmp"
+        tmp.write_text(json.dumps(self.meta, indent=1, default=str) + "\n")
+        tmp.replace(self.dir / "run.json")
+
+    def log(self, values: dict, step: int | None = None):
+        row = {"step": step, "t": round(time.time() - self._t0, 3)}
+        for k, v in values.items():
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and np.isfinite(v):
+                row[k] = float(v)
+        self._fp.write(json.dumps(row) + "\n")
+        self._fp.flush()
+
+    def artifact(self, path: str | Path, name: str | None = None):
+        src = Path(path)
+        dst = self.dir / "artifacts" / (name or src.name)
+        if src.resolve() != dst.resolve():
+            shutil.copy2(src, dst)
+        sha = hashlib.sha256(dst.read_bytes()).hexdigest()
+        self.meta["artifacts"].append({"path": str(dst.relative_to(self.dir)), "sha256": sha, "bytes": dst.stat().st_size})
+        self._write()
+
+    def finish(self, summary: dict | None = None, status: str = "finished"):
+        self.meta["summary"] = {**self.meta["summary"], **(summary or {})}
+        self.meta["status"] = status
+        self.meta["ended"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self.meta["wall_s"] = round(time.time() - self._t0, 1)
+        self._fp.close()
+        self._write()
+
+
+def _init_rsrun(project, name, config, out_dir: Path, **kw):
+    if os.environ.get("FIGGIE_RSRUN") != "1":
+        return None
+    try:
+        if Path("/home/nicholas/trackinizer-platform/packages/rsrun").exists():
+            sys.path.insert(0, "/home/nicholas/trackinizer-platform/packages/rsrun")
+        import rsrun
+
+        return rsrun.init(project, name, config=config, out=out_dir, repo=str(ROOT), **kw)
+    except Exception:
+        return _SimpleRSRun(project, name, config, out_dir, **kw)
 
 
 def _record_chunk(job):
@@ -181,34 +283,25 @@ def train_flow_gru(
         torch.nn.init.zeros_(head.bias)
     opt = torch.optim.Adam(list(gru.parameters()) + list(head.parameters()), lr=3e-3, weight_decay=1e-4)
 
-    rs = None
-    if os.environ.get("FIGGIE_RSRUN") == "1" and rs_parent_dir is not None:
-        sys.path.insert(0, "/home/nicholas/trackinizer-platform/packages/rsrun")
-        try:
-            import rsrun
-
-            rs = rsrun.init(
-                "tsinghua/figgie-neon/voi-law",
-                f"enc-{name}",
-                config=dict(
-                    encoder=name,
-                    every_tick=every_tick,
-                    opp_only=opp_only,
-                    residual=residual,
-                    placebo=placebo,
-                    hidden=hidden,
-                    epochs=epochs,
-                    n_train=len(tr_idx),
-                    n_val=len(va_idx),
-                ),
-                seed=0,
-                out=rs_parent_dir / f"rsrun_enc_{name}",
-                repo=str(ROOT),
-                tags={"rs.title": f"Neon-E1 flow encoder: {name}"},
-                links={"post": kb_post},
-            )
-        except Exception as e:
-            print(f"[enc-{name}] rsrun off: {e}", file=sys.stderr, flush=True)
+    rs = _init_rsrun(
+        "tsinghua/figgie-neon/voi-law",
+        f"enc-{name}",
+        dict(
+            encoder=name,
+            every_tick=every_tick,
+            opp_only=opp_only,
+            residual=residual,
+            placebo=placebo,
+            hidden=hidden,
+            epochs=epochs,
+            n_train=len(tr_idx),
+            n_val=len(va_idx),
+        ),
+        rs_parent_dir / f"rsrun_enc_{name}",
+        seed=0,
+        tags={"rs.title": f"Neon-E1 flow encoder: {name}"},
+        links={"post": kb_post},
+    ) if rs_parent_dir is not None else None
 
     Xn_tr = torch.from_numpy(Xn[tr_idx])
     LP_tr = torch.from_numpy(log_p_cc[tr_idx])
@@ -473,12 +566,12 @@ def bootstrap_law_params(
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--train-games", type=int, default=10000)
-    ap.add_argument("--test-games", type=int, default=3000)
-    ap.add_argument("--voi-games", type=int, default=2000)
-    ap.add_argument("--plugin-games", type=int, default=3000)
-    ap.add_argument("--epochs", type=int, default=25)
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--train-games", type=int, default=6000)
+    ap.add_argument("--test-games", type=int, default=2000)
+    ap.add_argument("--voi-games", type=int, default=1500)
+    ap.add_argument("--plugin-games", type=int, default=2000)
+    ap.add_argument("--epochs", type=int, default=20)
+    ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--device", default="auto", help="auto|cpu|cuda (for the 6 small GRU encoders)")
     ap.add_argument("--ckpt", default=str(ROOT / "checkpoints/ppo_v2.pt"))
     ap.add_argument("--out", required=True)
@@ -496,91 +589,83 @@ def main():
     print(f"[Neon-E1] workers={a.workers} device={dev} train={a.train_games} test={a.test_games} "
           f"voi={a.voi_games} plugin={a.plugin_games}", flush=True)
 
-    rs = None
-    if os.environ.get("FIGGIE_RSRUN") == "1":
-        sys.path.insert(0, "/home/nicholas/trackinizer-platform/packages/rsrun")
-        try:
-            import rsrun
-
-            preds = [p for p in a.predictions.split(",") if p]
-            rs = rsrun.init(
-                "tsinghua/figgie-neon/voi-law",
-                os.environ.get("FIGGIE_RUN_NAME", "neon-e1-voi-and-chasm"),
-                config=dict(
-                    train_games=a.train_games,
-                    test_games=a.test_games,
-                    voi_games=a.voi_games,
-                    plugin_games=a.plugin_games,
-                    epochs=a.epochs,
-                    tables=",".join(ALL_TABLES),
-                    actors=",".join(ACTORS),
-                ),
-                predictions=preds,
-                seed=200000,
-                out=out_dir / "rsrun",
-                repo=str(ROOT),
-                ticket=os.environ.get("COMPUTE_JOB"),
-                tags={"rs.title": "Neon-E1 confirmatory: VoI scaling law V(I, t_rev) & Belief-to-Action Chasm"},
-                links={"post": a.kb_post},
-            )
-        except Exception as e:
-            print(f"[Neon-E1] rsrun off: {e}", file=sys.stderr, flush=True)
+    preds = [p for p in a.predictions.split(",") if p]
+    rs = _init_rsrun(
+        "tsinghua/figgie-neon/voi-law",
+        os.environ.get("FIGGIE_RUN_NAME", "neon-e1-voi-and-chasm"),
+        dict(
+            train_games=a.train_games,
+            test_games=a.test_games,
+            voi_games=a.voi_games,
+            plugin_games=a.plugin_games,
+            epochs=a.epochs,
+            tables=",".join(ALL_TABLES),
+            actors=",".join(ACTORS),
+        ),
+        out_dir / "rsrun",
+        predictions=preds,
+        seed=200000,
+        ticket=os.environ.get("COMPUTE_JOB"),
+        tags={"rs.title": "Neon-E1 confirmatory: VoI scaling law V(I, t_rev) & Belief-to-Action Chasm"},
+        links={"post": a.kb_post},
+    )
 
     # ------------------------------------------------------------------
-    # PART A: Record trajectories, analytic baselines, train 6 flow GRUs
+    # PART A: Stream one table at a time (keeps peak RAM < 1.5 GB on compute-01)
     # ------------------------------------------------------------------
     t_a = time.time()
-    tr_data, te_data = {}, {}
-    analytic = {}
+    enc_by_table = {
+        "T_probe": [
+            ("armB_probe", dict(every_tick=False, opp_only=False, residual=False, placebo=False)),
+            ("every_probe", dict(every_tick=True, opp_only=False, residual=True, placebo=False)),
+        ],
+        "T_eval": [
+            ("every_eval", dict(every_tick=True, opp_only=False, residual=True, placebo=False)),
+            ("every_eval_opponly", dict(every_tick=True, opp_only=True, residual=True, placebo=False)),
+            ("placebo_eval", dict(every_tick=True, opp_only=False, residual=True, placebo=True)),
+        ],
+        "T_heldout": [
+            ("every_heldout", dict(every_tick=True, opp_only=False, residual=True, placebo=False)),
+        ],
+    }
+    enc_paths: dict[str, Path] = {}
+    enc_train_info = {}
     for table in ALL_TABLES:
-        print(f"[Part A] Recording {table} ({a.train_games} train + {a.test_games} test)...", flush=True)
+        print(f"[Part A] Recording {table} train ({a.train_games} games)...", flush=True)
         X_tr, y_tr, _ = record_table(table, a.ckpt, 200_000, a.train_games, a.workers)
-        X_te, y_te, h0_te = record_table(table, a.ckpt, 210_000, a.test_games, a.workers)
-        tr_data[table] = (X_tr, y_tr)
-        te_data[table] = (X_te, y_te)
-        # Analytic baselines on test games
+        for ename, kw in enc_by_table[table]:
+            print(f"[Part A] Training encoder {ename} on {table} ({kw})...", flush=True)
+            epath = enc_dir / f"{ename}.pt"
+            enc_train_info[ename] = train_flow_gru(
+                ename, X_tr, y_tr, epath, epochs=a.epochs, device=dev, rs_parent_dir=out_dir, kb_post=a.kb_post, **kw
+            )
+            enc_paths[ename] = epath
+            print(f"  done {ename}: {enc_train_info[ename]['last']}", flush=True)
+        del X_tr, y_tr
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
+    # Open-loop information arrival curves + analytic baselines, streaming one test table at a time
+    analytic = {}
+    openloop: dict[str, dict] = {t: {} for t in ALL_TABLES}
+    for tbl in ALL_TABLES:
+        print(f"[Part A] Recording {tbl} open-loop test ({a.test_games} games)...", flush=True)
+        X_te, y_te, h0_te = record_table(tbl, a.ckpt, 210_000, a.test_games, a.workers)
         p_hand = np.array([goal_posterior(h) for h in h0_te], dtype=np.float64)
         p_hand_seq = np.repeat(p_hand[:, None, :], X_te.shape[1], axis=1)
         p_cc_seq = X_te[:, :, 45:49].astype(np.float64)
-        analytic[table] = dict(
+        analytic[tbl] = dict(
             hand_only=eval_probs_by_tick(p_hand_seq, y_te),
             card_count=eval_probs_by_tick(p_cc_seq, y_te),
         )
         print(
-            f"  {table} analytic t=120/239: hand={analytic[table]['hand_only']['120']['acc']}% "
-            f"({analytic[table]['hand_only']['120']['mi_bits']}b) | "
-            f"cc_t120={analytic[table]['card_count']['120']['acc']}% ({analytic[table]['card_count']['120']['mi_bits']}b) | "
-            f"cc_t239={analytic[table]['card_count']['239']['acc']}% ({analytic[table]['card_count']['239']['mi_bits']}b)",
+            f"  {tbl} analytic t=120/239: hand={analytic[tbl]['hand_only']['120']['acc']}% "
+            f"({analytic[tbl]['hand_only']['120']['mi_bits']}b) | "
+            f"cc_t120={analytic[tbl]['card_count']['120']['acc']}% ({analytic[tbl]['card_count']['120']['mi_bits']}b) | "
+            f"cc_t239={analytic[tbl]['card_count']['239']['acc']}% ({analytic[tbl]['card_count']['239']['mi_bits']}b)",
             flush=True,
         )
-
-    enc_specs = [
-        ("armB_probe", "T_probe", dict(every_tick=False, opp_only=False, residual=False, placebo=False)),
-        ("every_probe", "T_probe", dict(every_tick=True, opp_only=False, residual=True, placebo=False)),
-        ("every_eval", "T_eval", dict(every_tick=True, opp_only=False, residual=True, placebo=False)),
-        ("every_eval_opponly", "T_eval", dict(every_tick=True, opp_only=True, residual=True, placebo=False)),
-        ("every_heldout", "T_heldout", dict(every_tick=True, opp_only=False, residual=True, placebo=False)),
-        ("placebo_eval", "T_eval", dict(every_tick=True, opp_only=False, residual=True, placebo=True)),
-    ]
-    enc_paths: dict[str, Path] = {}
-    enc_train_info = {}
-    for ename, tbl, kw in enc_specs:
-        print(f"[Part A] Training encoder {ename} on {tbl} ({kw})...", flush=True)
-        epath = enc_dir / f"{ename}.pt"
-        X_tr, y_tr = tr_data[tbl]
-        enc_train_info[ename] = train_flow_gru(
-            ename, X_tr, y_tr, epath, epochs=a.epochs, device=dev, rs_parent_dir=out_dir, kb_post=a.kb_post, **kw
-        )
-        enc_paths[ename] = epath
-        print(f"  done {ename}: {enc_train_info[ename]['last']}", flush=True)
-
-    # Free training arrays before VoI/plug-in simulation
-    del tr_data
-
-    # Open-loop information arrival curves across all 3 test tables
-    openloop: dict[str, dict] = {t: {} for t in ALL_TABLES}
-    for tbl in ALL_TABLES:
-        X_te, y_te = te_data[tbl]
         for ename, epath in enc_paths.items():
             openloop[tbl][ename] = eval_encoder_openloop(epath, X_te, y_te, device=dev)
             if rs is not None and (
@@ -597,7 +682,6 @@ def main():
                         },
                         step=tk,
                     )
-        # Also log analytic card_count & hand_only curves to tracker
         if rs is not None:
             for tk in CHECK_TICKS:
                 rs.log(
@@ -608,7 +692,8 @@ def main():
                     },
                     step=tk,
                 )
-    del te_data
+        del X_te, y_te, h0_te, p_hand, p_hand_seq, p_cc_seq
+        gc.collect()
 
     # Compact info summary with delta_mi over card_count
     info_summary = {}
