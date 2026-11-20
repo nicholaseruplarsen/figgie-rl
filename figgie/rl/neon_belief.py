@@ -105,6 +105,16 @@ class CardCountProvider:
         return goal_posterior(counts)
 
 
+class HandOnlyProvider:
+    """Exact zero-selection-bias initial-hand Bayes posterior P(goal | initial_hand)."""
+
+    def reset(self, obs) -> None:
+        self.p = goal_posterior(tuple(obs.initial_hand))
+
+    def __call__(self, obs, counts: tuple) -> tuple[float, float, float, float]:
+        return self.p
+
+
 class NoisyChannelProvider:
     """Exact 4-ary symmetric channel of mutual information `mi_bits` revealed at tick `t_rev`,
     Bayes-fused with card-counting posterior. Monotonically coupled across mi_bits per (deal_seed, seat)."""
@@ -133,7 +143,7 @@ _FLOW_CACHE: dict[str, tuple] = {}
 
 
 def load_flow_encoder(path: str | Path) -> tuple:
-    """Load a trained flow GRU + head from disk: (gru, head, mu, sd, mask_kind, residual)."""
+    """Load a trained flow GRU + head from disk: (gru, head, mu, sd, mask_kind, residual, residual_base)."""
     key = str(Path(path).resolve())
     if key not in _FLOW_CACHE:
         import torch
@@ -152,26 +162,31 @@ def load_flow_encoder(path: str | Path) -> tuple:
             d["sd"].numpy().astype(np.float32),
             str(mask_kind),
             bool(d.get("residual", False)),
+            str(d.get("residual_base", "card_count")),
         )
     return _FLOW_CACHE[key]
 
 
 class FlowGRUProvider:
     """Causal per-tick goal-suit posterior from a frozen supervised flow GRU + linear head.
-    If trained with residual=True, outputs softmax(log(p_count) + head(h_t))."""
+    If trained with residual=True, outputs softmax(log(p_base) + head(h_t)) where p_base is
+    either exact initial-hand posterior ('hand') or card-counting ('card_count')."""
 
     def __init__(self, encoder_path: str | Path):
         self.path = str(encoder_path)
-        self.gru, self.head, self.mu, self.sd, self.mask_kind, self.residual = load_flow_encoder(self.path)
+        self.gru, self.head, self.mu, self.sd, self.mask_kind, self.residual, self.residual_base = load_flow_encoder(self.path)
         self.mask = FEATURE_MASKS.get(self.mask_kind)
         self.feat: FlowFeaturizer | None = None
         self.h = None
+        self._log_p_hand = None
 
     def reset(self, obs) -> None:
         import torch
 
         self.feat = FlowFeaturizer(obs)
         self.h = torch.zeros(1, 1, self.gru.hidden_size)
+        p_h = np.clip(np.array(goal_posterior(tuple(obs.initial_hand)), dtype=np.float32), 1e-6, 1.0)
+        self._log_p_hand = torch.from_numpy(np.log(p_h))
 
     def __call__(self, obs, counts: tuple) -> tuple[float, float, float, float]:
         import torch
@@ -185,8 +200,11 @@ class FlowGRUProvider:
             out, self.h = self.gru(torch.from_numpy(xn).view(1, 1, -1), self.h)
             logits = self.head(out[0, 0])
             if self.residual:
-                p_cc = np.clip(np.array(goal_posterior(counts), dtype=np.float32), 1e-6, 1.0)
-                logits = logits + torch.from_numpy(np.log(p_cc))
+                if self.residual_base == "hand":
+                    logits = logits + self._log_p_hand
+                else:
+                    p_cc = np.clip(np.array(goal_posterior(counts), dtype=np.float32), 1e-6, 1.0)
+                    logits = logits + torch.from_numpy(np.log(p_cc))
             probs = torch.softmax(logits, dim=-1).numpy()
         return (float(probs[0]), float(probs[1]), float(probs[2]), float(probs[3]))
 

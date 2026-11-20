@@ -44,6 +44,7 @@ from figgie.rl.neon_belief import (  # noqa: E402
     TABLES,
     CardCountProvider,
     FlowGRUProvider,
+    HandOnlyProvider,
     load_ppo_cached,
     play_one_crn,
     score_belief_log,
@@ -187,6 +188,7 @@ def train_masked_gru(
     name: str,
     X: np.ndarray,
     y: np.ndarray,
+    hands0: list,
     out_path: Path,
     *,
     mask_kind: str = "opponly",
@@ -200,7 +202,9 @@ def train_masked_gru(
     track: str = "tsinghua/figgie-neon/e2a-ablation",
 ) -> dict:
     torch.manual_seed(0)
-    log_p_cc = np.log(np.clip(X[:, :, 45:49], 1e-6, 1.0)).astype(np.float32)
+    # Exact zero-selection-bias Bayes prior: log P(goal | initial_hand), broadcast across all ticks
+    p_hand = np.array([goal_posterior(h) for h in hands0], dtype=np.float32)
+    log_p_hand = np.repeat(np.log(np.clip(p_hand, 1e-6, 1.0))[:, None, :], X.shape[1], axis=1)
     X_raw = X[np.random.default_rng(0).permutation(len(y))] if placebo else X
     mask = FEATURE_MASKS[mask_kind]
     X_use = X_raw * mask[None, None, :] if mask is not None else X_raw
@@ -222,18 +226,18 @@ def train_masked_gru(
     rs = _init_rsrun(
         track,
         f"enc-{name}",
-        dict(encoder=name, mask_kind=mask_kind, placebo=placebo, hidden=hidden, epochs=epochs, n_train=len(tr_idx)),
+        dict(encoder=name, mask_kind=mask_kind, placebo=placebo, residual_base="hand", hidden=hidden, epochs=epochs, n_train=len(tr_idx)),
         rs_parent_dir / f"rsrun_enc_{name}",
         seed=0,
-        tags={"rs.title": f"Neon-E2a flow encoder: {name} ({mask_kind})"},
+        tags={"rs.title": f"Neon-E2a flow encoder: {name} ({mask_kind}, hand-prior residual)"},
         links={"post": kb_post},
     ) if rs_parent_dir is not None else None
 
     Xn_tr = torch.from_numpy(Xn[tr_idx])
-    LP_tr = torch.from_numpy(log_p_cc[tr_idx])
+    LP_tr = torch.from_numpy(log_p_hand[tr_idx])
     Y_tr = torch.from_numpy(y[tr_idx])
     Xn_va = torch.from_numpy(Xn[va_idx]).to(dev)
-    LP_va = torch.from_numpy(log_p_cc[va_idx]).to(dev)
+    LP_va = torch.from_numpy(log_p_hand[va_idx]).to(dev)
     Y_va = torch.from_numpy(y[va_idx]).to(dev)
 
     with torch.no_grad():
@@ -293,6 +297,7 @@ def train_masked_gru(
             mask_kind=mask_kind,
             opp_only=(mask_kind == "opponly"),
             residual=True,
+            residual_base="hand",
             placebo=placebo,
             best_epoch=best_epoch,
         ),
@@ -300,11 +305,11 @@ def train_masked_gru(
     )
     if rs is not None:
         rs.finish(summary={"best_epoch": best_epoch, "best_val_loss": round(best_val, 4), "ckpt_path": str(out_path)})
-    return dict(name=name, mask_kind=mask_kind, placebo=placebo, best_epoch=best_epoch, best_val_loss=round(best_val, 4), last=last_row)
+    return dict(name=name, mask_kind=mask_kind, placebo=placebo, residual_base="hand", best_epoch=best_epoch, best_val_loss=round(best_val, 4), last=last_row)
 
 
 @torch.no_grad()
-def eval_openloop_masked(enc_path: Path, X: np.ndarray, y: np.ndarray, device: str = "cpu") -> dict:
+def eval_openloop_masked(enc_path: Path, X: np.ndarray, y: np.ndarray, hands0: list, device: str = "cpu") -> dict:
     d = torch.load(enc_path, map_location="cpu", weights_only=True)
     dev = torch.device(device)
     gru = torch.nn.GRU(d["in_dim"], d["hidden"], batch_first=True).to(dev).eval()
@@ -312,20 +317,26 @@ def eval_openloop_masked(enc_path: Path, X: np.ndarray, y: np.ndarray, device: s
     gru.load_state_dict(d["gru"]); head.load_state_dict(d["head"])
     mu, sd = d["mu"].numpy().astype(np.float32), d["sd"].numpy().astype(np.float32)
     mask = FEATURE_MASKS[d["mask_kind"]]
-    log_p_cc = np.log(np.clip(X[:, :, 45:49], 1e-6, 1.0)).astype(np.float32)
+    p_hand = np.array([goal_posterior(h) for h in hands0], dtype=np.float32)
+    log_p_base = np.repeat(np.log(np.clip(p_hand, 1e-6, 1.0))[:, None, :], X.shape[1], axis=1)
     X_use = X * mask[None, None, :] if mask is not None else X
     Xn = ((X_use - mu) / sd).astype(np.float32)
     probs = []
     for b in range(0, len(Xn), 256):
         out, _ = gru(torch.from_numpy(Xn[b : b + 256]).to(dev))
-        logits = head(out) + torch.from_numpy(log_p_cc[b : b + 256]).to(dev)
+        logits = head(out) + torch.from_numpy(log_p_base[b : b + 256]).to(dev)
         probs.append(torch.softmax(logits, dim=-1).cpu().numpy())
     return eval_probs_by_tick(np.concatenate(probs, axis=0), y)
 
 
 def _plugin_worker(job):
-    actor, table, enc_path, deal_seed, ckpt = job
-    pf = (lambda d, s: CardCountProvider()) if enc_path is None else (lambda d, s: FlowGRUProvider(enc_path))
+    actor, table, arm_tag, enc_path, deal_seed, ckpt = job
+    if arm_tag == "hand_only":
+        pf = lambda d, s: HandOnlyProvider()  # noqa: E731
+    elif arm_tag == "card_count":
+        pf = lambda d, s: CardCountProvider()  # noqa: E731
+    else:
+        pf = lambda d, s: FlowGRUProvider(enc_path)  # noqa: E731
     return play_one_crn(actor, pf, table, deal_seed, ppo_ckpt=ckpt, record_ticks=CHECK_TICKS)
 
 
@@ -401,16 +412,16 @@ def main():
     ]
     for tbl, rec_kind, specs in rec_plan:
         print(f"[E2a Part A] Recording {tbl} x rec={rec_kind} ({a.train_games} train)...", flush=True)
-        X_tr, y_tr, _, _, _, _ = record_table(tbl, rec_kind, a.ckpt, train_s, a.train_games, a.workers)
+        X_tr, y_tr, _, h0_tr, _, _ = record_table(tbl, rec_kind, a.ckpt, train_s, a.train_games, a.workers)
         for ename, mk, pl in specs:
             ep = enc_dir / f"{ename}.pt"
             enc_train[ename] = train_masked_gru(
-                ename, X_tr, y_tr, ep, mask_kind=mk, placebo=pl, epochs=a.epochs, device=dev,
+                ename, X_tr, y_tr, h0_tr, ep, mask_kind=mk, placebo=pl, epochs=a.epochs, device=dev,
                 rs_parent_dir=None if a.pilot else out_dir, kb_post=a.kb_post, track=track,
             )
             enc_paths[ename] = ep
             print(f"  done {ename}: best_ep={enc_train[ename]['best_epoch']} val={enc_train[ename]['best_val_loss']} {enc_train[ename]['last']}", flush=True)
-        del X_tr, y_tr
+        del X_tr, y_tr, h0_tr
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
@@ -430,11 +441,22 @@ def main():
         X_te, y_te, gsizes, h0_te, cl_te, lb_viol = record_table(tbl, "PPOv2", a.ckpt, test_s, a.test_games, a.workers)
         cc_audit[tbl] = audit_card_counter(X_te, y_te, gsizes, h0_te, cl_te, lb_viol)
         p_cc_seq = X_te[:, :, 45:49].astype(np.float64)
+        p_hand_seq = np.repeat(np.array([goal_posterior(h) for h in h0_te], dtype=np.float64)[:, None, :], X_te.shape[1], axis=1)
         cc_curve = eval_probs_by_tick(p_cc_seq, y_te)
-        openloop[tbl] = {"card_count": cc_curve, "encoders": {}, "delta_mi_over_cc": {}}
+        hand_curve = eval_probs_by_tick(p_hand_seq, y_te)
+        openloop[tbl] = {
+            "hand_only": hand_curve,
+            "card_count": cc_curve,
+            "encoders": {},
+            "delta_mi_over_hand": {},
+            "delta_mi_over_cc": {},
+        }
         for ename in table_encs[tbl]:
-            ev = eval_openloop_masked(enc_paths[ename], X_te, y_te, device=dev)
+            ev = eval_openloop_masked(enc_paths[ename], X_te, y_te, h0_te, device=dev)
             openloop[tbl]["encoders"][ename] = ev
+            openloop[tbl]["delta_mi_over_hand"][ename] = {
+                str(tk): round(ev[str(tk)]["mi_bits"] - hand_curve[str(tk)]["mi_bits"], 4) for tk in CHECK_TICKS
+            }
             openloop[tbl]["delta_mi_over_cc"][ename] = {
                 str(tk): round(ev[str(tk)]["mi_bits"] - cc_curve[str(tk)]["mi_bits"], 4) for tk in CHECK_TICKS
             }
@@ -442,7 +464,7 @@ def main():
                 for tk in CHECK_TICKS:
                     rs.log({f"eval/info_{tbl}_{ename}_mi": ev[str(tk)]["mi_bits"]}, step=tk)
         print(f"  {tbl} CC audit: {json.dumps(cc_audit[tbl])}", flush=True)
-        del X_te, y_te, gsizes, h0_te, cl_te, p_cc_seq
+        del X_te, y_te, gsizes, h0_te, cl_te, p_cc_seq, p_hand_seq
         gc.collect()
 
     # ------------------------------------------------------------------
@@ -451,12 +473,12 @@ def main():
     plug_deals = list(range(plug_s, plug_s + a.plugin_games))
     plugin = {}
     eval_matrix = [
-        ("T_eval", "PPOv2", ["card_count", "placebo_trades_only", "teval_quotes_only", "teval_trades_only", "teval_quotes_trades", "bayesrec_full85", "bayesrec_opponly"]),
-        ("T_eval", "Bayesian", ["card_count", "placebo_trades_only", "teval_trades_only", "bayesrec_full85", "bayesrec_opponly"]),
-        ("T_eval", "AdaptiveMM", ["card_count", "placebo_trades_only", "teval_trades_only", "bayesrec_full85", "bayesrec_opponly"]),
-        ("T_probe", "PPOv2", ["card_count", "placebo_trades_only", "tprobe_trades_only", "tprobe_quotes_trades"]),
-        ("T_heldout", "PPOv2", ["card_count", "placebo_trades_only", "theldout_trades_only", "theldout_quotes_trades"]),
-        ("T_heldout", "AdaptiveMM", ["card_count", "placebo_trades_only", "theldout_trades_only", "theldout_quotes_trades"]),
+        ("T_eval", "PPOv2", ["hand_only", "card_count", "placebo_trades_only", "teval_quotes_only", "teval_trades_only", "teval_quotes_trades", "bayesrec_full85", "bayesrec_opponly"]),
+        ("T_eval", "Bayesian", ["hand_only", "card_count", "placebo_trades_only", "teval_trades_only", "bayesrec_full85", "bayesrec_opponly"]),
+        ("T_eval", "AdaptiveMM", ["hand_only", "card_count", "placebo_trades_only", "teval_trades_only", "bayesrec_full85", "bayesrec_opponly"]),
+        ("T_probe", "PPOv2", ["hand_only", "card_count", "placebo_trades_only", "tprobe_trades_only", "tprobe_quotes_trades"]),
+        ("T_heldout", "PPOv2", ["hand_only", "card_count", "placebo_trades_only", "theldout_trades_only", "theldout_quotes_trades"]),
+        ("T_heldout", "AdaptiveMM", ["hand_only", "card_count", "placebo_trades_only", "theldout_trades_only", "theldout_quotes_trades"]),
     ]
     with Pool(a.workers) as pool:
         for tbl, actor, arm_names in eval_matrix:
@@ -464,8 +486,8 @@ def main():
             arm_prof = {}
             arm_out = {}
             for an in arm_names:
-                ep = None if an == "card_count" else str(enc_paths[an])
-                jobs = [(actor, tbl, ep, d, a.ckpt) for d in plug_deals]
+                ep = None if an in ("hand_only", "card_count") else str(enc_paths[an])
+                jobs = [(actor, tbl, an, ep, d, a.ckpt) for d in plug_deals]
                 rows = pool.map(_plugin_worker, jobs)
                 prof = np.array([r["profit"] for r in rows], dtype=np.float64)
                 goals = np.array([r["goal"] for r in rows], dtype=np.int64)
@@ -473,17 +495,23 @@ def main():
                 cl_s = score_belief_log(goals, b_by_tick) if b_by_tick else {}
                 arm_prof[an] = prof
                 arm_out[an] = dict(profit=round(float(prof.mean()), 3), profit_ci90=boot_ci90(prof), closed_loop_belief=cl_s)
-            base = arm_prof["card_count"]
+            base_hand = arm_prof["hand_only"]
+            base_cc = arm_prof["card_count"]
             for an in arm_names:
-                diff = arm_prof[an] - base
-                arm_out[an]["gain_vs_base"] = round(float(diff.mean()), 3)
-                arm_out[an]["gain_vs_base_ci90"] = boot_ci90(diff)
-                if an != "card_count" and an in openloop[tbl]["encoders"]:
+                d_h = arm_prof[an] - base_hand
+                d_c = arm_prof[an] - base_cc
+                arm_out[an]["gain_vs_hand"] = round(float(d_h.mean()), 3)
+                arm_out[an]["gain_vs_hand_ci90"] = boot_ci90(d_h)
+                arm_out[an]["gain_vs_cc"] = round(float(d_c.mean()), 3)
+                arm_out[an]["gain_vs_cc_ci90"] = boot_ci90(d_c)
+                if an not in ("hand_only", "card_count") and an in openloop[tbl]["encoders"]:
                     ol = openloop[tbl]["encoders"][an]
                     cl = arm_out[an]["closed_loop_belief"]
                     arm_out[an]["shift_t120_mi_bits"] = round(cl["120"]["mi_bits"] - ol["120"]["mi_bits"], 4)
                     arm_out[an]["shift_t239_mi_bits"] = round(cl["239"]["mi_bits"] - ol["239"]["mi_bits"], 4)
             contrasts = {}
+            d_cc_h = arm_prof["card_count"] - arm_prof["hand_only"]
+            contrasts["card_count_minus_hand"] = dict(value=round(float(d_cc_h.mean()), 3), ci90=boot_ci90(d_cc_h))
             if "bayesrec_opponly" in arm_prof and "bayesrec_full85" in arm_prof:
                 d_sym = arm_prof["bayesrec_opponly"] - arm_prof["bayesrec_full85"]
                 contrasts["bayesrec_opponly_minus_full85"] = dict(value=round(float(d_sym.mean()), 3), ci90=boot_ci90(d_sym))
@@ -491,12 +519,16 @@ def main():
                 d_qt = arm_prof["teval_quotes_trades"] - arm_prof["teval_trades_only"]
                 contrasts["quotes_trades_minus_trades_only"] = dict(value=round(float(d_qt.mean()), 3), ci90=boot_ci90(d_qt))
             plugin.setdefault(tbl, {})[actor] = dict(arms=arm_out, contrasts=contrasts)
-            print("  " + " | ".join(f"{an}={arm_out[an]['gain_vs_base']:+.2f}" for an in arm_names), flush=True)
+            print("  (vs hand) " + " | ".join(f"{an}={arm_out[an]['gain_vs_hand']:+.2f}" for an in arm_names), flush=True)
 
-    # Clean separated placebo gates (Demis/Feynman refinement #3)
-    placebo_pos_mi = round(max(openloop["T_eval"]["delta_mi_over_cc"]["placebo_trades_only"][str(tk)] for tk in CHECK_TICKS), 4)
-    placebo_min_mi = round(min(openloop["T_eval"]["delta_mi_over_cc"]["placebo_trades_only"][str(tk)] for tk in CHECK_TICKS), 4)
-    placebo_usd_vals = [plugin[tbl][act]["arms"]["placebo_trades_only"]["gain_vs_base"] for tbl in plugin for act in plugin[tbl]]
+    # Clean separated placebo gates vs exact calibrated hand_only prior (Demis/Feynman refinement #3)
+    placebo_mi_vals = [
+        openloop[tbl]["delta_mi_over_hand"]["placebo_trades_only"][str(tk)]
+        for tbl in ALL_TABLES for tk in CHECK_TICKS
+    ]
+    placebo_pos_mi = round(max(placebo_mi_vals), 4)
+    placebo_min_mi = round(min(placebo_mi_vals), 4)
+    placebo_usd_vals = [plugin[tbl][act]["arms"]["placebo_trades_only"]["gain_vs_hand"] for tbl in plugin for act in plugin[tbl]]
     placebo_max_abs_usd = round(max(abs(x) for x in placebo_usd_vals), 3)
     placebo_leakage_ok = bool(placebo_pos_mi <= 0.02)
     placebo_profit_ok = bool(placebo_max_abs_usd <= 2.0)
@@ -508,25 +540,29 @@ def main():
 
     bindings = dict(
         evaluator=evaluator_stamp,
-        # Quotes vs Trades decomposition
-        teval_trades_only_t120_delta_mi=openloop["T_eval"]["delta_mi_over_cc"]["teval_trades_only"]["120"],
-        teval_quotes_only_t120_delta_mi=openloop["T_eval"]["delta_mi_over_cc"]["teval_quotes_only"]["120"],
-        teval_ppo_trades_only_gain=plugin["T_eval"]["PPOv2"]["arms"]["teval_trades_only"]["gain_vs_base"],
-        teval_ppo_quotes_only_gain=plugin["T_eval"]["PPOv2"]["arms"]["teval_quotes_only"]["gain_vs_base"],
-        teval_ppo_quotes_trades_gain=plugin["T_eval"]["PPOv2"]["arms"]["teval_quotes_trades"]["gain_vs_base"],
-        tprobe_ppo_trades_only_gain=plugin["T_probe"]["PPOv2"]["arms"]["tprobe_trades_only"]["gain_vs_base"],
-        theldout_ppo_trades_only_gain=plugin["T_heldout"]["PPOv2"]["arms"]["theldout_trades_only"]["gain_vs_base"],
-        theldout_ppo_quotes_trades_gain=plugin["T_heldout"]["PPOv2"]["arms"]["theldout_quotes_trades"]["gain_vs_base"],
+        # Quotes vs Trades decomposition (over exact hand_only prior)
+        teval_trades_only_t120_delta_mi=openloop["T_eval"]["delta_mi_over_hand"]["teval_trades_only"]["120"],
+        teval_quotes_only_t120_delta_mi=openloop["T_eval"]["delta_mi_over_hand"]["teval_quotes_only"]["120"],
+        teval_quotes_trades_t120_delta_mi=openloop["T_eval"]["delta_mi_over_hand"]["teval_quotes_trades"]["120"],
+        teval_ppo_trades_only_gain=plugin["T_eval"]["PPOv2"]["arms"]["teval_trades_only"]["gain_vs_hand"],
+        teval_ppo_quotes_only_gain=plugin["T_eval"]["PPOv2"]["arms"]["teval_quotes_only"]["gain_vs_hand"],
+        teval_ppo_quotes_trades_gain=plugin["T_eval"]["PPOv2"]["arms"]["teval_quotes_trades"]["gain_vs_hand"],
+        teval_ppo_trades_only_gain_vs_cc=plugin["T_eval"]["PPOv2"]["arms"]["teval_trades_only"]["gain_vs_cc"],
+        teval_ppo_quotes_trades_gain_vs_cc=plugin["T_eval"]["PPOv2"]["arms"]["teval_quotes_trades"]["gain_vs_cc"],
+        teval_ppo_cc_minus_hand=plugin["T_eval"]["PPOv2"]["contrasts"]["card_count_minus_hand"]["value"],
+        tprobe_ppo_trades_only_gain=plugin["T_probe"]["PPOv2"]["arms"]["tprobe_trades_only"]["gain_vs_hand"],
+        theldout_ppo_trades_only_gain=plugin["T_heldout"]["PPOv2"]["arms"]["theldout_trades_only"]["gain_vs_hand"],
+        theldout_ppo_quotes_trades_gain=plugin["T_heldout"]["PPOv2"]["arms"]["theldout_quotes_trades"]["gain_vs_hand"],
         # Cross-recorder H4 symmetry (Bayesian recorder -> PPOv2 / AdaptiveMM)
-        bayesrec_full85_on_ppo_gain=plugin["T_eval"]["PPOv2"]["arms"]["bayesrec_full85"]["gain_vs_base"],
-        bayesrec_opponly_on_ppo_gain=plugin["T_eval"]["PPOv2"]["arms"]["bayesrec_opponly"]["gain_vs_base"],
+        bayesrec_full85_on_ppo_gain=plugin["T_eval"]["PPOv2"]["arms"]["bayesrec_full85"]["gain_vs_hand"],
+        bayesrec_opponly_on_ppo_gain=plugin["T_eval"]["PPOv2"]["arms"]["bayesrec_opponly"]["gain_vs_hand"],
         bayesrec_h4_rescue_on_ppo=plugin["T_eval"]["PPOv2"]["contrasts"]["bayesrec_opponly_minus_full85"]["value"],
         bayesrec_h4_rescue_on_amm=plugin["T_eval"]["AdaptiveMM"]["contrasts"]["bayesrec_opponly_minus_full85"]["value"],
         # CardCounter anomaly audit
         cc_lb_violations_total=sum(cc_audit[t]["lb_violations"] for t in ALL_TABLES),
         cc_teval_cat_rate_t239=cc_audit["T_eval"]["catastrophic_p_lt_001_rate_t239"],
         cc_teval_partner_flip_when_cat=cc_audit["T_eval"]["frac_partner_flip_when_cat_t239"],
-        # Clean separated placebo metrics
+        # Clean separated placebo metrics (vs exact hand_only prior)
         placebo_max_pos_delta_mi=placebo_pos_mi,
         placebo_min_delta_mi=placebo_min_mi,
         placebo_max_abs_usd=placebo_max_abs_usd,
