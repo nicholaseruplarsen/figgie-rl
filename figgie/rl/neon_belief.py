@@ -57,6 +57,41 @@ def make_opp_only_mask() -> np.ndarray:
 OPP_ONLY_MASK = make_opp_only_mask()
 
 
+def make_trades_only_mask() -> np.ndarray:
+    """Exogenous mask with ZERO resting quotes (opp_bids 16:28 & opp_asks 32:44 zeroed).
+    Keeps: initial_hand(4:8), opp_cash(9:12), tick(44), last_price(57:61),
+           trades_per_suit(61:65), opp_net_buys(69:81), mean_price(81:85)."""
+    m = np.zeros(FLOW_DIM, dtype=np.float32)
+    m[4:8] = 1.0
+    m[9:12] = 1.0
+    m[44] = 1.0
+    m[57:65] = 1.0
+    m[69:85] = 1.0
+    return m
+
+
+def make_quotes_only_mask() -> np.ndarray:
+    """Exogenous mask with resting opponent quotes ONLY (no trade flow or cash changes).
+    Keeps: initial_hand(4:8), opp_bids(16:28), opp_asks(32:44), tick(44)."""
+    m = np.zeros(FLOW_DIM, dtype=np.float32)
+    m[4:8] = 1.0
+    m[16:28] = 1.0
+    m[32:44] = 1.0
+    m[44] = 1.0
+    return m
+
+
+TRADES_ONLY_MASK = make_trades_only_mask()
+QUOTES_ONLY_MASK = make_quotes_only_mask()
+
+FEATURE_MASKS: dict[str, np.ndarray | None] = {
+    "full85": None,
+    "opponly": OPP_ONLY_MASK,
+    "trades_only": TRADES_ONLY_MASK,
+    "quotes_only": QUOTES_ONLY_MASK,
+}
+
+
 # ---------------------------------------------------------------------------
 # Belief providers: reset(obs) + __call__(obs, counts) -> (p0, p1, p2, p3)
 # ---------------------------------------------------------------------------
@@ -98,7 +133,7 @@ _FLOW_CACHE: dict[str, tuple] = {}
 
 
 def load_flow_encoder(path: str | Path) -> tuple:
-    """Load a trained flow GRU + head from disk: (gru, head, mu, sd, opp_only, residual)."""
+    """Load a trained flow GRU + head from disk: (gru, head, mu, sd, mask_kind, residual)."""
     key = str(Path(path).resolve())
     if key not in _FLOW_CACHE:
         import torch
@@ -109,12 +144,13 @@ def load_flow_encoder(path: str | Path) -> tuple:
         head = torch.nn.Linear(d["hidden"], 4)
         gru.load_state_dict(d["gru"])
         head.load_state_dict(d["head"])
+        mask_kind = d.get("mask_kind") or ("opponly" if d.get("opp_only", False) else "full85")
         _FLOW_CACHE[key] = (
             gru.eval(),
             head.eval(),
             d["mu"].numpy().astype(np.float32),
             d["sd"].numpy().astype(np.float32),
-            bool(d.get("opp_only", False)),
+            str(mask_kind),
             bool(d.get("residual", False)),
         )
     return _FLOW_CACHE[key]
@@ -126,7 +162,8 @@ class FlowGRUProvider:
 
     def __init__(self, encoder_path: str | Path):
         self.path = str(encoder_path)
-        self.gru, self.head, self.mu, self.sd, self.opp_only, self.residual = load_flow_encoder(self.path)
+        self.gru, self.head, self.mu, self.sd, self.mask_kind, self.residual = load_flow_encoder(self.path)
+        self.mask = FEATURE_MASKS.get(self.mask_kind)
         self.feat: FlowFeaturizer | None = None
         self.h = None
 
@@ -141,8 +178,8 @@ class FlowGRUProvider:
 
         assert self.feat is not None
         x = self.feat(obs)
-        if self.opp_only:
-            x = x * OPP_ONLY_MASK
+        if self.mask is not None:
+            x = x * self.mask
         xn = (x - self.mu) / self.sd
         with torch.no_grad():
             out, self.h = self.gru(torch.from_numpy(xn).view(1, 1, -1), self.h)
