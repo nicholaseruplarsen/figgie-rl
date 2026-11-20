@@ -440,34 +440,48 @@ def eval_h2h(arm_ckpts: list[tuple[str, str]], deals: list[int], workers: int) -
 # ---------------------------------------------------------------------------
 # Known-Answer + Width-Matched Shuffled-Label Linear Probe Suite (Feynman #1/#4)
 # ---------------------------------------------------------------------------
-def _fit_ridge_softmax_mi(X_tr: np.ndarray, y_tr: np.ndarray, X_te: np.ndarray, y_te: np.ndarray, l2: float = 10.0) -> float:
-    """Standardized L2-regularized multinomial logistic probe returning held-out MI proxy (2 - CE_bits)."""
+def _fit_ridge_softmax_mi(X_tr: np.ndarray, y_tr: np.ndarray, X_te: np.ndarray, y_te: np.ndarray,
+                          l2_grid: tuple[float, ...] = (1.0, 3.0, 10.0, 30.0, 100.0, 300.0, 1000.0, 3000.0)) -> float:
+    """Inner-CV L2-regularized multinomial logistic probe returning held-out MI proxy (2 - CE_bits).
+    Selecting L2 on an inner validation split prevents 128-d width-bias overfitting on shuffled labels."""
     mu = X_tr.mean(axis=0, keepdims=True)
     sd = X_tr.std(axis=0, keepdims=True) + 1e-6
-    Xt = torch.from_numpy(((X_tr - mu) / sd).astype(np.float32))
+    Xt_all = torch.from_numpy(((X_tr - mu) / sd).astype(np.float32))
     Xv = torch.from_numpy(((X_te - mu) / sd).astype(np.float32))
-    Yt = torch.from_numpy(y_tr.astype(np.int64))
+    Yt_all = torch.from_numpy(y_tr.astype(np.int64))
     Yv = torch.from_numpy(y_te.astype(np.int64))
-    torch.manual_seed(0)
-    lin = torch.nn.Linear(Xt.shape[1], 4)
-    torch.nn.init.zeros_(lin.weight)
-    torch.nn.init.zeros_(lin.bias)
-    opt = torch.optim.LBFGS(lin.parameters(), lr=0.5, max_iter=60, line_search_fn="strong_wolfe")
 
-    def closure():
-        opt.zero_grad()
-        loss = F.cross_entropy(lin(Xt), Yt) + 0.5 * (l2 / len(Xt)) * lin.weight.pow(2).sum()
-        loss.backward()
-        return loss
+    def _fit_eval(X_fit, Y_fit, X_ev, Y_ev, l2):
+        torch.manual_seed(0)
+        lin = torch.nn.Linear(X_fit.shape[1], 4)
+        torch.nn.init.zeros_(lin.weight)
+        torch.nn.init.zeros_(lin.bias)
+        opt = torch.optim.LBFGS(lin.parameters(), lr=0.5, max_iter=60, line_search_fn="strong_wolfe")
 
-    opt.step(closure)
-    with torch.no_grad():
-        probs = torch.softmax(lin(Xv), dim=-1).clamp(1e-6, 1.0)
-        ce_bits = float(-torch.log2(probs[torch.arange(len(Yv)), Yv]).mean())
-    return round(2.0 - ce_bits, 4)
+        def closure():
+            opt.zero_grad()
+            loss = F.cross_entropy(lin(X_fit), Y_fit) + 0.5 * (l2 / len(X_fit)) * lin.weight.pow(2).sum()
+            loss.backward()
+            return loss
+
+        opt.step(closure)
+        with torch.no_grad():
+            probs = torch.softmax(lin(X_ev), dim=-1).clamp(1e-6, 1.0)
+            ce_bits = float(-torch.log2(probs[torch.arange(len(Y_ev)), Y_ev]).mean())
+        return ce_bits
+
+    # Inner 80/20 split of training data to pick L2 without touching X_te
+    n_in = max(4, int(0.8 * len(Xt_all)))
+    best_l2, best_ce = l2_grid[-1], float("inf")
+    for l2 in l2_grid:
+        ce = _fit_eval(Xt_all[:n_in], Yt_all[:n_in], Xt_all[n_in:], Yt_all[n_in:], l2)
+        if ce < best_ce:
+            best_ce, best_l2 = ce, l2
+    ce_te = _fit_eval(Xt_all, Yt_all, Xv, Yv, best_l2)
+    return round(2.0 - ce_te, 4)
 
 
-def run_known_answer_probe_check(dim: int = 128, n_total: int = 600, target_mi: float = 1.0) -> dict:
+def run_known_answer_probe_check(dim: int = 128, n_total: int = 1000, target_mi: float = 1.0) -> dict:
     """Verify probe recovers known 1.0-bit 4-SC signal in 128-d noise AND gives ~0.00b on shuffled labels."""
     rng = np.random.default_rng(777)
     y = rng.integers(0, 4, size=n_total)
@@ -707,7 +721,7 @@ def main():
     # PART 4: Verified Probe Suite (Known-Answer + Width-Matched Shuffled Null)
     # ------------------------------------------------------------------
     print(f"[E2b Probe] Known-answer 1.0-bit check + width-matched shuffled-label null ({a.probe_games} deals)...", flush=True)
-    ka = run_known_answer_probe_check(dim=128, n_total=max(200, a.probe_games), target_mi=1.0)
+    ka = run_known_answer_probe_check(dim=128, n_total=200 if a.smoke else max(1000, a.probe_games), target_mi=1.0)
     probe_deals = list(range(probe_start, probe_start + a.probe_games))
     arm_probes = {}
     for arm in arms:
