@@ -113,7 +113,7 @@ def test_inprocess_parity(flow, hidden, hyper):
     t_rem, lg_rem = run_remote(flow, pool, cfg, steps, seed=5)
     assert len(lg_loc) > 100 and len(lg_loc) == len(lg_rem)
     assert all(same(a, b) for a, b in zip(t_loc, t_rem))
-    assert max(float((a - b).abs().max()) for a, b in zip(lg_loc, lg_rem)) < 1e-5
+    assert all(torch.allclose(a, b, rtol=1e-5, atol=1e-5) for a, b in zip(lg_loc, lg_rem))   # float32 reassociation only
 
 
 def test_vecenv_parity():
@@ -134,3 +134,26 @@ def test_vecenv_parity():
         v.close()
         out.append(rows)
     assert all(same(a, b) for a, b in zip(*out))
+
+
+@pytest.mark.parametrize("hyper", [None, M2_IDX])
+def test_stacked_forward_matches_net_step(hyper):
+    """The stacked batched forward equals each member's own net.step (on the GPU when there is one)."""
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    pool, cfg = make_pool(True, 96, hyper, n=5)
+    srv = OppServer(cfg, dev, deterministic=True)
+    srv.sync(pool)
+    rng = np.random.default_rng(0)
+    reqs = []
+    for j in range(23):
+        x = rng.normal(size=85).astype(np.float32)
+        m = rng.random(257) < 0.5
+        m[0] = True
+        reqs.append((0, j, 1, pool.members[j % 5][0], True, x, m))
+    srv.log = []
+    srv.act(reqs)
+    for (key, lg), r in zip(sorted(srv.log, key=lambda t: t[0][1]), reqs):
+        net = ActorCritic(**cfg)
+        net.load_state_dict(dict(pool.members[[m[0] for m in pool.members].index(r[3])][1]))
+        ref, _, _ = net.step(torch.from_numpy(r[5])[None], net.init_state(1), torch.from_numpy(r[6])[None])
+        assert float((ref[0] - lg).abs().max()) < 1e-4

@@ -81,55 +81,92 @@ def _drive(conn, envs, res):
 
 
 class OppServer:
-    """Runs the pool opponents' nets for all envs in the learner, batched per pool member (T-5894).
+    """Runs the pool opponents' nets for all envs in the learner (T-5894).
 
-    cache: member id -> net on the device, built once per member. hidden: (worker, env, seat) -> GRU state."""
+    On sync it stacks every pool member's weights once (the net cache). Each opponent round is then one padded
+    batched-matmul forward over all members present, instead of a batch-1 CPU forward per opponent per tick.
+    hidden: (worker, env, seat) -> GRU state on the device."""
 
     def __init__(self, net_config, device, seed=0, deterministic=False):
         import torch
+        assert net_config.get("arch", "gru") == "gru", "stacked opponent forward is written for the GRU core"
         self.torch, self.cfg, self.dev, self.det = torch, net_config, device, deterministic
-        self.cache, self.hidden, self.gone = {}, {}, {}
+        self.sds, self.hidden, self.gone = {}, {}, {}
+        self.hyper = net_config.get("hyper")
+        self.hdim = net_config.get("hidden", 128)
         self.log = None                 # parity tests set a list here to record (key, logits)
         self.gen = torch.Generator(device=device).manual_seed(seed)
 
     def sync(self, pool):
-        from .policy import ActorCritic
+        torch = self.torch
         live = {m[0] for m in pool.members}
         for m in pool.members:
-            if m[0] not in self.cache:
-                net = ActorCritic(**self.cfg)
-                net.load_state_dict(m[1])
-                self.cache[m[0]] = net.to(self.dev).eval()
-        # an evicted member may still be seated in running episodes, so its net stays until it has been out of
-        # the pool for two syncs (an episode is far shorter than two updates)
-        self.gone = {k: self.gone.get(k, 0) + 1 for k in self.cache if k not in live}
+            if m[0] not in self.sds:
+                self.sds[m[0]] = {k: v.to(self.dev) for k, v in m[1].items()}
+        # an evicted member may still be seated in running episodes, so it stays until it has been out of the
+        # pool for two syncs (an episode is far shorter than two updates)
+        self.gone = {k: self.gone.get(k, 0) + 1 for k in self.sds if k not in live}
         for k, n in list(self.gone.items()):
             if n >= 2:
-                del self.cache[k], self.gone[k]
+                del self.sds[k], self.gone[k]
+        self.ids = sorted(self.sds)
+        self.row = {k: i for i, k in enumerate(self.ids)}
+        self.W = {name: torch.stack([self.sds[k][name] for k in self.ids]) for name in self.sds[self.ids[0]]} \
+            if self.ids else {}
+
+    def forward(self, g, X, H, M):
+        """g [G] member rows, X [G, B, D], H [G, B, Hd], M [G, B, A] -> logits, new H (pure tensor math)."""
+        torch, W = self.torch, self.W
+
+        def lin(name, x):
+            return torch.baddbmm(W[name + ".bias"][g].unsqueeze(1), x, W[name + ".weight"][g].transpose(1, 2))
+
+        e = torch.tanh(lin("enc.2", torch.tanh(lin("enc.0", X))))
+        gi = torch.baddbmm(W["gru.bias_ih"][g].unsqueeze(1), e, W["gru.weight_ih"][g].transpose(1, 2))
+        gh = torch.baddbmm(W["gru.bias_hh"][g].unsqueeze(1), H, W["gru.weight_hh"][g].transpose(1, 2))
+        ir, iz, inn = gi.chunk(3, -1)
+        hr, hz, hn = gh.chunk(3, -1)
+        r, z = torch.sigmoid(ir + hr), torch.sigmoid(iz + hz)
+        h = (1 - z) * torch.tanh(inn + r * hn) + z * H
+        logits = lin("actor", h)
+        if self.hyper:
+            b = X[..., self.hyper]
+            u = torch.bmm(h, W["hyp_w.weight"][g].transpose(1, 2)).unflatten(-1, (len(self.hyper), -1))
+            logits = logits + (b.unsqueeze(-1) * u).sum(-2) + lin("hyp_c", b)
+        return logits.masked_fill(~M, -1e9), h
 
     def act(self, reqs):
         """reqs: [(w, i, seat, member, fresh, x, mask)] -> actions in the same order."""
         torch = self.torch
-        out = [0] * len(reqs)
         groups = {}
         for j, r in enumerate(reqs):
             groups.setdefault(r[3], []).append(j)
+        members = list(groups)
+        G, Bm = len(members), max(len(v) for v in groups.values())
+        D, A = len(reqs[0][5]), len(reqs[0][6])
+        X = np.zeros((G, Bm, D), np.float32)
+        M = np.ones((G, Bm, A), bool)
+        H = torch.zeros(G, Bm, self.hdim, device=self.dev)
+        for gi, mb in enumerate(members):
+            for k, j in enumerate(groups[mb]):
+                X[gi, k], M[gi, k] = reqs[j][5], reqs[j][6]
+                if not reqs[j][4]:
+                    H[gi, k] = self.hidden[reqs[j][:3]]
+        g = torch.tensor([self.row[mb] for mb in members], device=self.dev)
         with torch.no_grad():
-            for member, js in groups.items():
-                net = self.cache[member]
-                X = torch.from_numpy(np.stack([reqs[j][5] for j in js])).to(self.dev)
-                M = torch.from_numpy(np.stack([reqs[j][6] for j in js])).to(self.dev)
-                H = torch.stack([torch.zeros(net.state_dim, device=self.dev) if reqs[j][4]
-                                 else self.hidden[reqs[j][:3]] for j in js])
-                logits, _, Hn = net.step(X, H, M)
-                a = logits.argmax(-1) if self.det else torch.multinomial(torch.softmax(logits, -1), 1,
-                                                                          generator=self.gen)[:, 0]
+            logits, Hn = self.forward(g, torch.from_numpy(X).to(self.dev), H, torch.from_numpy(M).to(self.dev))
+            if self.det:
+                a = logits.argmax(-1)
+            else:
+                a = torch.multinomial(torch.softmax(logits.flatten(0, 1), -1), 1, generator=self.gen).view(G, Bm)
+            a = a.cpu().numpy()
+        out = [0] * len(reqs)
+        for gi, mb in enumerate(members):
+            for k, j in enumerate(groups[mb]):
+                self.hidden[reqs[j][:3]] = Hn[gi, k]
+                out[j] = int(a[gi, k])
                 if self.log is not None:
-                    self.log += [(reqs[j][:3], logits[k].cpu()) for k, j in enumerate(js)]
-                for k, j in enumerate(js):
-                    self.hidden[reqs[j][:3]] = Hn[k]
-                for k, j in enumerate(js):
-                    out[j] = int(a[k])
+                    self.log.append((reqs[j][:3], logits[gi, k].cpu()))
         return out
 
 

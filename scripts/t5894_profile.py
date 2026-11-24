@@ -165,6 +165,12 @@ def main():
                                 f"--format=csv,noheader,nounits -lms 200 | while read l; do echo \"$(date +%s.%N), $l\"; done"],
                                stdout=open(smi_path, "w"), start_new_session=True)
         atexit.register(lambda: smi.poll() is None and os.killpg(smi.pid, 15))
+        import signal
+
+        def _stop(*_):
+            raise SystemExit(1)           # runs the atexit hook, so a killed job leaves no sampler behind
+        signal.signal(signal.SIGHUP, _stop)
+        signal.signal(signal.SIGTERM, _stop)
     widths = [int(w) for w in a.widths.split(",")]
     layouts = [tuple(int(v) for v in l.split("x")) for l in a.layouts.split(",")]
     if a.smoke:
