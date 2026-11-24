@@ -48,13 +48,23 @@ class Block(nn.Module):
 
 class ActorCritic(nn.Module):
     def __init__(self, arch="gru", obs_dim=OBS_DIM, hidden=H, n_actions=N_ACTIONS, window=128, layers=2, heads=4,
-                 feat=None):
+                 feat=None, hyper=None):
         super().__init__()
         assert arch in ARCHS, arch
         self.arch, self.hidden, self.window = arch, hidden, window
         self.config = dict(arch=arch, obs_dim=obs_dim, hidden=hidden, window=window, layers=layers, heads=heads)
         if feat is not None:            # feature kind (causal test); older nets infer it from obs_dim
             self.config["feat"] = feat
+        # M2 (T-5894): obs indices holding the belief b; logits gain z^T W(b) + c(b), linear in b, zero at init
+        self.hyper = list(hyper) if hyper else None
+        if self.hyper:
+            self.config["hyper"] = self.hyper
+            k = len(self.hyper)
+            self.hyp_w = nn.Linear(hidden, k * n_actions, bias=False)
+            self.hyp_c = nn.Linear(k, n_actions)
+            for m in (self.hyp_w, self.hyp_c):
+                nn.init.zeros_(m.weight)
+            nn.init.zeros_(self.hyp_c.bias)
         self.enc = nn.Sequential(nn.Linear(obs_dim, hidden), nn.Tanh(), nn.Linear(hidden, hidden), nn.Tanh())
         if arch == "gru":
             self.gru = nn.GRUCell(hidden, hidden)
@@ -120,10 +130,18 @@ class ActorCritic(nn.Module):
         z, ns = self._tf(e.unsqueeze(1), s, torch.zeros(len(e), 1, device=e.device))
         return z[:, 0], ns
 
+    def _logits(self, z, x):
+        out = self.actor(z)
+        if self.hyper:
+            b = x[..., self.hyper]                                           # [..., k]
+            u = self.hyp_w(z).unflatten(-1, (len(self.hyper), -1))          # [..., k, A]: z^T W_k for each k
+            out = out + (b.unsqueeze(-1) * u).sum(-2) + self.hyp_c(b)
+        return out
+
     def step(self, x, s, mask):
         z, s = self.core_step(self.enc(x), s)
         self.last_z = z
-        logits = self.actor(z).masked_fill(~mask, -1e9)
+        logits = self._logits(z, x).masked_fill(~mask, -1e9)
         return logits, self.critic(z).squeeze(-1), s
 
     def unroll(self, x, s0, mask, done):
@@ -145,7 +163,7 @@ class ActorCritic(nn.Module):
         else:
             z = self._tf_unroll(e, s0, done)
         self.last_z = z
-        logits = self.actor(z).masked_fill(~mask, -1e9)
+        logits = self._logits(z, x).masked_fill(~mask, -1e9)
         return logits, self.critic(z).squeeze(-1), None
 
     def _gru_unroll(self, e, h0, done):
