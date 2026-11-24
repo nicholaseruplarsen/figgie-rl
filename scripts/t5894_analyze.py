@@ -17,10 +17,10 @@ from pathlib import Path
 import numpy as np
 from scipy import stats
 
-ARMS = ["oracle_placebo", "base_cc", "raw_exog", "slot_exog", "m2", "oracle"]
+ARMS = ["oracle_placebo", "base_cc", "raw_exog", "raw_bneck16", "slot_exog", "m2", "oracle"]
 CONTRASTS = [("m2", "base_cc"), ("m2", "slot_exog"), ("slot_exog", "raw_exog"), ("slot_exog", "base_cc"),
              ("raw_exog", "base_cc"), ("oracle", "base_cc"), ("base_cc", "oracle_placebo"),
-             ("oracle", "oracle_placebo")]
+             ("oracle", "oracle_placebo"), ("slot_exog", "raw_bneck16"), ("raw_bneck16", "base_cc")]
 TABLES = ["T_eval", "T_heldout", "T_clean"]
 
 

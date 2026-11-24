@@ -48,7 +48,7 @@ class Block(nn.Module):
 
 class ActorCritic(nn.Module):
     def __init__(self, arch="gru", obs_dim=OBS_DIM, hidden=H, n_actions=N_ACTIONS, window=128, layers=2, heads=4,
-                 feat=None, hyper=None):
+                 feat=None, hyper=None, bneck=None):
         super().__init__()
         assert arch in ARCHS, arch
         self.arch, self.hidden, self.window = arch, hidden, window
@@ -65,7 +65,16 @@ class ActorCritic(nn.Module):
             for m in (self.hyp_w, self.hyp_c):
                 nn.init.zeros_(m.weight)
             nn.init.zeros_(self.hyp_c.bias)
-        self.enc = nn.Sequential(nn.Linear(obs_dim, hidden), nn.Tanh(), nn.Linear(hidden, hidden), nn.Tanh())
+        # learned linear bottleneck (T-5894 control): obs[lo:hi] -> k dims before the encoder, so raw belief dims
+        # reach the policy through as few inputs as the 16 structured slots do
+        self.bneck = list(bneck) if bneck else None
+        d_in = obs_dim
+        if self.bneck:
+            self.config["bneck"] = self.bneck
+            lo, hi, k = self.bneck
+            self.bneck_proj = nn.Linear(hi - lo, k, bias=False)
+            d_in = obs_dim - (hi - lo) + k
+        self.enc = nn.Sequential(nn.Linear(d_in, hidden), nn.Tanh(), nn.Linear(hidden, hidden), nn.Tanh())
         if arch == "gru":
             self.gru = nn.GRUCell(hidden, hidden)
         elif arch == "mingru":
@@ -130,6 +139,12 @@ class ActorCritic(nn.Module):
         z, ns = self._tf(e.unsqueeze(1), s, torch.zeros(len(e), 1, device=e.device))
         return z[:, 0], ns
 
+    def _enc_in(self, x):
+        if not self.bneck:
+            return x
+        lo, hi, _ = self.bneck
+        return torch.cat([x[..., :lo], self.bneck_proj(x[..., lo:hi]), x[..., hi:]], -1)
+
     def _logits(self, z, x):
         out = self.actor(z)
         if self.hyper:
@@ -139,14 +154,14 @@ class ActorCritic(nn.Module):
         return out
 
     def step(self, x, s, mask):
-        z, s = self.core_step(self.enc(x), s)
+        z, s = self.core_step(self.enc(self._enc_in(x)), s)
         self.last_z = z
         logits = self._logits(z, x).masked_fill(~mask, -1e9)
         return logits, self.critic(z).squeeze(-1), s
 
     def unroll(self, x, s0, mask, done):
         """x: [T, B, D]; done[t] marks that step t starts a new episode (state reset)."""
-        e = self.enc(x)
+        e = self.enc(self._enc_in(x))
         T, B = x.shape[:2]
         if self.arch == "none":
             z = e
@@ -213,6 +228,17 @@ class PolicyAgent:
         else:
             a = int(torch.multinomial(torch.softmax(logits, -1), 1, generator=self.gen))
         return decode(a)
+
+
+def fold_bneck(sd, config):
+    """State dict with the bottleneck folded into enc.0 (a full obs_dim-wide linear map), for stacked forwards (pure)."""
+    if not config.get("bneck"):
+        return sd
+    lo, hi, k = config["bneck"]
+    w, p = sd["enc.0.weight"], sd["bneck_proj.weight"]
+    out = {n: v for n, v in sd.items() if n != "bneck_proj.weight"}
+    out["enc.0.weight"] = torch.cat([w[:, :lo], w[:, lo:lo + k] @ p, w[:, lo + k:]], 1)
+    return out
 
 
 def save(net, path, **extra):

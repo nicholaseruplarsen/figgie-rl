@@ -19,10 +19,10 @@ ENC = "encoders/neon_e2a/teval_quotes_trades.pt"
 M2_IDX = list(range(45, 57)) + list(range(65, 69))
 
 
-def make_pool(flow, hidden, hyper=None, n=4, p_sp=0.9, seed=0):
+def make_pool(flow, hidden, hyper=None, n=4, p_sp=0.9, seed=0, bneck=None):
     torch.manual_seed(seed)
     cfg_net = ActorCritic("gru", obs_dim=obs_dim(flow), hidden=hidden, feat=flow if isinstance(flow, str) else None,
-                          hyper=hyper)
+                          hyper=hyper, bneck=bneck)
     pool = Pool(p_sp=p_sp, net_config=cfg_net.config, opp_det=True)
     for _ in range(n):
         for p in cfg_net.parameters():
@@ -136,11 +136,11 @@ def test_vecenv_parity():
     assert all(same(a, b) for a, b in zip(*out))
 
 
-@pytest.mark.parametrize("hyper", [None, M2_IDX])
-def test_stacked_forward_matches_net_step(hyper):
+@pytest.mark.parametrize("hyper,bneck", [(None, None), (M2_IDX, None), (None, [40, 85, 8])])
+def test_stacked_forward_matches_net_step(hyper, bneck):
     """The stacked batched forward equals each member's own net.step (on the GPU when there is one)."""
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    pool, cfg = make_pool(True, 96, hyper, n=5)
+    pool, cfg = make_pool(True, 96, hyper, n=5, bneck=bneck)
     srv = OppServer(cfg, dev, deterministic=True)
     srv.sync(pool)
     rng = np.random.default_rng(0)

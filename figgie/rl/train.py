@@ -122,7 +122,7 @@ def net_feat(kind):
 def pad_input(net, d):
     """A flow-feature net (BC init) widened to d inputs with zero weights on the new ones (the recall cue)."""
     w = net.enc[0].weight.data
-    if w.shape[1] == d:
+    if net.config.get("obs_dim", w.shape[1]) == d:
         return net
     cfg = dict(net.config, obs_dim=d)
     new = ActorCritic(**cfg)

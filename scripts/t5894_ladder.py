@@ -30,7 +30,10 @@ M2_IDX = list(range(45, 57)) + list(range(65, 69))
 FLOW = {"base_cc": True, "raw_exog": f"neon_raw_exog:{ENC_DIR}/teval_quotes_trades.pt",
         "slot_exog": f"neon_slot:{ENC_DIR}/teval_quotes_trades.pt", "m2": f"neon_slot:{ENC_DIR}/teval_quotes_trades.pt",
         # ceiling and floor (Feynman review 2026-11-24): the true goal suit one-hot, and a random suit per game
-        "oracle": "oracle", "oracle_placebo": "oracle_placebo"}
+        "oracle": "oracle", "oracle_placebo": "oracle_placebo",
+        # learned 128->16 linear bottleneck on the raw exogenous hidden state (Demis's control for slot vs raw dims)
+        "raw_bneck16": f"neon_raw_exog:{ENC_DIR}/teval_quotes_trades.pt"}
+BNECK = {"raw_bneck16": [85, 213, 16]}
 TABLES = ("T_eval", "T_heldout", "T_clean")     # T_clean has no quoter that leaks hands
 TRACK = "tsinghua/figgie/t5894-ladder"
 # deal blocks disjoint from Neon-E1/E2a/E2b (190k-410.8k): pilot evaluation 500k, confirmatory 600k
@@ -68,6 +71,15 @@ def init_ckpt(arm, hidden, path):
         time.sleep(10)
     net = load_net(bc)
     net = pad_input(net, obs_dim(FLOW[arm]))        # no-op for the 85-d arms
+    if arm in BNECK:
+        lo, hi, k = BNECK[arm]
+        bn = ActorCritic(**dict(net.config, bneck=BNECK[arm]))
+        sd = net.state_dict()
+        w = sd["enc.0.weight"]                      # pad_input left the 128 raw dims at zero weight
+        sd["enc.0.weight"] = torch.cat([w[:, :lo], torch.zeros(w.shape[0], k), w[:, hi:]], 1)
+        sd["bneck_proj.weight"] = bn.bneck_proj.weight.data
+        bn.load_state_dict(sd)
+        net = bn
     if arm == "m2":
         m2 = ActorCritic(**dict(net.config, hyper=M2_IDX))
         missing, unexpected = m2.load_state_dict(net.state_dict(), strict=False)

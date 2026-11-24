@@ -98,11 +98,12 @@ class OppServer:
         self.gen = torch.Generator(device=device).manual_seed(seed)
 
     def sync(self, pool):
+        from .policy import fold_bneck
         torch = self.torch
         live = {m[0] for m in pool.members}
         for m in pool.members:
             if m[0] not in self.sds:
-                self.sds[m[0]] = {k: v.to(self.dev) for k, v in m[1].items()}
+                self.sds[m[0]] = {k: v.to(self.dev) for k, v in fold_bneck(m[1], self.cfg).items()}
         # an evicted member may still be seated in running episodes, so it stays until it has been out of the
         # pool for two syncs (an episode is far shorter than two updates)
         self.gone = {k: self.gone.get(k, 0) + 1 for k in self.sds if k not in live}
