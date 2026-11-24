@@ -133,9 +133,17 @@ def pad_input(net, d):
 
 
 # ---------------------------------------------------------------- PFSP
+def opp_flow(cfg):
+    """The featurizer kind PolicyAgent picks for a net with this config."""
+    d = cfg.get("obs_dim", OBS_DIM)
+    return cfg.get("feat") or ("recall" if d == RECALL_DIM else d == FLOW_DIM)
+
+
 class Pool:
-    def __init__(self, size=16, q=2.0, p_sp=0.3, ema=0.1, net_config=None):
+    def __init__(self, size=16, q=2.0, p_sp=0.3, ema=0.1, net_config=None, remote=False, opp_det=False):
         self.size, self.q, self.p_sp, self.ema = size, q, p_sp, ema
+        self.remote = remote            # T-5894: pool opponents' nets run batched in the learner (env.RemoteOpp)
+        self.opp_det = opp_det          # argmax pool opponents (parity tests)
         self.net_config = net_config or dict(arch="gru")
         self.members = []   # [id, state_dict, winrate]
         self.next_id = 0
@@ -153,10 +161,16 @@ class Pool:
                 if self.members and rng.random() < self.p_sp:
                     w = [(1 - m[2]) ** self.q + 1e-6 for m in self.members]
                     m = rng.choices(self.members, weights=w)[0]
+                    if self.remote:
+                        from .env import RemoteOpp
+                        rng.getrandbits(31)     # the draw PolicyAgent's seed takes, so deals match the local path
+                        opps.append(RemoteOpp(m[0], opp_flow(self.net_config)))
+                        ids.append(("pool", m[0]))
+                        continue
                     net = ActorCritic(**self.net_config)
                     net.load_state_dict(m[1])
                     net.eval()
-                    opps.append(PolicyAgent(net, deterministic=False, seed=rng.getrandbits(31)))
+                    opps.append(PolicyAgent(net, deterministic=self.opp_det, seed=rng.getrandbits(31)))
                     ids.append(("pool", m[0]))
                 else:
                     cls = rng.choice(BASELINES)

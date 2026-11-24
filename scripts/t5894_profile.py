@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT))
 from figgie.rl.features import obs_dim  # noqa: E402
 from figgie.rl.policy import ActorCritic  # noqa: E402
 from figgie.rl.train import Pool  # noqa: E402
-from figgie.rl.vec import VecEnv  # noqa: E402
+from figgie.rl.vec import OppServer, VecEnv  # noqa: E402
 
 ENC = "encoders/neon_e2a/teval_quotes_trades.pt"
 M2_IDX = list(range(45, 57)) + list(range(65, 69))      # the 16 belief/valuation slots of the slot_exog obs
@@ -61,7 +61,7 @@ def read_smi(path):
     return out
 
 
-def profile(arm, hidden, envs, procs, steps, updates, dev, chunk=32, accum=4, epochs=4):
+def profile(arm, hidden, envs, procs, steps, updates, dev, chunk=32, accum=4, epochs=4, remote=False):
     spec = ARMS[arm]
     flow = spec["flow"]
     d = obs_dim(flow)
@@ -73,7 +73,8 @@ def profile(arm, hidden, envs, procs, steps, updates, dev, chunk=32, accum=4, ep
     for _ in range(8):
         pool.add(net)
     venv = VecEnv(envs, procs, 7, dict(beta=0.5, gamma=0.995, lift_alpha=0.1, flow=flow),
-                  dict(p_sp=0.3, net_config=net.config), start="spawn")
+                  dict(p_sp=0.3, net_config=net.config), start="spawn",
+                  opp_server=OppServer(net.config, dev, seed=7) if remote else None)
     Xc, Mc = venv.reset()
     B, T = envs, steps
     h = net.init_state(B, dev)
@@ -138,7 +139,7 @@ def profile(arm, hidden, envs, procs, steps, updates, dev, chunk=32, accum=4, ep
     del net, opt, pool
     if dev.type == "cuda":
         torch.cuda.empty_cache()
-    return dict(arm=arm, hidden=hidden, envs=envs, procs=procs, steps=steps, params=n_params, rows=rows)
+    return dict(arm=arm, hidden=hidden, envs=envs, procs=procs, steps=steps, params=n_params, remote=remote, rows=rows)
 
 
 def main():
@@ -150,6 +151,7 @@ def main():
     ap.add_argument("--steps", type=int, default=256)
     ap.add_argument("--updates", type=int, default=2, help="the first is warm-up and is dropped")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--remote", action="store_true", help="pool opponents batched in the learner (OppServer)")
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     os.chdir(ROOT)
@@ -171,7 +173,7 @@ def main():
     for envs, procs in layouts:
         for arm in a.arms.split(","):
             for w in widths:
-                r = profile(arm, w, envs, procs, a.steps, a.updates, dev)
+                r = profile(arm, w, envs, procs, a.steps, a.updates, dev, remote=a.remote)
                 res["configs"].append(r)
                 last = r["rows"][-1]
                 print(json.dumps(dict(arm=arm, hidden=w, envs=envs, params=r["params"],
