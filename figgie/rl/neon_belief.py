@@ -34,6 +34,9 @@ TABLES: dict[str, list[str]] = {
     "T_eval": ["FairValue", "Bayesian", "MarketMaker"],
     "T_probe": ["Bayesian", "fb.PotMM", "fig.Fundamental"],
     "T_heldout": ["fig.AdaptiveMM", "fb.PotMM", "fa.TheHoarder"],
+    # T-5894 (Feynman review 2026-11-24): FairValue and MarketMaker quote off P(goal|hand), so their quotes leak
+    # hands. T_clean has no such quoter. PPO_REF is the frozen PPO snapshot (checkpoints/ppo_v2.pt).
+    "T_clean": ["Bayesian", "fig.AdaptiveMM", "PPO_REF"],
 }
 
 CHECK_TICKS: tuple[int, ...] = (0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 239)

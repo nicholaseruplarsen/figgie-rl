@@ -28,16 +28,21 @@ sys.path.insert(0, str(ROOT / "scripts"))
 ENC_DIR = "encoders/neon_e2a"
 M2_IDX = list(range(45, 57)) + list(range(65, 69))
 FLOW = {"base_cc": True, "raw_exog": f"neon_raw_exog:{ENC_DIR}/teval_quotes_trades.pt",
-        "slot_exog": f"neon_slot:{ENC_DIR}/teval_quotes_trades.pt", "m2": f"neon_slot:{ENC_DIR}/teval_quotes_trades.pt"}
+        "slot_exog": f"neon_slot:{ENC_DIR}/teval_quotes_trades.pt", "m2": f"neon_slot:{ENC_DIR}/teval_quotes_trades.pt",
+        # ceiling and floor (Feynman review 2026-11-24): the true goal suit one-hot, and a random suit per game
+        "oracle": "oracle", "oracle_placebo": "oracle_placebo"}
+TABLES = ("T_eval", "T_heldout", "T_clean")     # T_clean has no quoter that leaks hands
+TRACK = "tsinghua/figgie/t5894-ladder"
 # deal blocks disjoint from Neon-E1/E2a/E2b (190k-410.8k): pilot evaluation 500k, confirmatory 600k
 EVAL_BASE = {"pilot": 500_000, "confirm": 600_000}
 
 
+from t5894_prov import provenance, provenance_problem, tree_hash  # noqa: E402
+
+
 def commit():
-    try:
-        return subprocess.check_output(["git", "rev-parse", "--short=12", "HEAD"], cwd=ROOT, text=True).strip()
-    except Exception:
-        return (ROOT / "COMMIT").read_text().strip() if (ROOT / "COMMIT").exists() else "unknown"
+    p = provenance()
+    return p["commit"] if p else "unknown"
 
 
 def cmd_bc(a):
@@ -62,8 +67,7 @@ def init_ckpt(arm, hidden, path):
             break
         time.sleep(10)
     net = load_net(bc)
-    if arm == "raw_exog":
-        net = pad_input(net, obs_dim(FLOW[arm]))
+    net = pad_input(net, obs_dim(FLOW[arm]))        # no-op for the 85-d arms
     if arm == "m2":
         m2 = ActorCritic(**dict(net.config, hyper=M2_IDX))
         missing, unexpected = m2.load_state_dict(net.state_dict(), strict=False)
@@ -78,8 +82,12 @@ def cmd_run(a):
     if (run_dir / "done").exists():
         print(f"done {run_dir}")
         return
+    bad = provenance_problem(provenance(), tree_hash(ROOT))
+    if bad and not a.allow_unpushed:
+        raise SystemExit(f"refusing to start {run_dir.name}: {bad}")
     run_dir.mkdir(parents=True, exist_ok=True)
     os.chdir(ROOT)
+    os.environ["FIGGIE_RSRUN"] = "1"
     init = run_dir / "init.pt"
     if not init.exists():
         init_ckpt(a.arm, a.hidden, init)
@@ -88,12 +96,12 @@ def cmd_run(a):
     t0 = time.time()
     meta = N.train_arm_seed(a.arm, a.seed, FLOW[a.arm], str(init), run_dir,
                             updates=a.updates, envs=a.envs, steps=a.steps, procs=a.procs,
-                            device="cuda" if torch.cuda.is_available() else "cpu", batched_opps=batched)
+                            device="cuda" if torch.cuda.is_available() else "cpu", batched_opps=batched,
+                            rs_parent_dir=run_dir, track=TRACK, rs_name=f"t5894-{a.arm}-h{a.hidden}-s{a.seed}", kb_post="tsinghua/figgie-neon/t5894-ladder")
     t_train = time.time() - t0
-    base = EVAL_BASE[a.block] + 10_000 * (a.seed % 100)
-    deals = list(range(base, base + a.eval_deals))
+    deals = eval_deals(a.block, a.seed, a.eval_deals)
     ev = {t: N.eval_ckpt_on_table(str(run_dir / "final.pt"), t, str(ROOT / "checkpoints/ppo_v2.pt"), deals, a.eval_procs)
-          for t in ("T_eval", "T_heldout")}
+          for t in TABLES}
     curve = [json.loads(l) for l in open(run_dir / "train_log.jsonl")]
     res = dict(arm=a.arm, hidden=a.hidden, seed=a.seed, block=a.block, updates=a.updates, envs=a.envs, steps=a.steps,
                deals=[deals[0], deals[-1]], profit={t: v.tolist() for t, v in ev.items()},
@@ -103,11 +111,52 @@ def cmd_run(a):
                provenance=dict(commit=commit(), host=socket.gethostname(), gpu=os.environ.get("PHYS_GPU"),
                                job=os.environ.get("T5894_JOB"), torch=torch.__version__))
     (run_dir / "result.json").write_text(json.dumps(res))
+    log_eval(run_dir, res)
     for p in ("latest.pt",):
         (run_dir / p).unlink(missing_ok=True)        # keep final.pt and init.pt only (quota)
     (run_dir / "done").write_text("ok\n")
     print(json.dumps(dict(arm=a.arm, hidden=a.hidden, seed=a.seed, **{k: round(v, 2) for k, v in res["mean"].items()},
                           train_h=round(t_train / 3600, 2))), flush=True)
+
+
+def eval_deals(block, seed, n):
+    base = EVAL_BASE[block] + 10_000 * (seed % 100)
+    return list(range(base, base + n))
+
+
+def log_eval(run_dir, res):
+    """One rsrun record per seed with its own eval numbers (never pooled), for rs-ingest on wsl2."""
+    from neon_e1_voi import _init_rsrun
+    os.environ["FIGGIE_RSRUN"] = "1"
+    rs = _init_rsrun(TRACK, f"t5894-{res['arm']}-h{res['hidden']}-s{res['seed']}-eval",
+                     dict(arm=res["arm"], hidden=res["hidden"], seed=res["seed"], block=res["block"],
+                          updates=res["updates"], deals=res["deals"], commit=res["provenance"]["commit"]),
+                     run_dir / "rsrun_eval", seed=res["seed"], ticket="T-5894",
+                     tags={"rs.title": f"T-5894 eval {res['arm']} h{res['hidden']} s{res['seed']}"})
+    if rs is None:
+        return
+    for t, v in res["mean"].items():
+        rs.log({f"eval/{t}_profit": v}, step=res["updates"])
+    rs.finish(summary={f"eval/{t}_profit": v for t, v in res["mean"].items()})
+
+
+def cmd_eval(a):
+    """Add any missing TABLES to finished runs' result.json (same deals, final.pt)."""
+    import neon_e2b_train_eval as N
+    os.chdir(ROOT)
+    for f in sorted(Path(a.out).glob("*/result.json")):
+        res = json.loads(f.read_text())
+        miss = [t for t in TABLES if t not in res["profit"]]
+        if not miss:
+            continue
+        deals = list(range(res["deals"][0], res["deals"][1] + 1))
+        for t in miss:
+            v = N.eval_ckpt_on_table(str(f.parent / "final.pt"), t, str(ROOT / "checkpoints/ppo_v2.pt"), deals,
+                                     a.eval_procs)
+            res["profit"][t], res["mean"][t] = v.tolist(), float(v.mean())
+        res.setdefault("backfilled_tables", {}).update({t: commit() for t in miss})
+        f.write_text(json.dumps(res))
+        print(f"{f.parent.name}: added {miss}", flush=True)
 
 
 def cmd_queue(a):
@@ -151,12 +200,16 @@ def main():
     r.add_argument("--batched", choices=["auto", "on", "off"], default="auto")
     r.add_argument("--block", choices=list(EVAL_BASE), default="pilot")
     r.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
+    r.add_argument("--allow-unpushed", action="store_true", help="smoke tests only")
+    e = sub.add_parser("eval")
+    e.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
+    e.add_argument("--eval-procs", type=int, default=8)
     q = sub.add_parser("queue")
     q.add_argument("--jobs", required=True)
     q.add_argument("--slots", type=int, default=4)
     q.add_argument("--log-dir", default=str(ROOT / "results/t5894/logs"))
     a = ap.parse_args()
-    {"bc": cmd_bc, "run": cmd_run, "queue": cmd_queue}[a.cmd](a)
+    {"bc": cmd_bc, "run": cmd_run, "queue": cmd_queue, "eval": cmd_eval}[a.cmd](a)
 
 
 if __name__ == "__main__":

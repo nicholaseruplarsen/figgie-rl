@@ -139,6 +139,7 @@ def train_arm_seed(
     track: str = "tsinghua/figgie-neon/e2b-live-rl",
     predictions: list[str] | None = None,
     batched_opps: bool = False,
+    rs_name: str | None = None,
 ) -> dict:
     run_dir.mkdir(parents=True, exist_ok=True)
     final_pt = run_dir / "final.pt"
@@ -190,14 +191,14 @@ def train_arm_seed(
 
     rs = _init_rsrun(
         track,
-        f"e2b-{arm}-s{seed}",
-        dict(arm=arm, seed=seed, flow=str(flow_spec), obs_dim=d_obs, updates=updates, envs=envs, steps=steps,
+        rs_name or f"e2b-{arm}-s{seed}",
+        dict(arm=arm, seed=seed, flow=str(flow_spec), obs_dim=d_obs, hidden=net.config.get("hidden"), updates=updates, envs=envs, steps=steps,
              lr=lr, beta=beta, lift_alpha=lift_alpha, p_sp=p_sp, resumed=resumed),
         rs_parent_dir / f"rsrun_{arm}_s{seed}",
         predictions=predictions or [],
         seed=seed,
         ticket=os.environ.get("COMPUTE_JOB"),
-        tags={"rs.title": f"Neon-E2b PPO: {arm} (seed {seed})"},
+        tags={"rs.title": f"{rs_name or 'Neon-E2b PPO: ' + arm} (seed {seed})"},
         links={"post": kb_post},
     ) if rs_parent_dir is not None else None
 
@@ -353,7 +354,8 @@ def _eval_table_worker(job):
     ckpt_path, table_kind, ppo_ref_ckpt, deal_seeds = job
     torch.set_num_threads(1)
     net = _load_ckpt_cached(ckpt_path)
-    ppo_ref = load_ppo_cached(ppo_ref_ckpt) if table_kind == "T_ppo_selfplay" else None
+    uses_ref = table_kind == "T_ppo_selfplay" or "PPO_REF" in TABLES.get(table_kind, [])
+    ppo_ref = load_ppo_cached(ppo_ref_ckpt) if uses_ref else None
     out = []
     for g in deal_seeds:
         rot = g % 4
