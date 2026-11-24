@@ -94,7 +94,8 @@ def cmd_run(a):
     if (run_dir / "done").exists():
         print(f"done {run_dir}")
         return
-    bad = provenance_problem(provenance(), tree_hash(ROOT))
+    prov0 = provenance()                     # the code this process trains with; later syncs must not relabel it
+    bad = provenance_problem(prov0, tree_hash(ROOT))
     if bad and not a.allow_unpushed:
         raise SystemExit(f"refusing to start {run_dir.name}: {bad}")
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -120,7 +121,8 @@ def cmd_run(a):
                mean={t: float(v.mean()) for t, v in ev.items()},
                curve_profit=[r["profit"] for r in curve], curve_sec=[r["sec"] for r in curve],
                train_s=t_train, batched_opps=batched, eval_s=time.time() - t0 - t_train, resumed=meta.get("resumed"),
-               provenance=dict(commit=commit(), host=socket.gethostname(), gpu=os.environ.get("PHYS_GPU"),
+               provenance=dict(commit=(prov0 or {}).get("commit", "unknown"), eval_sync_commit=commit(),
+                               host=socket.gethostname(), gpu=os.environ.get("PHYS_GPU"),
                                job=os.environ.get("T5894_JOB"), torch=torch.__version__))
     (run_dir / "result.json").write_text(json.dumps(res))
     log_eval(run_dir, res)
@@ -147,9 +149,81 @@ def log_eval(run_dir, res):
                      tags={"rs.title": f"T-5894 eval {res['arm']} h{res['hidden']} s{res['seed']}"})
     if rs is None:
         return
+    pin_commit(rs, res["provenance"]["commit"], res["provenance"].get("note"))
     for t, v in res["mean"].items():
         rs.log({f"eval/{t}_profit": v}, step=res["updates"])
     rs.finish(summary={f"eval/{t}_profit": v for t, v in res["mean"].items()})
+
+
+def pin_commit(rs, sha, note=None):
+    """rsrun stamps whatever PROVENANCE.json says now. Pin the record to the commit the run trained with."""
+    if hasattr(rs, "meta"):
+        code = dict(rs.meta.get("code", {}))
+        if not (code.get("commit", "").startswith(sha) or sha.startswith(code.get("commit", "-"))):
+            code = {k: v for k, v in code.items() if k not in ("tree_hash", "synced")}   # those describe the newer sync
+        rs.meta["code"] = dict(code, commit=sha)
+        if note:
+            rs.meta["tags"]["t5894.provenance_note"] = note
+        rs._write()
+
+
+def resolve_commit(recorded, trained):
+    """(commit to record, note or None) given the result's commit and the training record's (pure)."""
+    if not trained or trained.startswith(recorded) or recorded.startswith(trained):
+        return recorded, None
+    why = {("4055f9e", "5bdd4c2"): "5bdd4c2 only adds the raw_bneck16 bottleneck path and does not touch this arm."}
+    return trained, (f"trained at {trained[:7]}, stamped {recorded[:7]} because the code was re-synced mid-run. "
+                     + why.get((trained[:7], recorded[:7]), "Check the diff before pooling."))
+
+
+def cmd_fixprov(a):
+    """Pin every finished run's result.json and tracker records to its true training commit, and write backfill
+    tracker records for runs that trained before rsrun logging was on (seeds' own metrics, never aggregates)."""
+    for f in sorted(Path(a.out).glob("*/done")):
+        d = f.parent
+        res = json.loads((d / "result.json").read_text())
+        tr = d / f"rsrun_{res['arm']}_s{res['seed']}" / "run.json"
+        trained = json.loads(tr.read_text())["code"]["commit"] if tr.exists() else None
+        sha, note = resolve_commit(res["provenance"]["commit"], trained)
+        changed = sha != res["provenance"]["commit"]
+        if changed:
+            res["provenance"].update(commit=sha, stamped_commit=res["provenance"]["commit"], note=note)
+            (d / "result.json").write_text(json.dumps(res))
+        ev = d / "rsrun_eval" / "run.json"
+        if ev.exists():
+            m = json.loads(ev.read_text())
+            if m["code"].get("commit") != sha or m["config"].get("commit") != sha:
+                m["code"]["commit"], m["config"]["commit"] = sha, sha
+                if note:
+                    m["tags"]["t5894.provenance_note"] = note
+                ev.write_text(json.dumps(m, indent=1) + "\n")
+                changed = True
+        else:
+            backfill_records(d, res)
+            changed = True
+        if changed:
+            print(f"{d.name}: {sha[:7]}" + (" (backfilled records)" if not ev.exists() else ""), flush=True)
+
+
+def backfill_records(d, res):
+    from neon_e1_voi import _init_rsrun
+    os.environ["FIGGIE_RSRUN"] = "1"
+    sha = res["provenance"]["commit"]
+    name = f"t5894-{res['arm']}-h{res['hidden']}-s{res['seed']}"
+    rs = _init_rsrun(TRACK, name, dict(arm=res["arm"], hidden=res["hidden"], seed=res["seed"], updates=res["updates"],
+                                       envs=res["envs"], steps=res["steps"], commit=sha),
+                     d / f"rsrun_{res['arm']}_s{res['seed']}", seed=res["seed"], ticket="T-5894",
+                     tags={"rs.title": f"T-5894 PPO {res['arm']} h{res['hidden']} (seed {res['seed']})"})
+    rs.meta["backfill"] = True
+    pin_commit(rs, sha, "backfilled from train_log.jsonl: this pilot run trained before rsrun logging was enabled")
+    for i, r in enumerate(json.loads(l) for l in open(d / "train_log.jsonl")):
+        rs.log({f"train/{k}": v for k, v in r.items() if k not in ("update", "sec") and isinstance(v, (int, float))},
+               step=r.get("update", i + 1))
+    rs.finish(summary={"final_update": res["updates"]})
+    log_eval(d, res)
+    m = json.loads((d / "rsrun_eval" / "run.json").read_text())
+    m["backfill"] = True
+    (d / "rsrun_eval" / "run.json").write_text(json.dumps(m, indent=1) + "\n")
 
 
 def cmd_eval(a):
@@ -213,6 +287,8 @@ def main():
     r.add_argument("--block", choices=list(EVAL_BASE), default="pilot")
     r.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
     r.add_argument("--allow-unpushed", action="store_true", help="smoke tests only")
+    fx = sub.add_parser("fixprov")
+    fx.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
     e = sub.add_parser("eval")
     e.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
     e.add_argument("--eval-procs", type=int, default=8)
@@ -221,7 +297,7 @@ def main():
     q.add_argument("--slots", type=int, default=4)
     q.add_argument("--log-dir", default=str(ROOT / "results/t5894/logs"))
     a = ap.parse_args()
-    {"bc": cmd_bc, "run": cmd_run, "queue": cmd_queue, "eval": cmd_eval}[a.cmd](a)
+    {"bc": cmd_bc, "run": cmd_run, "queue": cmd_queue, "eval": cmd_eval, "fixprov": cmd_fixprov}[a.cmd](a)
 
 
 if __name__ == "__main__":
