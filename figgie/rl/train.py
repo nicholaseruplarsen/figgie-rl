@@ -103,7 +103,7 @@ def bc(args):
 
 
 def new_net(args):
-    return ActorCritic(args.arch, obs_dim=obs_dim(feat_kind(args)), window=args.window)
+    return ActorCritic(args.arch, obs_dim=obs_dim(feat_kind(args)), window=args.window, hidden=getattr(args, "hidden", 128))
 
 
 def feat_kind(args):
@@ -349,6 +349,7 @@ def main():
     p.add_argument("--encoder", help="causal test, arm B: frozen encoder from scripts/train_encoder.py (with --flow)")
     p.add_argument("--aux-coef", type=float, default=0.1, help="weight of the aux goal-suit loss (--feat aux)")
     p.add_argument("--window", type=int, default=128, help="transformer context in ticks")
+    p.add_argument("--hidden", type=int, default=128, help="encoder/GRU width (T-5894 ladder)")
     p.add_argument("--device", default="cpu")
     p.add_argument("--resume", action="store_true", help="continue from OUT/latest.pt if present")
     p.add_argument("--start-update", type=int, default=0, help="update number of a latest.pt saved without one")

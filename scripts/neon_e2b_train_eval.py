@@ -49,7 +49,7 @@ from figgie.rl.neon_belief import (  # noqa: E402
 )
 from figgie.rl.policy import ActorCritic, PolicyAgent, load_net, save  # noqa: E402
 from figgie.rl.train import Pool as PFSPPool, pad_input  # noqa: E402
-from figgie.rl.vec import VecEnv  # noqa: E402
+from figgie.rl.vec import OppServer, VecEnv  # noqa: E402
 from neon_e1_voi import _init_rsrun, boot_ci90  # noqa: E402
 
 ARMS_ORDER = [
@@ -138,6 +138,7 @@ def train_arm_seed(
     kb_post: str = "tsinghua/figgie-neon/e2b-rl-shaping-and-selfplay",
     track: str = "tsinghua/figgie-neon/e2b-live-rl",
     predictions: list[str] | None = None,
+    batched_opps: bool = False,
 ) -> dict:
     run_dir.mkdir(parents=True, exist_ok=True)
     final_pt = run_dir / "final.pt"
@@ -207,6 +208,7 @@ def train_arm_seed(
         dict(beta=beta, gamma=gamma, lift_alpha=lift_alpha, flow=flow_spec),
         dict(p_sp=p_sp, net_config=net.config),
         start="spawn",
+        opp_server=OppServer(net.config, dev, seed=seed) if batched_opps else None,   # T-5894
     )
     B, T, D = envs, steps, d_obs
     Xc, Mc = venv.reset()
