@@ -1,0 +1,24 @@
+{
+  "arm": "oracle_placebo",
+  "seed": 201,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 5983.1,
+  "final_pt": "/workspace/groups/grp39/work/nick-t5894/results/t5894/ladder/oracle_placebo_h1024_s201/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 6.06,
+    "episodes": 64,
+    "profit": 58.891,
+    "win": 0.4375,
+    "lifts": 10.141,
+    "pool": 16,
+    "reward": 0.01523,
+    "pg": -0.0054,
+    "vf": 0.9432,
+    "ent": 3.2766,
+    "kl": 0.0072,
+    "clipfrac": 0.1049
+  }
+}

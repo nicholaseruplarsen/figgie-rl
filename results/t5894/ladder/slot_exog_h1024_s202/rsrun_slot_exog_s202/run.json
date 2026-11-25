@@ -1,0 +1,50 @@
+{
+ "schema": "rsrun/1",
+ "run_id": "3fa3b23b93bb410d",
+ "project": "tsinghua/figgie/t5894-ladder",
+ "name": "t5894-slot_exog-h1024-s202",
+ "started": "2026-11-25T21:20:32+00:00",
+ "status": "finished",
+ "backfill": true,
+ "ticket": "T-5894",
+ "experiment": null,
+ "kind": null,
+ "code": {
+  "repo": "figgie-rl",
+  "remote": "private",
+  "remote_url": "git@github.com:nicholaseruplarsen/figgie-rl-neon.git",
+  "branch": "nick/t5894-m2-ladder",
+  "commit": "64128438eb43",
+  "dirty": false,
+  "on_remote": true
+ },
+ "env": {
+  "python": "3.10.12",
+  "platform": "Linux-5.15.0-88-generic-x86_64-with-glibc2.35",
+  "machine": "bm-140b9zk"
+ },
+ "data": {},
+ "evaluator": null,
+ "seed": 202,
+ "predictions": [],
+ "config": {
+  "arm": "slot_exog",
+  "hidden": 1024,
+  "seed": 202,
+  "updates": 1000,
+  "envs": 64,
+  "steps": 256,
+  "commit": "64128438eb43"
+ },
+ "summary": {
+  "final_update": 1000
+ },
+ "artifacts": [],
+ "links": {},
+ "tags": {
+  "rs.title": "T-5894 PPO slot_exog h1024 (seed 202)",
+  "t5894.provenance_note": "backfilled from train_log.jsonl: this pilot run trained before rsrun logging was enabled"
+ },
+ "ended": "2026-11-25T21:20:32+00:00",
+ "wall_s": 0.0
+}

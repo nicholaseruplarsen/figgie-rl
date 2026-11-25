@@ -1,0 +1,24 @@
+{
+  "arm": "raw_bneck16",
+  "seed": 202,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 3929.1,
+  "final_pt": "/workspace/groups/grp39/work/nick-t5894/results/t5894/ladder/raw_bneck16_h128_s202/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 3.84,
+    "episodes": 64,
+    "profit": 64.641,
+    "win": 0.5,
+    "lifts": 8.859,
+    "pool": 16,
+    "reward": 0.01542,
+    "pg": -0.0018,
+    "vf": 1.0096,
+    "ent": 3.9442,
+    "kl": 0.001,
+    "clipfrac": 0.0037
+  }
+}

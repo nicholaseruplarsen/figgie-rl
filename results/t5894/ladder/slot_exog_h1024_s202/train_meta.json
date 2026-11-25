@@ -1,0 +1,24 @@
+{
+  "arm": "slot_exog",
+  "seed": 202,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 6725.0,
+  "final_pt": "/workspace/groups/grp39/work/nick-t5894/results/t5894/ladder/slot_exog_h1024_s202/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 6.21,
+    "episodes": 64,
+    "profit": 62.422,
+    "win": 0.4688,
+    "lifts": 7.828,
+    "pool": 16,
+    "reward": 0.01649,
+    "pg": -0.0123,
+    "vf": 0.6149,
+    "ent": 3.3477,
+    "kl": 0.0068,
+    "clipfrac": 0.0974
+  }
+}
