@@ -377,6 +377,17 @@ def build_actor(actor_kind: str, provider, deal_seed: int, seat: int, ppo_ckpt: 
     raise ValueError(f"unknown actor_kind: {actor_kind}")
 
 
+PPO_REF_CKPT = Path(__file__).resolve().parents[2] / "checkpoints/ppo_v2.pt"
+
+
+def make_opp(name: str, seed: int, ppo_ckpt: str | Path | None = None):
+    """Table opponent by name. PPO_REF is the frozen PPO snapshot, sampled (not argmax), as in the e2b evaluator."""
+    if name == "PPO_REF":
+        from .policy import PolicyAgent
+        return PolicyAgent(load_ppo_cached(ppo_ckpt or PPO_REF_CKPT), deterministic=False, seed=seed)
+    return make_agent(name, seed=seed)
+
+
 def play_one_crn(
     actor_kind: str,
     provider_factory: Callable[[int, int], object],
@@ -399,7 +410,7 @@ def play_one_crn(
             ego_agent = build_actor(actor_kind, prov, deal_seed, ego_seat, ppo_ckpt=ppo_ckpt, record_ticks=record_ticks)
             agents.append(ego_agent)
         else:
-            agents.append(make_agent(n, seed=deal_seed * 10 + i))
+            agents.append(make_opp(n, seed=deal_seed * 10 + i, ppo_ckpt=ppo_ckpt))
     res = play(agents, seed=1_000_000 + deal_seed)
     profit = float(res.profits[ego_seat])
     top = max(res.profits)
