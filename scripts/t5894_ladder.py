@@ -38,8 +38,12 @@ FLOW = {"base_cc": True, "raw_exog": f"neon_raw_exog:{ENC_DIR}/teval_quotes_trad
 TCLEAN_ENC = "results/t5894/tclean_diag/encoders/tclean_quotes_trades.pt"
 FLOW.update({"raw_exog_tclean": f"neon_raw_exog:{TCLEAN_ENC}", "raw_bneck16_tclean": f"neon_raw_exog:{TCLEAN_ENC}",
              "slot_tclean": f"neon_slot:{TCLEAN_ENC}", "m2_tclean": f"neon_slot:{TCLEAN_ENC}"})
-BNECK = {"raw_bneck16": [85, 213, 16], "raw_bneck16_tclean": [85, 213, 16]}
-M2_ARMS = ("m2", "m2_tclean")
+# The matched-pool encoder (scripts/t5894_pool_enc.py): trained on 70% T_clean + 30% PFSP games, the pilot's pool.
+POOL_ENC = "results/t5894/pool_enc/encoders/pool_quotes_trades.pt"
+FLOW.update({"raw_exog_pool": f"neon_raw_exog:{POOL_ENC}", "raw_bneck16_pool": f"neon_raw_exog:{POOL_ENC}",
+             "slot_pool": f"neon_slot:{POOL_ENC}", "m2_pool": f"neon_slot:{POOL_ENC}"})
+BNECK = {"raw_bneck16": [85, 213, 16], "raw_bneck16_tclean": [85, 213, 16], "raw_bneck16_pool": [85, 213, 16]}
+M2_ARMS = ("m2", "m2_tclean", "m2_pool")
 TABLES = ("T_eval", "T_heldout", "T_clean")     # T_clean has no quoter that leaks hands
 TRACK = "tsinghua/figgie/t5894-ladder"
 # deal blocks disjoint from Neon-E1/E2a/E2b (190k-410.8k): pilot evaluation 500k, confirmatory 600k
