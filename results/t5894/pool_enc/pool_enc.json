@@ -1,0 +1,247 @@
+{
+ "provenance": {
+  "repo": "figgie-rl",
+  "remote": "private",
+  "remote_url": "git@github.com:nicholaseruplarsen/figgie-rl-neon.git",
+  "branch": "nick/t5894-m2-ladder",
+  "commit": "e9279a19ed9f9ada4eab8fc1d090ae3bf6862a00",
+  "dirty": false,
+  "on_remote": true,
+  "tree_hash": "b24681098823fec97b4bf045e196450422e0571d0bc58a5fadf865485cda43a5",
+  "synced": "2026-11-30T12:09:35Z",
+  "host_target": "compute-01"
+ },
+ "host": "compute-01",
+ "job": null,
+ "args": {
+  "out": "/home/nicholas/compute-jobs/geoff-4603b1cf/work/out/pool_enc",
+  "train_games": 6000,
+  "test_games": 2000,
+  "epochs": 20,
+  "hidden": 128,
+  "workers": 6
+ },
+ "snapshot": "/home/nicholas/compute-jobs/geoff-4603b1cf/work/checkpoints/t5894/bc_h128_tclean.pt",
+ "started": "2026-11-30 12:09:48",
+ "canary": {
+  "true_goal_mi": 2.0,
+  "hand_shuffled_label_mi": -0.1288
+ },
+ "canary_pass": true,
+ "passed": false,
+ "gates": {
+  "canary_placebo": true,
+  "matched_pool": true,
+  "pure_tclean": false
+ },
+ "rule": "1 canary pass and pool_placebo <= +0.02 bits over hand on the matched pool, 2 pool_quotes_trades on held-out matched-pool games >= +0.50 bits and ECE <= 0.12, 3 on held-out pure T_clean >= +0.70 bits and ECE <= 0.08 (all at t239). Geoff, 2026-11-30",
+ "train": {
+  "pool_quotes_trades": {
+   "name": "pool_quotes_trades",
+   "mask_kind": "opponly",
+   "placebo": false,
+   "residual_base": "hand",
+   "best_epoch": 6,
+   "best_val_loss": 1.0307,
+   "last": {
+    "epoch": 20,
+    "train_loss": 0.3407,
+    "val_loss": 1.5962,
+    "val_acc_t120": 57.0,
+    "val_acc_t239": 59.0
+   }
+  },
+  "pool_placebo": {
+   "name": "pool_placebo",
+   "mask_kind": "opponly",
+   "placebo": true,
+   "residual_base": "hand",
+   "best_epoch": 1,
+   "best_val_loss": 1.3011,
+   "last": {
+    "epoch": 20,
+    "train_loss": 1.293,
+    "val_loss": 1.3162,
+    "val_acc_t120": 38.33,
+    "val_acc_t239": 38.33
+   }
+  }
+ },
+ "matched_pool": {
+  "hand_only": {
+   "120": {
+    "acc": 38.6,
+    "ce_bits": 1.8818,
+    "mi_bits": 0.1182,
+    "ece": 0.0098
+   },
+   "239": {
+    "acc": 38.6,
+    "ce_bits": 1.8818,
+    "mi_bits": 0.1182,
+    "ece": 0.0098
+   }
+  },
+  "tclean_quotes_trades": {
+   "0": {
+    "acc": 40.0,
+    "ce_bits": 1.8825,
+    "mi_bits": 0.1175,
+    "ece": 0.0143
+   },
+   "120": {
+    "acc": 59.95,
+    "ce_bits": 1.6047,
+    "mi_bits": 0.3953,
+    "ece": 0.1681
+   },
+   "239": {
+    "acc": 62.95,
+    "ce_bits": 1.6193,
+    "mi_bits": 0.3807,
+    "ece": 0.1829
+   },
+   "delta_bits_over_hand": {
+    "120": 0.2771,
+    "239": 0.2625
+   }
+  },
+  "pool_quotes_trades": {
+   "0": {
+    "acc": 39.65,
+    "ce_bits": 1.8796,
+    "mi_bits": 0.1204,
+    "ece": 0.0082
+   },
+   "120": {
+    "acc": 63.15,
+    "ce_bits": 1.3141,
+    "mi_bits": 0.6859,
+    "ece": 0.0375
+   },
+   "239": {
+    "acc": 65.05,
+    "ce_bits": 1.2167,
+    "mi_bits": 0.7833,
+    "ece": 0.0576
+   },
+   "delta_bits_over_hand": {
+    "120": 0.5677,
+    "239": 0.6651
+   }
+  },
+  "pool_placebo": {
+   "0": {
+    "acc": 39.25,
+    "ce_bits": 1.8828,
+    "mi_bits": 0.1172,
+    "ece": 0.0195
+   },
+   "120": {
+    "acc": 37.9,
+    "ce_bits": 1.892,
+    "mi_bits": 0.108,
+    "ece": 0.0247
+   },
+   "239": {
+    "acc": 38.35,
+    "ce_bits": 1.8915,
+    "mi_bits": 0.1085,
+    "ece": 0.0134
+   },
+   "delta_bits_over_hand": {
+    "120": -0.0102,
+    "239": -0.0097
+   }
+  }
+ },
+ "pure_tclean": {
+  "hand_only": {
+   "120": {
+    "acc": 38.8,
+    "ce_bits": 1.8705,
+    "mi_bits": 0.1295,
+    "ece": 0.0062
+   },
+   "239": {
+    "acc": 38.8,
+    "ce_bits": 1.8705,
+    "mi_bits": 0.1295,
+    "ece": 0.0062
+   }
+  },
+  "tclean_quotes_trades": {
+   "0": {
+    "acc": 39.75,
+    "ce_bits": 1.8576,
+    "mi_bits": 0.1424,
+    "ece": 0.0147
+   },
+   "120": {
+    "acc": 71.55,
+    "ce_bits": 1.0529,
+    "mi_bits": 0.9471,
+    "ece": 0.0527
+   },
+   "239": {
+    "acc": 75.6,
+    "ce_bits": 0.9317,
+    "mi_bits": 1.0683,
+    "ece": 0.0502
+   },
+   "delta_bits_over_hand": {
+    "120": 0.8176,
+    "239": 0.9388
+   }
+  },
+  "pool_quotes_trades": {
+   "0": {
+    "acc": 39.5,
+    "ce_bits": 1.8624,
+    "mi_bits": 0.1376,
+    "ece": 0.02
+   },
+   "120": {
+    "acc": 63.7,
+    "ce_bits": 1.2621,
+    "mi_bits": 0.7379,
+    "ece": 0.039
+   },
+   "239": {
+    "acc": 67.8,
+    "ce_bits": 1.1912,
+    "mi_bits": 0.8088,
+    "ece": 0.0397
+   },
+   "delta_bits_over_hand": {
+    "120": 0.6084,
+    "239": 0.6793
+   }
+  },
+  "pool_placebo": {
+   "0": {
+    "acc": 38.7,
+    "ce_bits": 1.8719,
+    "mi_bits": 0.1281,
+    "ece": 0.0091
+   },
+   "120": {
+    "acc": 37.4,
+    "ce_bits": 1.8884,
+    "mi_bits": 0.1116,
+    "ece": 0.0202
+   },
+   "239": {
+    "acc": 36.95,
+    "ce_bits": 1.8946,
+    "mi_bits": 0.1054,
+    "ece": 0.0242
+   },
+   "delta_bits_over_hand": {
+    "120": -0.0179,
+    "239": -0.0241
+   }
+  }
+ },
+ "wall_s": 298
+}
