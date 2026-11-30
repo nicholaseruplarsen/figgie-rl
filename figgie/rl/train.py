@@ -35,7 +35,7 @@ from .policy import ActorCritic, PolicyAgent, load_net, save
 BASELINES = [C.RandomAgent, C.FairValue, C.Conservative, C.MarketMaker, C.Bayesian]
 # T-5894 (Geoff 2026-11-30): heuristic seats matched to an evaluation table, so a table-specific encoder is not out
 # of distribution in training. Names go through neon_belief.make_opp (PPO_REF = the frozen ppo_v2 policy).
-HEUR_POOLS = {"tclean": ("Bayesian", "AdaptiveMM", "PPO_REF")}
+HEUR_POOLS = {"tclean": ("Bayesian", "fig.AdaptiveMM", "PPO_REF")}   # = neon_belief.TABLES["T_clean"]
 
 
 def heur_opp(rng, heur):
