@@ -41,6 +41,11 @@ P
   done; done
   mkdir -p "$OUT/bc"; cp checkpoints/t5894/bc_h*_tclean.pt* "$OUT/bc/"
   touch "$OUT/prep.done"
+elif [ "$MODE" = bcstart ]; then      # BC-init T_clean profits (the prep job stopped at the old gate before these)
+  for w in 128 512; do for s in 201 202; do
+    $L bceval --hidden "$w" --seed "$s" --heur-pool tclean $DEALS --eval-procs "$NCPU" --out "$OUT/bc_start"
+  done; done
+  touch "$OUT/bcstart.done"
 elif [ "$MODE" = poolenc ]; then      # needs the prep BC h128 tclean ckpt in checkpoints/t5894; exits 3 on a failed gate
   python scripts/t5894_pool_enc.py --out "$OUT/pool_enc" $PENC --workers "$NCPU"
   touch "$OUT/poolenc.done"
