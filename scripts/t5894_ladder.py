@@ -33,7 +33,13 @@ FLOW = {"base_cc": True, "raw_exog": f"neon_raw_exog:{ENC_DIR}/teval_quotes_trad
         "oracle": "oracle", "oracle_placebo": "oracle_placebo",
         # learned 128->16 linear bottleneck on the raw exogenous hidden state (Demis's control for slot vs raw dims)
         "raw_bneck16": f"neon_raw_exog:{ENC_DIR}/teval_quotes_trades.pt"}
-BNECK = {"raw_bneck16": [85, 213, 16]}
+# T-5894 matched-pool pilot (Geoff 2026-11-30): every exogenous arm reads the encoder trained on T_clean games
+# (scripts/t5894_tclean_diag.py, compute-01 job cfc566c7), not the T_eval one, which is out of distribution there.
+TCLEAN_ENC = "results/t5894/tclean_diag/encoders/tclean_quotes_trades.pt"
+FLOW.update({"raw_exog_tclean": f"neon_raw_exog:{TCLEAN_ENC}", "raw_bneck16_tclean": f"neon_raw_exog:{TCLEAN_ENC}",
+             "slot_tclean": f"neon_slot:{TCLEAN_ENC}", "m2_tclean": f"neon_slot:{TCLEAN_ENC}"})
+BNECK = {"raw_bneck16": [85, 213, 16], "raw_bneck16_tclean": [85, 213, 16]}
+M2_ARMS = ("m2", "m2_tclean")
 TABLES = ("T_eval", "T_heldout", "T_clean")     # T_clean has no quoter that leaks hands
 TRACK = "tsinghua/figgie/t5894-ladder"
 # deal blocks disjoint from Neon-E1/E2a/E2b (190k-410.8k): pilot evaluation 500k, confirmatory 600k
@@ -48,23 +54,45 @@ def commit():
     return p["commit"] if p else "unknown"
 
 
+def bc_path(hidden, heur=None):
+    return ROOT / f"checkpoints/t5894/bc_h{hidden}{'_' + heur if heur else ''}.pt"
+
+
 def cmd_bc(a):
     from figgie.rl import train as T
-    out = ROOT / f"checkpoints/t5894/bc_h{a.hidden}.pt"
+    out = bc_path(a.hidden, a.heur_pool)
     if out.exists():
         print(f"exists {out}")
         return
     ns = argparse.Namespace(seed=0, episodes=500, epochs=10, lr=1e-3, lift_weight=15.0, batch=1, flow=True,
                             recall=False, encoder=None, feat=None, arch="gru", window=128, hidden=a.hidden,
-                            device="cuda" if torch.cuda.is_available() else "cpu", out=str(out))
+                            device="cuda" if torch.cuda.is_available() else "cpu", out=str(out),
+                            heur=a.heur_pool)
     T.bc(ns)
 
 
-def init_ckpt(arm, hidden, path):
+def cmd_bceval(a):
+    """The BC init's own profit on every table and the run's deals, so RL gains can be told from BC start (Geoff)."""
+    import neon_e2b_train_eval as N
+    out = Path(a.out) / f"bc_h{a.hidden}{'_' + a.heur_pool if a.heur_pool else ''}_s{a.seed}.json"
+    if out.exists():
+        print(f"exists {out}")
+        return
+    deals = eval_deals(a.block, a.seed, a.eval_deals)
+    ev = {t: N.eval_ckpt_on_table(str(bc_path(a.hidden, a.heur_pool)), t, str(ROOT / "checkpoints/ppo_v2.pt"), deals,
+                                  a.eval_procs) for t in TABLES}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(dict(hidden=a.hidden, seed=a.seed, heur_pool=a.heur_pool, block=a.block,
+                                   deals=[deals[0], deals[-1]], profit={t: v.tolist() for t, v in ev.items()},
+                                   mean={t: float(v.mean()) for t, v in ev.items()}, provenance=provenance())))
+    print(json.dumps({t: round(float(v.mean()), 2) for t, v in ev.items()}), flush=True)
+
+
+def init_ckpt(arm, hidden, path, heur=None):
     from figgie.rl.features import obs_dim
     from figgie.rl.policy import ActorCritic, load_net, save
     from figgie.rl.train import pad_input
-    bc = ROOT / f"checkpoints/t5894/bc_h{hidden}.pt"
+    bc = bc_path(hidden, heur)
     for _ in range(720):                    # the other GPU's queue may still be cloning this width
         if bc.exists():
             break
@@ -80,7 +108,7 @@ def init_ckpt(arm, hidden, path):
         sd["bneck_proj.weight"] = bn.bneck_proj.weight.data
         bn.load_state_dict(sd)
         net = bn
-    if arm == "m2":
+    if arm in M2_ARMS:
         m2 = ActorCritic(**dict(net.config, hyper=M2_IDX))
         missing, unexpected = m2.load_state_dict(net.state_dict(), strict=False)
         assert not unexpected and all(k.startswith("hyp") for k in missing), (missing, unexpected)
@@ -103,13 +131,13 @@ def cmd_run(a):
     os.environ["FIGGIE_RSRUN"] = "1"
     init = run_dir / "init.pt"
     if not init.exists():
-        init_ckpt(a.arm, a.hidden, init)
+        init_ckpt(a.arm, a.hidden, init, a.heur_pool)
     # same dynamics either way (tests/test_remote_opp.py), so take the faster path: batched only pays from h512
     batched = a.batched == "on" or (a.batched == "auto" and a.hidden >= 512)
     t0 = time.time()
     meta = N.train_arm_seed(a.arm, a.seed, FLOW[a.arm], str(init), run_dir,
                             updates=a.updates, envs=a.envs, steps=a.steps, procs=a.procs,
-                            device="cuda" if torch.cuda.is_available() else "cpu", batched_opps=batched,
+                            device="cuda" if torch.cuda.is_available() else "cpu", batched_opps=batched, heur=a.heur_pool,
                             rs_parent_dir=run_dir, track=TRACK, rs_name=f"t5894-{a.arm}-h{a.hidden}-s{a.seed}", kb_post="tsinghua/figgie-neon/t5894-ladder")
     t_train = time.time() - t0
     deals = eval_deals(a.block, a.seed, a.eval_deals)
@@ -120,7 +148,7 @@ def cmd_run(a):
                deals=[deals[0], deals[-1]], profit={t: v.tolist() for t, v in ev.items()},
                mean={t: float(v.mean()) for t, v in ev.items()},
                curve_profit=[r["profit"] for r in curve], curve_sec=[r["sec"] for r in curve],
-               train_s=t_train, batched_opps=batched, eval_s=time.time() - t0 - t_train, resumed=meta.get("resumed"),
+               train_s=t_train, batched_opps=batched, heur_pool=a.heur_pool, eval_s=time.time() - t0 - t_train, resumed=meta.get("resumed"),
                provenance=dict(commit=(prov0 or {}).get("commit", "unknown"), eval_sync_commit=commit(),
                                host=socket.gethostname(), gpu=os.environ.get("PHYS_GPU"),
                                job=os.environ.get("T5894_JOB"), torch=torch.__version__))
@@ -273,6 +301,15 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("bc")
     b.add_argument("--hidden", type=int, required=True)
+    b.add_argument("--heur-pool", choices=["tclean"], default=None)
+    be = sub.add_parser("bceval")
+    be.add_argument("--hidden", type=int, required=True)
+    be.add_argument("--seed", type=int, required=True)
+    be.add_argument("--heur-pool", choices=["tclean"], default=None)
+    be.add_argument("--block", choices=list(EVAL_BASE), default="pilot")
+    be.add_argument("--eval-deals", type=int, default=1000)
+    be.add_argument("--eval-procs", type=int, default=8)
+    be.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
     r = sub.add_parser("run")
     r.add_argument("--arm", choices=list(FLOW), required=True)
     r.add_argument("--hidden", type=int, required=True)
@@ -287,6 +324,7 @@ def main():
     r.add_argument("--block", choices=list(EVAL_BASE), default="pilot")
     r.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
     r.add_argument("--allow-unpushed", action="store_true", help="smoke tests only")
+    r.add_argument("--heur-pool", choices=["tclean"], default=None, help="heuristic training seats (and BC init)")
     fx = sub.add_parser("fixprov")
     fx.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
     e = sub.add_parser("eval")
@@ -297,7 +335,7 @@ def main():
     q.add_argument("--slots", type=int, default=4)
     q.add_argument("--log-dir", default=str(ROOT / "results/t5894/logs"))
     a = ap.parse_args()
-    {"bc": cmd_bc, "run": cmd_run, "queue": cmd_queue, "eval": cmd_eval, "fixprov": cmd_fixprov}[a.cmd](a)
+    {"bc": cmd_bc, "bceval": cmd_bceval, "run": cmd_run, "queue": cmd_queue, "eval": cmd_eval, "fixprov": cmd_fixprov}[a.cmd](a)
 
 
 if __name__ == "__main__":

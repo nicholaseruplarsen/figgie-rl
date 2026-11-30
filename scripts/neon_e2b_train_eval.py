@@ -140,6 +140,7 @@ def train_arm_seed(
     predictions: list[str] | None = None,
     batched_opps: bool = False,
     rs_name: str | None = None,
+    heur: str | None = None,
 ) -> dict:
     run_dir.mkdir(parents=True, exist_ok=True)
     final_pt = run_dir / "final.pt"
@@ -158,7 +159,7 @@ def train_arm_seed(
         net.config["feat"] = flow_spec
     net = net.to(dev)
     opt = torch.optim.Adam(net.parameters(), lr=lr, eps=1e-5)
-    pool = PFSPPool(p_sp=p_sp, net_config=net.config)
+    pool = PFSPPool(p_sp=p_sp, net_config=net.config, heur=heur)
 
     first = 0
     resumed = False
@@ -193,7 +194,7 @@ def train_arm_seed(
         track,
         rs_name or f"e2b-{arm}-s{seed}",
         dict(arm=arm, seed=seed, flow=str(flow_spec), obs_dim=d_obs, hidden=net.config.get("hidden"), updates=updates, envs=envs, steps=steps,
-             lr=lr, beta=beta, lift_alpha=lift_alpha, p_sp=p_sp, resumed=resumed),
+             lr=lr, beta=beta, lift_alpha=lift_alpha, p_sp=p_sp, resumed=resumed, heur_pool=heur),
         rs_parent_dir / f"rsrun_{arm}_s{seed}",
         predictions=predictions or [],
         seed=seed,
@@ -207,7 +208,7 @@ def train_arm_seed(
         procs,
         seed,
         dict(beta=beta, gamma=gamma, lift_alpha=lift_alpha, flow=flow_spec),
-        dict(p_sp=p_sp, net_config=net.config),
+        dict(p_sp=p_sp, net_config=net.config, heur=heur),
         start="spawn",
         opp_server=OppServer(net.config, dev, seed=seed) if batched_opps else None,   # T-5894
     )

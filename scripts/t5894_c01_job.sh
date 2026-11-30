@@ -1,0 +1,47 @@
+#!/bin/bash
+# T-5894 matched-pool pilot on compute-01 (tenant geoff). The workdir is `git archive` of a pushed commit plus
+# PROVENANCE.json, checkpoints/ppo_v2.pt, results/figment_evolved_params.json and (for MODE=run) the prep job's
+# checkpoints/t5894/bc_h{128,512}_tclean.pt, so every arm and seed starts from the same BC file.
+#   MODE=prep                         BC h128/h512 on the matched pool, binding encoder gate, BC-start evals
+#   MODE=run ARM=a W=128 SEED=201     one PPO run (batched opponents on, heur pool tclean) + CRN eval
+#   SMOKE=1: the same path with tiny sizes into the smoke copy.
+set -euxo pipefail
+cd "$(dirname "$0")/.."
+OUT="$PWD/out"; mkdir -p "$OUT"
+NCPU="${COMPUTE_CPUS:-3}"
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+L="python scripts/t5894_ladder.py"
+if [ "${SMOKE:-0}" = 1 ]; then
+  UPD="--updates 2 --envs 8 --steps 32"; DEALS="--eval-deals 8"; GATE="--games 24"
+else
+  UPD="--updates 1000"; DEALS="--eval-deals 1000"; GATE="--games 2000"
+fi
+if [ "$MODE" = prep ]; then
+  for w in 128 512; do
+    if [ "${SMOKE:-0}" = 1 ]; then
+      python - "$w" <<'P'
+import argparse, sys, torch
+sys.path.insert(0, "."); sys.path.insert(0, "scripts")
+from figgie.rl import train as T
+from t5894_ladder import bc_path
+w = int(sys.argv[1]); out = bc_path(w, "tclean"); out.parent.mkdir(parents=True, exist_ok=True)
+T.bc(argparse.Namespace(seed=0, episodes=4, epochs=1, lr=1e-3, lift_weight=15.0, batch=1, flow=True, recall=False,
+                        encoder=None, feat=None, arch="gru", window=128, hidden=w, heur="tclean",
+                        device="cuda" if torch.cuda.is_available() else "cpu", out=str(out)))
+P
+    else
+      $L bc --hidden "$w" --heur-pool tclean
+    fi
+  done
+  python scripts/t5894_pool_gate.py --out "$OUT/pool_gate" $GATE --workers "$NCPU"    # exits 3 on a failed gate
+  for w in 128 512; do for s in 201 202; do
+    $L bceval --hidden "$w" --seed "$s" --heur-pool tclean $DEALS --eval-procs "$NCPU" --out "$OUT/bc_start"
+  done; done
+  mkdir -p "$OUT/bc"; cp checkpoints/t5894/bc_h*_tclean.pt* "$OUT/bc/"
+  touch "$OUT/prep.done"
+elif [ "$MODE" = run ]; then
+  $L run --arm "$ARM" --hidden "$W" --seed "$SEED" --batched on --heur-pool tclean $UPD $DEALS \
+    --procs "$NCPU" --eval-procs "$NCPU" --block pilot --out "$OUT/pilot_tclean"
+  rm -f "$OUT/pilot_tclean/${ARM}_h${W}_s${SEED}/latest.pt"
+  touch "$OUT/run_${ARM}_h${W}_s${SEED}.done"
+fi

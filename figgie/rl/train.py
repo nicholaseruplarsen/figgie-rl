@@ -33,6 +33,19 @@ from .features import FLOW_DIM, OBS_DIM, RECALL_DIM, make_featurizer, obs_dim
 from .policy import ActorCritic, PolicyAgent, load_net, save
 
 BASELINES = [C.RandomAgent, C.FairValue, C.Conservative, C.MarketMaker, C.Bayesian]
+# T-5894 (Geoff 2026-11-30): heuristic seats matched to an evaluation table, so a table-specific encoder is not out
+# of distribution in training. Names go through neon_belief.make_opp (PPO_REF = the frozen ppo_v2 policy).
+HEUR_POOLS = {"tclean": ("Bayesian", "AdaptiveMM", "PPO_REF")}
+
+
+def heur_opp(rng, heur):
+    """One heuristic seat: a BASELINES class (heur None) or a named agent from HEUR_POOLS[heur]."""
+    if heur is None:
+        cls = rng.choice(BASELINES)
+        return cls.name, cls(seed=rng.getrandbits(32))
+    from .neon_belief import make_opp
+    name = rng.choice(HEUR_POOLS[heur])
+    return name, make_opp(name, seed=rng.getrandbits(32))
 LIFT_IDS = set(range(249, 253))
 
 
@@ -61,7 +74,7 @@ def bc(args):
     eps = []
     for e in range(args.episodes):
         rec = Recorder(C.Bayesian(seed=rng.getrandbits(32)), args.flow)
-        opps = [rng.choice(BASELINES)(seed=rng.getrandbits(32)) for _ in range(3)]
+        opps = [heur_opp(rng, getattr(args, "heur", None))[1] for _ in range(3)]
         play([rec] + opps, seed=rng.getrandbits(48))
         eps.append((np.stack(rec.X), np.stack(rec.M), np.array(rec.A)))
     torch.manual_seed(args.seed)
@@ -140,8 +153,9 @@ def opp_flow(cfg):
 
 
 class Pool:
-    def __init__(self, size=16, q=2.0, p_sp=0.3, ema=0.1, net_config=None, remote=False, opp_det=False):
+    def __init__(self, size=16, q=2.0, p_sp=0.3, ema=0.1, net_config=None, remote=False, opp_det=False, heur=None):
         self.size, self.q, self.p_sp, self.ema = size, q, p_sp, ema
+        self.heur = heur                # None: BASELINES; else a HEUR_POOLS key (T-5894 matched pool)
         self.remote = remote            # T-5894: pool opponents' nets run batched in the learner (env.RemoteOpp)
         self.opp_det = opp_det          # argmax pool opponents (parity tests)
         self.net_config = net_config or dict(arch="gru")
@@ -173,9 +187,9 @@ class Pool:
                     opps.append(PolicyAgent(net, deterministic=self.opp_det, seed=rng.getrandbits(31)))
                     ids.append(("pool", m[0]))
                 else:
-                    cls = rng.choice(BASELINES)
-                    opps.append(cls(seed=rng.getrandbits(32)))
-                    ids.append(("heur", cls.name))
+                    name, opp = heur_opp(rng, self.heur)
+                    opps.append(opp)
+                    ids.append(("heur", name))
             return ids, opps
         return sample
 
