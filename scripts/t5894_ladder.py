@@ -141,7 +141,7 @@ def cmd_run(a):
     t0 = time.time()
     meta = N.train_arm_seed(a.arm, a.seed, FLOW[a.arm], str(init), run_dir,
                             updates=a.updates, envs=a.envs, steps=a.steps, procs=a.procs,
-                            device="cuda" if torch.cuda.is_available() else "cpu", batched_opps=batched, heur=a.heur_pool,
+                            device="cuda" if torch.cuda.is_available() else "cpu", batched_opps=batched, heur=a.heur_pool, p_sp=a.p_sp,
                             rs_parent_dir=run_dir, track=TRACK, rs_name=f"t5894-{a.arm}-h{a.hidden}-s{a.seed}", kb_post="tsinghua/figgie-neon/t5894-ladder")
     t_train = time.time() - t0
     deals = eval_deals(a.block, a.seed, a.eval_deals)
@@ -152,7 +152,7 @@ def cmd_run(a):
                deals=[deals[0], deals[-1]], profit={t: v.tolist() for t, v in ev.items()},
                mean={t: float(v.mean()) for t, v in ev.items()},
                curve_profit=[r["profit"] for r in curve], curve_sec=[r["sec"] for r in curve],
-               train_s=t_train, batched_opps=batched, heur_pool=a.heur_pool, eval_s=time.time() - t0 - t_train, resumed=meta.get("resumed"),
+               train_s=t_train, batched_opps=batched, heur_pool=a.heur_pool, p_sp=a.p_sp, eval_s=time.time() - t0 - t_train, resumed=meta.get("resumed"),
                provenance=dict(commit=(prov0 or {}).get("commit", "unknown"), eval_sync_commit=commit(),
                                host=socket.gethostname(), gpu=os.environ.get("PHYS_GPU"),
                                job=os.environ.get("T5894_JOB"), torch=torch.__version__))
@@ -329,6 +329,7 @@ def main():
     r.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
     r.add_argument("--allow-unpushed", action="store_true", help="smoke tests only")
     r.add_argument("--heur-pool", choices=["tclean"], default=None, help="heuristic training seats (and BC init)")
+    r.add_argument("--p-sp", type=float, default=0.3, help="PFSP self-play seat share (0 = heuristic pool only)")
     fx = sub.add_parser("fixprov")
     fx.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
     e = sub.add_parser("eval")

@@ -4,7 +4,8 @@
 # checkpoints/t5894/bc_h{128,512}_tclean.pt, so every arm and seed starts from the same BC file.
 #   MODE=prep                         BC h128/h512 on the matched pool, binding encoder gate, BC-start evals
 #   MODE=poolenc                      matched-pool encoder + placebo, gated on held-out matched-pool games
-#   MODE=run ARM=a W=128 SEED=201     one PPO run (batched opponents on, heur pool tclean) + CRN eval
+#   MODE=frag [SNAP= LABEL= BLOCK=]     frozen-encoder fragility stratified by k policy seats
+#   MODE=run ARM=a W=128 SEED=201 [P_SP=0]     one PPO run (batched opponents on, heur pool tclean) + CRN eval
 #   SMOKE=1: the same path with tiny sizes into the smoke copy.
 set -euxo pipefail
 cd "$(dirname "$0")/.."
@@ -52,8 +53,13 @@ elif [ "$MODE" = poolenc ]; then      # needs the prep BC h128 tclean ckpt in ch
 elif [ "$MODE" = rescore ]; then      # needs out/pool_enc/encoders from the poolenc job and SNAP=<mid-run snapshot>
   python scripts/t5894_pool_enc.py --out "$OUT/pool_enc" --rescore "$SNAP" $PENC --workers "$NCPU"
   touch "$OUT/rescore.done"
+elif [ "$MODE" = frag ]; then         # frozen-encoder fragility by k snapshot seats; SNAP/LABEL/BLOCK optional
+  FG=""; [ "${SMOKE:-0}" = 1 ] && FG="--games 24"
+  python scripts/t5894_enc_fragility.py ${SNAP:+--snap "$SNAP"} --label "${LABEL:-bc_h128}" --block "${BLOCK:-770000}" \
+    $FG --workers "$NCPU" --out "$OUT/enc_fragility"
+  touch "$OUT/frag_${LABEL:-bc_h128}.done"
 elif [ "$MODE" = run ]; then
-  $L run --arm "$ARM" --hidden "$W" --seed "$SEED" --batched on --heur-pool tclean $UPD $DEALS \
+  $L run --arm "$ARM" --hidden "$W" --seed "$SEED" --batched on --heur-pool tclean --p-sp "${P_SP:-0.3}" $UPD $DEALS \
     --procs "$NCPU" --eval-procs "$NCPU" --block pilot --out "$OUT/pilot_tclean"
   rm -f "$OUT/pilot_tclean/${ARM}_h${W}_s${SEED}/latest.pt"
   touch "$OUT/run_${ARM}_h${W}_s${SEED}.done"
