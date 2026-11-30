@@ -44,7 +44,8 @@ FLOW.update({"raw_exog_pool": f"neon_raw_exog:{POOL_ENC}", "raw_bneck16_pool": f
              "slot_pool": f"neon_slot:{POOL_ENC}", "m2_pool": f"neon_slot:{POOL_ENC}"})
 BNECK = {"raw_bneck16": [85, 213, 16], "raw_bneck16_tclean": [85, 213, 16], "raw_bneck16_pool": [85, 213, 16]}
 M2_ARMS = ("m2", "m2_tclean", "m2_pool")
-TABLES = ("T_eval", "T_heldout", "T_clean")     # T_clean has no quoter that leaks hands
+TABLES = ("T_eval", "T_heldout", "T_clean", "T_clean_rs")  # T_clean has no quoter that leaks hands, T_clean_rs is
+# T_clean with the opponents shuffled over seats per deal (same deals), so no fixed seat order to read (Geoff 11-30)
 TRACK = "tsinghua/figgie/t5894-ladder"
 # deal blocks disjoint from Neon-E1/E2a/E2b (190k-410.8k): pilot evaluation 500k, confirmatory 600k
 EVAL_BASE = {"pilot": 500_000, "confirm": 600_000}

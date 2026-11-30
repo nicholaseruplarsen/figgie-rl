@@ -355,20 +355,31 @@ def _load_ckpt_cached(path: str) -> ActorCritic:
     return _CKPT_CACHE[path]
 
 
+def seat_table(table_kind: str, g: int) -> list[str]:
+    """Pure: seat names for deal g. Fixed tables rotate one cyclic order, so each opponent always sits at the same
+    offset from EGO. A "<table>_rs" kind (T-5894) keeps EGO at the same seat but shuffles the three opponents per deal
+    with their own RNG, so the deals stay paired with the fixed-order table."""
+    if table_kind == "T_ppo_selfplay":
+        slots = ["EGO", "PPO_REF", "PPO_REF", "PPO_REF"]
+    elif table_kind.endswith("_rs"):
+        opps = list(TABLES[table_kind[:-3]])
+        random.Random(g * 7919 + 13).shuffle(opps)
+        slots = ["EGO"] + opps
+    else:
+        slots = ["EGO"] + TABLES[table_kind]
+    rot = g % 4
+    return slots[rot:] + slots[:rot]
+
+
 def _eval_table_worker(job):
     ckpt_path, table_kind, ppo_ref_ckpt, deal_seeds = job
     torch.set_num_threads(1)
     net = _load_ckpt_cached(ckpt_path)
-    uses_ref = table_kind == "T_ppo_selfplay" or "PPO_REF" in TABLES.get(table_kind, [])
+    uses_ref = table_kind == "T_ppo_selfplay" or "PPO_REF" in TABLES.get(table_kind.removesuffix("_rs"), [])
     ppo_ref = load_ppo_cached(ppo_ref_ckpt) if uses_ref else None
     out = []
     for g in deal_seeds:
-        rot = g % 4
-        if table_kind == "T_ppo_selfplay":
-            slots = ["EGO", "PPO_REF", "PPO_REF", "PPO_REF"]
-        else:
-            slots = ["EGO"] + TABLES[table_kind]
-        seated = slots[rot:] + slots[:rot]
+        seated = seat_table(table_kind, g)
         ego_seat = seated.index("EGO")
         agents = []
         for i, n in enumerate(seated):
