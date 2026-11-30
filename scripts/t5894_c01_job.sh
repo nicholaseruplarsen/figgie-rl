@@ -56,7 +56,7 @@ elif [ "$MODE" = rescore ]; then      # needs out/pool_enc/encoders from the poo
 elif [ "$MODE" = frag ]; then         # frozen-encoder fragility by k snapshot seats; SNAP/LABEL/BLOCK optional
   FG=""; [ "${SMOKE:-0}" = 1 ] && FG="--games 24"
   python scripts/t5894_enc_fragility.py ${SNAP:+--snap "$SNAP"} --label "${LABEL:-bc_h128}" --block "${BLOCK:-770000}" \
-    $FG --workers "$NCPU" --out "$OUT/enc_fragility"
+    --p-seat "${PSEAT:-0.5}" --compose "${COMPOSE:-iid}" $FG --workers "$NCPU" --out "$OUT/enc_fragility"
   touch "$OUT/frag_${LABEL:-bc_h128}.done"
 elif [ "$MODE" = run ]; then
   $L run --arm "$ARM" --hidden "$W" --seed "$SEED" --batched on --heur-pool tclean --p-sp "${P_SP:-0.3}" $UPD $DEALS \

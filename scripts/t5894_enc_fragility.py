@@ -37,7 +37,7 @@ PPO = str(ROOT / "checkpoints/ppo_v2.pt")
 
 
 def _chunk(job):
-    deal_seeds, snap, p_seat = job
+    deal_seeds, snap, p_seat, compose = job
     torch.set_num_threads(1)
     net, snap_net = load_ppo_cached(PPO), load_ppo_cached(snap)
     out = []
@@ -46,9 +46,12 @@ def _chunk(job):
         ego_seat = g % 4
         ego = _RecorderAgent("PPOv2", net=net, seed=g * 10 + ego_seat)
         agents, k = [], 0
+        table = rng.sample(HEUR_POOLS["tclean"], 3) if compose == "table" else None   # each heuristic exactly once
         for i in range(4):
             if i == ego_seat:
                 agents.append(ego)
+            elif table is not None:
+                agents.append(make_opp(table.pop(), seed=g * 10 + i, ppo_ckpt=PPO))
             elif rng.random() < p_seat:
                 agents.append(PolicyAgent(snap_net, deterministic=False, seed=g * 10 + i))
                 k += 1
@@ -73,6 +76,8 @@ def main():
     ap.add_argument("--games", type=int, default=2000)
     ap.add_argument("--p-seat", type=float, default=0.5)
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--compose", choices=["iid", "table"], default="iid",
+                    help="iid: each seat drawn independently (the training pool); table: one of each T_clean heuristic")
     ap.add_argument("--out", default=str(ROOT / "results/t5894/enc_fragility"))
     a = ap.parse_args()
     out = Path(a.out)
@@ -81,7 +86,7 @@ def main():
     snap = a.snap or str(bc_path(128, "tclean"))
     seeds = list(range(a.block, a.block + a.games))
     with Pool(a.workers) as pool:
-        got = sorted((r for c in pool.map(_chunk, [(seeds[w::a.workers], snap, a.p_seat) for w in range(a.workers)])
+        got = sorted((r for c in pool.map(_chunk, [(seeds[w::a.workers], snap, a.p_seat, a.compose) for w in range(a.workers)])
                       for r in c), key=lambda r: r[0])
     T = min(r[3].shape[0] for r in got)
     X = np.stack([r[3][:T] for r in got])
@@ -90,7 +95,7 @@ def main():
     ks = np.array([r[4] for r in got])
     encs = {"tclean_quotes_trades": ROOT / TCLEAN_ENC, "pool_quotes_trades": ROOT / POOL_ENC,
             "pool_placebo": ROOT / POOL_ENC.replace("pool_quotes_trades", "pool_placebo")}
-    res = dict(label=a.label, snapshot=snap, p_seat=a.p_seat, block=a.block, games=a.games,
+    res = dict(label=a.label, snapshot=snap, p_seat=a.p_seat, compose=a.compose, block=a.block, games=a.games,
                all=summarize(evaluate(encs, X, y, h0)), by_k={}, n_by_k={})
     for k in range(4):
         m = ks == k

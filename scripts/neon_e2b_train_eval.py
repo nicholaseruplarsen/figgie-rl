@@ -18,7 +18,6 @@ Six controlled arms from identical BC init (checkpoints/bc_v2.pt, widened via pa
 from __future__ import annotations
 
 import argparse
-import copy
 import gc
 import json
 import os
@@ -296,7 +295,9 @@ def train_arm_seed(
         if upd > warmup and upd % snap_every == 0:
             pool.add(net)
         if upd == updates // 2 and not (run_dir / "snap_mid.pt").exists():   # T-5894: mid-run PFSP-era snapshot,
-            save(copy.deepcopy(net).cpu(), str(run_dir / "snap_mid.pt"), update=upd, arm=arm, seed=seed)  # rescoring
+            torch.save(dict(config=net.config, state_dict={k: v.detach().cpu().clone() for k, v in  # rescoring
+                                                           net.state_dict().items()}, update=upd, arm=arm, seed=seed),
+                       run_dir / "snap_mid.pt")
         n = max(stats.pop("n"), 1)
         last_row = dict(
             update=upd,
