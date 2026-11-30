@@ -6,9 +6,8 @@ matched placebo) is trained on games from the matched training pool itself, then
 
   1. Record held-out matched-pool test games (750_000..) and check the known-answer canary.
   2. Record matched-pool train games (740_000..) and train pool_quotes_trades plus pool_placebo.
-  3. Gate: pool_quotes_trades on the held-out matched-pool games, >= +0.50 bits over the hand prior at t239 and
-     ECE <= 0.12. tclean_quotes_trades and the placebo are scored on the same games for reference.
-  4. Also score all encoders on pure T_clean games (710_000.., the diag's test block), the eval table.
+  3. Score all encoders on the held-out matched-pool games and on pure T_clean games (710_000.., the diag's test
+     block), then apply Geoff's three gates (RULE). The pilot launches only if all three pass.
 Exits 3 when the gate fails (not under SMOKE=1). No PPO here.
 """
 from __future__ import annotations
@@ -65,6 +64,19 @@ def evaluate(encs, X, y, h0):
     return out
 
 
+RULE = ("1 canary pass and pool_placebo <= +0.02 bits over hand on the matched pool, 2 pool_quotes_trades on held-out "
+        "matched-pool games >= +0.50 bits and ECE <= 0.12, 3 on held-out pure T_clean >= +0.70 bits and ECE <= 0.08 "
+        "(all at t239). Geoff, 2026-11-30")
+
+
+def three_gates(canary_pass, pool_eval, tc_eval):
+    """Pure: Geoff's three gates for auto-launching the pilot."""
+    g, t = pool_eval["pool_quotes_trades"], tc_eval["pool_quotes_trades"]
+    return dict(canary_placebo=bool(canary_pass and pool_eval["pool_placebo"]["delta_bits_over_hand"]["239"] <= 0.02),
+                matched_pool=gate_verdict(g["delta_bits_over_hand"]["239"], g["239"]["ece"]),
+                pure_tclean=bool(t["delta_bits_over_hand"]["239"] >= 0.70 and t["239"]["ece"] <= 0.08))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "results/t5894/pool_enc"))
@@ -107,17 +119,17 @@ def main():
     del X_tr
 
     pool_eval = evaluate(encs, X_te, y_te, h0_te)
-    g = pool_eval["pool_quotes_trades"]
-    passed = bool(meta["canary_pass"] and gate_verdict(g["delta_bits_over_hand"]["239"], g["239"]["ece"]))
     X_tc, y_tc, h0_tc = record(710_000, a.test_games, a.workers)
-    meta.update(passed=passed, rule="pool_quotes_trades on held-out matched-pool games: delta_bits_t239 >= 0.50 and "
-                "ece_t239 <= 0.12, canary pass", train=train, matched_pool=pool_eval,
-                pure_tclean=evaluate(encs, X_tc, y_tc, h0_tc), wall_s=round(time.time() - t0))
+    tc_eval = evaluate(encs, X_tc, y_tc, h0_tc)
+    gates = three_gates(meta["canary_pass"], pool_eval, tc_eval)
+    passed = all(gates.values())
+    meta.update(passed=passed, gates=gates, rule=RULE, train=train, matched_pool=pool_eval, pure_tclean=tc_eval,
+                wall_s=round(time.time() - t0))
     (out / "pool_enc.json").write_text(json.dumps(meta, indent=1))
     for k in ("matched_pool", "pure_tclean"):
         print(k, {n: (v["delta_bits_over_hand"]["239"], v["239"]["ece"]) for n, v in meta[k].items()
                   if n != "hand_only"}, flush=True)
-    print("passed", passed, flush=True)
+    print("gates", gates, "passed", passed, flush=True)
     if not passed and os.environ.get("SMOKE") != "1":
         raise SystemExit(3)
 
