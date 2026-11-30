@@ -49,6 +49,9 @@ elif [ "$MODE" = bcstart ]; then      # BC-init T_clean profits (the prep job st
 elif [ "$MODE" = poolenc ]; then      # needs the prep BC h128 tclean ckpt in checkpoints/t5894; exits 3 on a failed gate
   python scripts/t5894_pool_enc.py --out "$OUT/pool_enc" $PENC --workers "$NCPU"
   touch "$OUT/poolenc.done"
+elif [ "$MODE" = rescore ]; then      # needs out/pool_enc/encoders from the poolenc job and SNAP=<mid-run snapshot>
+  python scripts/t5894_pool_enc.py --out "$OUT/pool_enc" --rescore "$SNAP" $PENC --workers "$NCPU"
+  touch "$OUT/rescore.done"
 elif [ "$MODE" = run ]; then
   $L run --arm "$ARM" --hidden "$W" --seed "$SEED" --batched on --heur-pool tclean $UPD $DEALS \
     --procs "$NCPU" --eval-procs "$NCPU" --block pilot --out "$OUT/pilot_tclean"

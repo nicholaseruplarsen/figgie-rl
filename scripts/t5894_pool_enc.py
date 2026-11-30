@@ -64,6 +64,21 @@ def evaluate(encs, X, y, h0):
     return out
 
 
+def rescore(a):
+    """Safeguard: the PFSP seats drift from the BC net during PPO. Rescore on games against a later snapshot."""
+    out = Path(a.out)
+    encs = {n: out / "encoders" / f"{n}.pt" for n in ("pool_quotes_trades", "pool_placebo")}
+    encs["tclean_quotes_trades"] = ROOT / TCLEAN_ENC
+    X, y, h0 = record_pool(760_000, a.test_games, a.workers, a.rescore)
+    res = dict(snapshot=a.rescore, snapshot_meta={k: v for k, v in torch.load(a.rescore, map_location="cpu",
+                                                                              weights_only=False).items()
+                                                  if k in ("update", "arm", "seed")},
+               games=a.test_games, provenance=provenance(), scores=evaluate(encs, X, y, h0))
+    (out / f"rescore_{Path(a.rescore).parent.name}.json").write_text(json.dumps(res, indent=1, default=str))
+    print({n: (v["delta_bits_over_hand"]["239"], v["239"]["ece"]) for n, v in res["scores"].items() if n != "hand_only"},
+          flush=True)
+
+
 RULE = ("1 canary pass and pool_placebo <= +0.02 bits over hand on the matched pool, 2 pool_quotes_trades on held-out "
         "matched-pool games >= +0.50 bits and ECE <= 0.12, 3 on held-out pure T_clean >= +0.70 bits and ECE <= 0.08 "
         "(all at t239). Geoff, 2026-11-30")
@@ -85,7 +100,11 @@ def main():
     ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--hidden", type=int, default=128, help="BC width used as the PFSP snapshot")
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--rescore", default=None, help="snapshot ckpt: only rescore the trained encoders on matched-pool "
+                    "games with this snapshot in the PFSP seats (760_000..), no training, no gate")
     a = ap.parse_args()
+    if a.rescore:
+        return rescore(a)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
