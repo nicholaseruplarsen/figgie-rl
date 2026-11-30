@@ -3,6 +3,7 @@
 # PROVENANCE.json, checkpoints/ppo_v2.pt, results/figment_evolved_params.json and (for MODE=run) the prep job's
 # checkpoints/t5894/bc_h{128,512}_tclean.pt, so every arm and seed starts from the same BC file.
 #   MODE=prep                         BC h128/h512 on the matched pool, binding encoder gate, BC-start evals
+#   MODE=poolenc                      matched-pool encoder + placebo, gated on held-out matched-pool games
 #   MODE=run ARM=a W=128 SEED=201     one PPO run (batched opponents on, heur pool tclean) + CRN eval
 #   SMOKE=1: the same path with tiny sizes into the smoke copy.
 set -euxo pipefail
@@ -13,8 +14,9 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 L="python scripts/t5894_ladder.py"
 if [ "${SMOKE:-0}" = 1 ]; then
   UPD="--updates 2 --envs 8 --steps 32"; DEALS="--eval-deals 8"; GATE="--games 24"
+  PENC="--train-games 24 --test-games 24 --epochs 1"
 else
-  UPD="--updates 1000"; DEALS="--eval-deals 1000"; GATE="--games 2000"
+  UPD="--updates 1000"; DEALS="--eval-deals 1000"; GATE="--games 2000"; PENC=""
 fi
 if [ "$MODE" = prep ]; then
   for w in 128 512; do
@@ -39,6 +41,9 @@ P
   done; done
   mkdir -p "$OUT/bc"; cp checkpoints/t5894/bc_h*_tclean.pt* "$OUT/bc/"
   touch "$OUT/prep.done"
+elif [ "$MODE" = poolenc ]; then      # needs the prep BC h128 tclean ckpt in checkpoints/t5894; exits 3 on a failed gate
+  python scripts/t5894_pool_enc.py --out "$OUT/pool_enc" $PENC --workers "$NCPU"
+  touch "$OUT/poolenc.done"
 elif [ "$MODE" = run ]; then
   $L run --arm "$ARM" --hidden "$W" --seed "$SEED" --batched on --heur-pool tclean $UPD $DEALS \
     --procs "$NCPU" --eval-procs "$NCPU" --block pilot --out "$OUT/pilot_tclean"
