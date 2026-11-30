@@ -47,6 +47,12 @@ def _chunk(job):
         ego = _RecorderAgent("PPOv2", net=net, seed=g * 10 + ego_seat)
         agents, k = [], 0
         table = rng.sample(HEUR_POOLS["tclean"], 3) if compose == "table" else None   # each heuristic exactly once
+        if compose == "cyclic":        # eval_ckpt_on_table's seating: Bayesian, AdaptiveMM, PPO_REF always follow EGO
+            names = ["EGO"] + list(HEUR_POOLS["tclean"])
+            seated = names[g % 4:] + names[:g % 4]
+            ego_seat = seated.index("EGO")
+            ego = _RecorderAgent("PPOv2", net=net, seed=g * 10 + ego_seat)
+            table = [seated[i] for i in range(4) if i != ego_seat][::-1]       # popped in seat order
         for i in range(4):
             if i == ego_seat:
                 agents.append(ego)
@@ -76,8 +82,8 @@ def main():
     ap.add_argument("--games", type=int, default=2000)
     ap.add_argument("--p-seat", type=float, default=0.5)
     ap.add_argument("--workers", type=int, default=6)
-    ap.add_argument("--compose", choices=["iid", "table"], default="iid",
-                    help="iid: each seat drawn independently (the training pool); table: one of each T_clean heuristic")
+    ap.add_argument("--compose", choices=["iid", "table", "cyclic"], default="iid",
+                    help="iid: each seat drawn independently (the training pool); table: one of each T_clean heuristic in random seats; cyclic: the T_clean eval's fixed order")
     ap.add_argument("--out", default=str(ROOT / "results/t5894/enc_fragility"))
     a = ap.parse_args()
     out = Path(a.out)
