@@ -21,14 +21,20 @@ ARMS = ["oracle_placebo", "base_cc", "raw_exog", "raw_bneck16", "slot_exog", "m2
 CONTRASTS = [("m2", "base_cc"), ("m2", "slot_exog"), ("slot_exog", "raw_exog"), ("slot_exog", "base_cc"),
              ("raw_exog", "base_cc"), ("oracle", "base_cc"), ("base_cc", "oracle_placebo"),
              ("oracle", "oracle_placebo"), ("slot_exog", "raw_bneck16"), ("raw_bneck16", "base_cc")]
-TABLES = ["T_eval", "T_heldout", "T_clean"]
+TABLES = ["T_clean_rs", "T_clean", "T_eval", "T_heldout"]   # T_clean_rs: primary for the Option A pilot
+CANON = {"slot_pool": "slot_exog", "slot_tclean": "slot_exog", "m2_pool": "m2", "m2_tclean": "m2"}
+
+
+def canon(arm):
+    """Pure: the ladder arm an encoder-suffixed arm stands for (raw_exog_pool -> raw_exog)."""
+    return CANON.get(arm, arm.removesuffix("_pool").removesuffix("_tclean"))
 
 
 def load(root):
     out = {}
     for f in Path(root).glob("*/result.json"):
         r = json.loads(f.read_text())
-        out[(r["arm"], r["hidden"], r["seed"])] = r
+        out[(canon(r["arm"]), r["hidden"], r["seed"])] = r
     return out
 
 
@@ -86,6 +92,22 @@ def summarize(res):
                 if per:
                     m, h, sd = t_ci(per)
                     con[f"{a}-{b}|{w}|{t}"] = dict(mean=m, ci95=h, sd_seed=sd, per_seed=per, deal_boot_ci95=boots)
+    if len(widths) == 2:                       # width contrast per arm, paired on the same deals (deals depend on seed only)
+        lo, hi = widths
+        for arm in ARMS:
+            for t in TABLES:
+                per, boots = [], []
+                for s in seeds:
+                    ra, rb = res.get((arm, hi, s)), res.get((arm, lo, s))
+                    if ra and rb and t in ra["profit"] and t in rb["profit"]:
+                        assert ra["deals"] == rb["deals"], "width contrast needs shared deals"
+                        d = np.array(ra["profit"][t]) - np.array(rb["profit"][t])
+                        per.append(float(d.mean()))
+                        boots.append(deal_boot(d))
+                if per:
+                    m, h, sd = t_ci(per)
+                    con[f"{arm}(h{hi})-{arm}(h{lo})|{t}"] = dict(mean=m, ci95=h, sd_seed=sd, per_seed=per,
+                                                                 deal_boot_ci95=boots)
     return dict(widths=widths, seeds=seeds, arms=arms, contrasts=con)
 
 
