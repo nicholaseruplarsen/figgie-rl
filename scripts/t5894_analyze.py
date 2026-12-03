@@ -80,7 +80,7 @@ def summarize(res):
     for a, b in CONTRASTS:
         for w in widths:
             for t in TABLES:
-                per, boots = [], []
+                per, boots, used = [], [], []
                 for s in seeds:
                     if (a, w, s) in res and (b, w, s) in res and t in res[(a, w, s)]["profit"] \
                             and t in res[(b, w, s)]["profit"]:
@@ -89,9 +89,22 @@ def summarize(res):
                         d = np.array(ra["profit"][t]) - np.array(rb["profit"][t])
                         per.append(float(d.mean()))
                         boots.append(deal_boot(d))
+                        used.append(s)
                 if per:
                     m, h, sd = t_ci(per)
-                    con[f"{a}-{b}|{w}|{t}"] = dict(mean=m, ci95=h, sd_seed=sd, per_seed=per, deal_boot_ci95=boots)
+                    con[f"{a}-{b}|{w}|{t}"] = dict(mean=m, ci95=h, sd_seed=sd, per_seed=per, seeds=used,
+                                                   deal_boot_ci95=boots)
+    for a, b in CONTRASTS:                     # the confirm's estimand: per seed, average the widths, then t over seeds
+        for t in TABLES:
+            per = []
+            for s in seeds:
+                ws = [c["per_seed"][c["seeds"].index(s)] for w in widths
+                      if (c := con.get(f"{a}-{b}|{w}|{t}")) and s in c["seeds"]]
+                if len(ws) == len(widths):
+                    per.append(float(np.mean(ws)))
+            if per:
+                m, h, sd = t_ci(per)
+                con[f"{a}-{b}|pooled|{t}"] = dict(mean=m, ci95=h, sd_seed=sd, per_seed=per, deal_boot_ci95=[])
     if len(widths) == 2:                       # width contrast per arm, paired on the same deals (deals depend on seed only)
         lo, hi = widths
         for arm in ARMS:
