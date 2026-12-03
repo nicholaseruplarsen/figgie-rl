@@ -5,7 +5,7 @@
 #   MODE=prep                         BC h128/h512 on the matched pool, binding encoder gate, BC-start evals
 #   MODE=poolenc                      matched-pool encoder + placebo, gated on held-out matched-pool games
 #   MODE=frag [SNAP= LABEL= BLOCK=]     frozen-encoder fragility stratified by k policy seats
-#   MODE=run ARM=a W=128 SEED=201 [P_SP=0]     one PPO run (batched opponents on, heur pool tclean) + CRN eval
+#   MODE=run ARM=a W=128 SEED=201 [P_SP=0] [RBLOCK=pilot|confirm]     one PPO run (batched opponents on, heur pool tclean) + CRN eval
 #   SMOKE=1: the same path with tiny sizes into the smoke copy.
 set -euxo pipefail
 cd "$(dirname "$0")/.."
@@ -60,7 +60,7 @@ elif [ "$MODE" = frag ]; then         # frozen-encoder fragility by k snapshot s
   touch "$OUT/frag_${LABEL:-bc_h128}.done"
 elif [ "$MODE" = run ]; then
   $L run --arm "$ARM" --hidden "$W" --seed "$SEED" --batched on --heur-pool tclean --p-sp "${P_SP:-0.3}" $UPD $DEALS \
-    --procs "$NCPU" --eval-procs "$NCPU" --block pilot --out "$OUT/pilot_tclean"
-  rm -f "$OUT/pilot_tclean/${ARM}_h${W}_s${SEED}/latest.pt"
+    --procs "$NCPU" --eval-procs "$NCPU" --block "${RBLOCK:-pilot}" --out "$OUT/${RBLOCK:-pilot}_tclean"
+  rm -f "$OUT/${RBLOCK:-pilot}_tclean/${ARM}_h${W}_s${SEED}/latest.pt"
   touch "$OUT/run_${ARM}_h${W}_s${SEED}.done"
 fi

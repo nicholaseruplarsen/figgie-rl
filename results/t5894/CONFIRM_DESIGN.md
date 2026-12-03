@@ -1,4 +1,4 @@
-# T-5894 confirm: sealed design, revision 2 (draft for Geoff, not launched)
+# T-5894 confirm: sealed design, revision 2 (sealed, approved by Geoff 2026-12-03)
 
 Revised 2026-12-03 from the Option A pilot (28 runs: 7 arms, widths 128 and 512, seeds 201 and 202, 1000 updates,
 64 envs, on compute-01). Revision 1 (2026-11-25, pilot at 9624eda) is superseded. Confirm seeds are unseen.
@@ -70,8 +70,10 @@ would need a re-fit encoder.
   which needs 7 seeds for a ±5 half-width. The eighth seed covers part of the error in a 2-seed SD. m2 − slot at
   h512 alone has seed SD 10.9 and will not reach ±5 per width, so it is interpreted pooled only.
 - Training: 1000 updates, 64 envs, p_sp = 0, iid opponent seating, batched opponents on, heur pool tclean.
-- Eval: T_clean_rs (primary), T_clean, T_eval, T_heldout. 1000 deals each from the confirm block 600k, shared by all
-  arms and seeds (CRN).
+- Eval: T_clean_rs (primary), T_clean, T_eval, T_heldout. 1000 deals each from the confirm block 600k
+  (`--block confirm`, deals 600k + 10k·(seed mod 100)), shared by all arms and both widths within a seed (CRN).
+- Launch order: seed by seed (all 14 runs of 301, then 302, ..., 308). All 8 seeds run to completion, with no early
+  stopping. Preempted or infra-failed runs are relaunched unchanged.
 - Compute: 112 runs of about 70 min each, two at a time on compute-01 GPU 1 (free tier, lending window weekdays
   09–17). About 65 h of wall clock, so roughly 8 weekdays. No paid compute.
 - Provenance: the runner refuses an unpushed or dirty commit and stamps the commit it starts on. Every run writes its
@@ -99,8 +101,9 @@ The deal bootstrap is reported beside it only for scale. Script: `scripts/t5894_
 | P7 | base_cc − oracle_placebo | [−5, +5] | floor |
 | P8 | oracle(h512) − oracle(h128) | [+5, +22] | sealed width effect |
 
-Decision rule. If the P1 and P2 intervals both exclude 0, the report says that structured belief input gains on a
+Decision rule. "Interval" below means the 8-seed 95% t confidence interval of the pooled contrast. If the P1 and P2
+intervals both exclude 0 and lie strictly above it, the report says that structured belief input gains on a
 table where quotes don't leak the goal and seat order carries no information, and that the gain is not explained by
 the 16-wide bottleneck. If P1 includes 0, the pilot gain was seed noise and the report says so. If P6 falls below
-+30, the table can't detect hidden-info use and the middle arms are not interpreted. If P7 excludes 0, the placebo
++30, the table can't detect hidden-info use and the middle arms are not interpreted. If the P7 interval excludes 0, the placebo
 is not a valid floor and P1 is reported against both base_cc and oracle_placebo.
