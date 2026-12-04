@@ -1,0 +1,24 @@
+{
+  "arm": "raw_exog_pool",
+  "seed": 307,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 6740.9,
+  "final_pt": "/root/sky_workdir/out/confirm_tclean/raw_exog_pool_h512_s307/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 6.44,
+    "episodes": 64,
+    "profit": 5.359,
+    "win": 0.0938,
+    "lifts": 3.812,
+    "pool": 16,
+    "reward": 0.00138,
+    "pg": -0.0036,
+    "vf": 0.2258,
+    "ent": 3.21,
+    "kl": 0.0044,
+    "clipfrac": 0.0488
+  }
+}
