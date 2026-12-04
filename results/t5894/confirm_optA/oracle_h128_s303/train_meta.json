@@ -1,0 +1,24 @@
+{
+  "arm": "oracle",
+  "seed": 303,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 6363.6,
+  "final_pt": "/workspace/groups/grp39/t5894/g6/out/confirm_tclean/oracle_h128_s303/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 6.49,
+    "episodes": 64,
+    "profit": 70.578,
+    "win": 0.7656,
+    "lifts": 5.438,
+    "pool": 16,
+    "reward": 0.02578,
+    "pg": -0.0016,
+    "vf": 0.1584,
+    "ent": 3.7268,
+    "kl": 0.001,
+    "clipfrac": 0.0028
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "arm": "m2_pool",
+  "seed": 306,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 8081.4,
+  "final_pt": "/workspace/groups/grp39/t5894/g6/out/confirm_tclean/m2_pool_h128_s306/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 8.76,
+    "episodes": 64,
+    "profit": 44.453,
+    "win": 0.3281,
+    "lifts": 8.031,
+    "pool": 16,
+    "reward": 0.01496,
+    "pg": -0.0027,
+    "vf": 0.5883,
+    "ent": 2.2766,
+    "kl": 0.0028,
+    "clipfrac": 0.0267
+  }
+}

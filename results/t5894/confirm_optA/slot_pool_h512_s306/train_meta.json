@@ -1,0 +1,24 @@
+{
+  "arm": "slot_pool",
+  "seed": 306,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 8003.8,
+  "final_pt": "/workspace/groups/grp39/t5894/g6/out/confirm_tclean/slot_pool_h512_s306/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 8.1,
+    "episodes": 64,
+    "profit": 25.359,
+    "win": 0.3125,
+    "lifts": 4.312,
+    "pool": 16,
+    "reward": 0.00653,
+    "pg": -0.0042,
+    "vf": 0.298,
+    "ent": 3.2186,
+    "kl": 0.0043,
+    "clipfrac": 0.0508
+  }
+}
