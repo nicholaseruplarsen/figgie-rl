@@ -347,21 +347,21 @@ def fig3(d):
               "P8": ("Oracle h512 − h128", "capacity on truth")}
     color = {"P1": TEAL, "P2": TEAL, "P3": COBALT, "P4": COBALT, "P5": AMBER, "P6": CORAL, "P7": "#8391A5",
              "P8": CORAL}
-    fig = plt.figure(figsize=(W, 2.75))
-    ax = fig.add_axes([0.37, 0.14, 0.43, 0.70])
-    ax2 = fig.add_axes([0.83, 0.14, 0.155, 0.70], sharey=ax)
+    fig = plt.figure(figsize=(W, 3.05))
+    ax = fig.add_axes([0.37, 0.13, 0.43, 0.72])
+    ax2 = fig.add_axes([0.83, 0.13, 0.155, 0.72], sharey=ax)
     n = len(vals)
     for i, (pid, a, b, (lo_s, hi_s), m, h) in enumerate(vals):
         y = n - 1 - i
         tgt = ax2 if pid == "P6" else ax
         c = color[pid]
-        tgt.add_patch(Rectangle((lo_s, y - 0.32), hi_s - lo_s, 0.64, fc=TINT[c], ec="none", zorder=1))
-        tgt.plot([lo_s, lo_s], [y - 0.32, y + 0.32], color=c, lw=0.5, alpha=0.6, zorder=1)
-        tgt.plot([hi_s, hi_s], [y - 0.32, y + 0.32], color=c, lw=0.5, alpha=0.6, zorder=1)
+        tgt.add_patch(Rectangle((lo_s, y - 0.27), hi_s - lo_s, 0.54, fc=TINT[c], ec="none", zorder=1))
+        tgt.plot([lo_s, lo_s], [y - 0.27, y + 0.27], color=c, lw=0.5, alpha=0.6, zorder=1)
+        tgt.plot([hi_s, hi_s], [y - 0.27, y + 0.27], color=c, lw=0.5, alpha=0.6, zorder=1)
         tgt.plot([m - h, m + h], [y, y], color=c, lw=1.8, solid_capstyle="butt", zorder=3)
         tgt.plot(m, y, "o", ms=4.8, color=c, mec="white", mew=0.6, zorder=4)
-        tgt.text(m, y + 0.36, f"{m:+.2f} ± {h:.2f}", ha="center", va="bottom", fontsize=6.4, color=INK, zorder=5,
-                 bbox=dict(fc="white", ec="none", pad=0.4))
+        tgt.text(m, y + 0.31, f"{m:+.2f} ± {h:.2f}", ha="center", va="bottom", fontsize=6.4, color=INK, zorder=5,
+                 bbox=dict(fc="white", ec="none", pad=0.35))
         name, gloss = labels[pid]
         ax.text(-0.53, y, pid, transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=7.2,
                 weight="bold", color=c)

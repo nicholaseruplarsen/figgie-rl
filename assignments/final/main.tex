@@ -59,13 +59,14 @@
 \maketitle
 
 \begin{abstract}
-Agents acting under hidden information are usually judged by whether that information can be decoded from their state. In Figgie, a four-player trading game whose payoff hinges on one hidden variable, public order flow reveals it (a sequence model beats the last observation by $+9.82$ accuracy points), yet recurrent PPO sits $77.46$ chips per game below a goal-aware oracle, and PPO training \emph{lowers} probe-decodable goal information below random initialisation. In a sealed 112-run confirmation (8/8 predictions hit), changing only how a frozen belief reaches the policy gains $+9.93\pm2.35$ (valuation slots) and $+18.19\pm2.55$ (a belief-modulated hypernetwork) chips per game; only belief-conditioned heads profit from 4$\times$ width. Against unseen opponents all frozen-encoder gains vanish, and in three smaller games the chasm appears only partially or not at all. The bottleneck is the belief-to-action interface, not inference. Code: \href{https://github.com/nicholaseruplarsen/figgie-rl}{\texttt{github.com/nicholaseruplarsen/figgie-rl}}.
+Agents acting under hidden information are usually judged by whether that information can be decoded from their state. In Figgie, a four-player trading game whose payoff hinges on one hidden variable, public order flow reveals it (a sequence model beats the last observation by $+9.82$ accuracy points), yet recurrent PPO sits $77.46$ chips per game below a goal-aware oracle, and PPO training \emph{lowers} probe-decodable goal information below random initialisation. In a sealed 112-run confirmation (8/8 predictions hit), changing only how a frozen belief reaches the policy gains $+9.93\pm2.35$ (valuation slots) and $+18.19\pm2.55$ (belief-modulated hypernetwork) chips per game; only belief-conditioned heads profit from 4$\times$ width. Mechanistic dissection shows the hypernetwork's edge lives in a rank-4 bilinear map that shrinks rather than misfires under shift, with plain ridge refits matching symbolic features. Against unseen opponents frozen-encoder gains vanish, and three smaller games reproduce the chasm only partially or not at all. The bottleneck is the belief-to-action interface, not inference. Code: \href{https://github.com/nicholaseruplarsen/figgie-rl}{\texttt{github.com/nicholaseruplarsen/figgie-rl}}.
 \end{abstract}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.86\textwidth]{figs_paper/fig1_arch_interfaces.pdf}
   \vspace{-6pt}
+  \includegraphics[width=0.81\textwidth]{figs_paper/fig1_arch_interfaces.pdf}
+  \vspace{-8pt}
   \caption{\textbf{Four ways to hand the same frozen belief to a PPO policy.} All arms share the 85-d observation $x_t$ (strip), MLP encoder and GRU core; coloured cells are the 16 per-suit valuation slots. \arm{Base CC} fills them by card counting; \arm{Raw exog} appends the 128-d state $h$ of a frozen order-flow encoder (\arm{Bneck16}: projected to 16 dims); \arm{Slot exog} writes the encoder's posterior into the slots; \arm{M2} adds a zero-initialised, belief-modulated hypernetwork term to the logits.}
   \label{fig:teaser}
 \end{figure}
@@ -81,9 +82,9 @@ Figgie makes the two jobs separable. Forty cards are dealt from one of 12 equall
 
 \paragraph{Contributions.}
 \begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-  \item \textbf{A measured chasm.} In Figgie, public history lifts goal-suit accuracy from 38.9\% (own hand) to 54.0\%, yet card-counting PPO sits $+77.46\pm5.40$ chips per game below a goal-aware oracle, and its own goal knowledge is indistinguishable from a goal-blind placebo ($+0.80\pm1.29$).
+  \item \textbf{A measured chasm.} In Figgie, public history lifts goal-suit accuracy from 38.9\% (own hand) to 54.0\%, yet card-counting PPO sits $77.46\pm5.40$ chips per game below a goal-aware oracle, and its own goal knowledge is indistinguishable from a goal-blind placebo ($+0.80\pm1.29$).
   \item \textbf{The probe mirage.} For four memory cores (none, minGRU, GRU, Transformer), PPO training lowers probe-decodable goal information below a random-initialised copy, so probe accuracy is a poor proxy for usable belief.
-  \item \textbf{A sealed interface result.} With belief content held fixed, structured slots and a belief-modulated hypernetwork head (M2) gain $+9.93\pm2.35$ and $+18.19\pm2.55$ chips per game; 8/8 pre-registered intervals hit; a 16-d learned bottleneck rules out compression as the explanation; only belief-conditioned heads improve with width.
+  \item \textbf{A sealed interface result and mechanistic dissection.} With belief content held fixed, structured slots and a belief-modulated hypernetwork head (M2) gain $+9.93\pm2.35$ and $+18.19\pm2.55$ chips per game; 8/8 pre-registered intervals hit; a 16-d learned bottleneck rules out compression; only belief-conditioned heads improve with width. A WhiteBox-style dissection shows M2's edge resides in a rank-4 bilinear map ($\mathrm{hyp}_w$) whose value shrinks rather than misfires under shift, with no symbolic gain over random interactions.
   \item \textbf{Boundaries.} We document three fragility modes of frozen encoders and a cross-game benchmark (Leduc, Liar's Dice, Figgie-lite, switching RPS) in which the chasm does not generalise uniformly, together with a full audit of retired and gate-failed runs.
 \end{enumerate}
 
@@ -186,7 +187,7 @@ For the Bayesian trader the fit is $V_0=82.94$, $\gamma=0.915$, $\delta=1.125$ o
 \paragraph{Three fragility modes.} The confirmation holds the encoder fixed, so its fragility is part of the result (Table~\ref{tab:fragility}).
 (1) \emph{Seat-order memorisation.} An earlier encoder trained on the fixed-order \tname{T_clean} read $+0.963$ bits over the hand prior there, but only $+0.208$ to $+0.257$ once the same opponents sat in random seats; it had learned the seat order. The matched-pool encoder used here reads $+0.704$ to $+0.765$ in every seating with calibration error below 0.05.
 (2) \emph{Policy drift.} With one to three seats filled by an RL-fine-tuned policy instead of its behaviour-cloned start, the read falls from $+0.740$ bits ($k=0$) to $+0.306$ ($k=3$) and calibration error rises to 0.1546. The confirmation uses no self-play seats, so this does not touch it, but PFSP training would need a re-fit encoder.
-(3) \emph{Opponent shift} (Figure~\ref{fig:capacity}b). On the legacy \tname{T_eval}, slots still gain $+10.20\pm4.20$ but M2 falls $-6.84\pm3.31$ \emph{below} slots: the hypernetwork amplifies a belief that is less accurate there. On unseen \tname{T_heldout}, every frozen-encoder arm is within $\pm0.40$ of card counting (slots $+0.40\pm1.73$, M2 $+0.18\pm1.49$, raw $+0.02\pm2.31$), even though the oracle still earns $+48.42\pm6.60$. The interface fix is real, but it cannot exceed the reach of the belief it is given.
+(3) \emph{Opponent shift} (Figure~\ref{fig:capacity}b). On the legacy \tname{T_eval}, slots still gain $+10.20\pm4.20$ but M2 falls $-6.84\pm3.31$ \emph{below} slots (Section~\ref{sec:whitebox} tests whether this is bilinear misfiring and refutes it: removing M2's belief modulation makes \tname{T_eval} worse). On unseen \tname{T_heldout}, every frozen-encoder arm is within $\pm0.40$ of card counting (slots $+0.40\pm1.73$, M2 $+0.18\pm1.49$, raw $+0.02\pm2.31$), even though the oracle still earns $+48.42\pm6.60$. The interface fix is real, but it cannot exceed the reach of the belief it is given.
 
 \begin{table}[t]
   \centering
@@ -214,16 +215,40 @@ For the Bayesian trader the fit is $V_0=82.94$, $\gamma=0.915$, $\delta=1.125$ o
 \subsection{Mechanistic Dissection of Hypernetwork Belief Modulation}
 \label{sec:whitebox}
 
-Because the M2 term in Eq.~\eqref{eq:m2} is linear in $b$ and zero at initialisation, its contribution to the logits decomposes exactly into one additive term per slot, $b_k\,W_{\mathrm{hyp},k}\,z$, plus the bias $c(b)$. This makes M2 open to a white-box dissection that additive arms do not allow: which of the 16 slots (goal posterior, buy and sell valuations, lift opportunity) carry the learned modulation, whether it acts through the state-dependent term or the bias, and whether replacing the belief with its mean removes the gain causally. These questions decide whether M2 learned a goal-conditioned pricing rule or merely a better-scaled input pathway, and they explain the \tname{T_eval} reversal, where the same multiplicative pathway amplifies a less accurate belief.
-% ---- Workstream 2 hook: replace/extend the paragraph above with the WhiteBox numbers
-% (per-slot logit attribution, mean-belief ablation, distillation fidelity) once they land.
-% \begin{figure}[t]
-%   \centering
-%   \includegraphics[width=\textwidth]{figs_paper/whitebox_dissection.pdf}
-%   \vspace{-14pt}
-%   \caption{\textbf{Mechanistic dissection of M2.} ...}
-%   \label{fig:whitebox}
-% \end{figure}
+Because the M2 head in Eq.~\eqref{eq:m2} is linear in $b$ and zero-initialised, its logit contribution decomposes exactly into the state-dependent bilinear term $\mathrm{hyp}_w(z,b)=\sum_{k=1}^{16} b_k\,W_{\mathrm{hyp},k}\,z$ and the state-independent bias $\mathrm{hyp}_c(b)=c(b)$. Following the plain-refit versus symbolic-structure control of WhiteBox~\cite{yuan2026whitebox}, we dissect the four $h=512$ sealed M2 checkpoints (seeds 301, 303, 305, 307; 20{,}000 fit-block states per seed for offline SVD and probes, 12{,}000 held-out states for distillation, and 200 paired sealed confirm deals per seed for live causal ablations, verified bit-exact on 300/300 deals under PyTorch 2.6.0 CPU; 95\% $t$-CIs over the four seeds, $\mathrm{df}=3$).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figs_paper/whitebox_dissection.pdf}
+  \vspace{-8pt}
+  \caption{\textbf{Mechanistic dissection of M2 ($h=512$, 4 seeds).} \textbf{(a)} Live paired ablations (200 sealed deals/seed, 95\% $t$-CI): mean-ablating $\mathrm{hyp}_w$ ($\mathrm{hyp}_w$ at $\bar{b}$) costs $-32.9\pm7.7$ chips on \tname{T_clean_rs} and drops M2 \emph{below} \arm{slot\_exog} on \tname{T_eval} ($-17.9\pm9.4$), refuting bilinear misfiring; $\mathrm{hyp}_c$ is inert. \textbf{(b)} Plain ridge refits on $[1,x]\otimes b$ close $93.3\%$ of policy KL; adding symbolic game families matches random $b\times x$ interactions of equal count ($+0.002\pm0.010$), and grafting either head live recovers 81--87\% of the ablation loss. \textbf{(c)} Single-deal trace (deal 610034, seed 301): M2 tracks the encoder's rising $P(\text{clubs})$ to accumulate 4 goal cards ($+357$ chips vs $-6$ ablated and $+12$ for \arm{slot\_exog}).}
+  \label{fig:whitebox}
+\end{figure}
+
+\paragraph{What the hypernetwork does.} Offline decomposition shows that $\mathrm{hyp}_w$ carries the decision: it accounts for $62.3\%\pm3.3\%$ of total logit variance, contributes $1.11\pm0.23$ of the chosen-versus-runner-up logit margin (the base actor opposes it on average), and flips the argmax action in $86.4\%\pm2.6\%$ of states, whereas $\mathrm{hyp}_c(b)$ explains only $0.5\%\pm0.1\%$. Although the raw weight tensors are high-rank (rank 186--196 at 90\% energy), the \emph{belief-dependent} live effect collapses to rank~4 on every seed (top direction $54\%\pm11\%$ of energy), driven primarily by the expected-value slots ($e_b$ buy $0.67\pm0.41$, $e_b$ sell $0.35\pm0.06$) rather than $P(\text{goal})$ ($0.09\pm0.07$). M2 and \arm{slot\_exog} share similar trunks ($\mathrm{CKA}=0.83\pm0.10$) and identical late-tick linear goal probes ($0.51\pm0.05$ vs $0.51\pm0.04$, against $0.39\pm0.07$ for \arm{base\_cc}), confirming again that the difference lies at the action interface rather than trunk representation.
+
+\begin{table}[t]
+  \centering
+  \caption{Live paired causal ablations and refit grafts of M2 ($h=512$, 4 seeds $\times$ 200 sealed deals; chips/game, mean $\pm$ 95\% $t$-CI over seeds). Intact M2 earns $+35.1$, $+7.0$, and $+1.4$ on the three tables.}
+  \label{tab:whitebox}
+  \small
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Paired contrast & \tname{T_clean_rs} & \tname{T_eval} & \tname{T_heldout} \\
+    \midrule
+    $\mathrm{hyp}_w$ at $\bar{b}$ $-$ intact & $-32.9\pm7.7$ & $-14.4\pm6.1$ & $-3.1\pm7.3$ \\
+    $\mathrm{hyp}_c$ at $\bar{b}$ $-$ intact & $+0.0\pm3.8$ & --- & --- \\
+    intact $-$ \arm{slot\_exog} & $+13.4\pm10.1$ & $-3.6\pm6.4$ & $-1.8\pm5.8$ \\
+    $\mathrm{hyp}_w$ at $\bar{b}$ $-$ \arm{slot\_exog} & $-19.5\pm12.0$ & $-17.9\pm9.4$ & $-4.8\pm13.1$ \\
+    plain-refit graft $-$ intact & $-6.3\pm5.1$ & --- & --- \\
+    symbolic graft $-$ intact & $-4.3\pm3.9$ & --- & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Causal ablations refute bilinear misfiring on \tname{T_eval}.} To test causality without shifting the average logit offset off-distribution (zeroing $\mathrm{hyp}_w$ drops $-65.6\pm35.6$ chips), our primary intervention replaces $b$ with its fit-block mean $\bar{b}$ inside $\mathrm{hyp}_w$ only (Figure~\ref{fig:whitebox}a, Table~\ref{tab:whitebox}). Removing belief dependence costs $-32.9\pm7.7$ chips/game on \tname{T_clean_rs} on all four seeds ($-26.6$ to $-38.5$), while $\mathrm{hyp}_c$ at $\bar{b}$ is causally inert ($+0.03\pm3.81$). Crucially, ablating $\mathrm{hyp}_w$ does \emph{not} rescue M2's deficit against \arm{slot\_exog} on \tname{T_eval}: it makes M2 worse on every seed ($-17.9\pm9.4$ below \arm{slot\_exog}, vs $-3.6\pm6.4$ intact). Rather than misfiring under shift, $\mathrm{hyp}_w$ remains helpful on \tname{T_eval} ($+14.4\pm6.1$) before fading to noise on \tname{T_heldout} ($+3.1\pm7.3$); M2 trails \arm{slot\_exog} on \tname{T_eval} because its belief-conditioned edge shrinks faster than its base trunk can compensate.
+
+\paragraph{Plain refit matches symbolic structure.} Distilling M2's belief-dependent $\mathrm{hyp}_w$ logits on held-out deals with a plain ridge regression on $[1,x]\otimes b$ closes $93.3\%\pm0.9\%$ of the $2.16\pm0.65$-nat policy KL gap to the mean-ablated policy (Figure~\ref{fig:whitebox}b). Adding five game-structured symbolic feature families (time, inventory, quotes, confidence, cash) reaches $96.1\%\pm1.2\%$, indistinguishable from the same number of random $b\times x$ interactions ($95.9\%\pm0.5\%$, difference $+0.002\pm0.010$); the oracle's goal pathway shows the same null difference ($-0.011\pm0.026$). Grafting either ridge head live onto mean-ablated M2 recovers $81\%$ ($+26.6\pm7.5$) and $87\%$ ($+28.6\pm11.3$) of the ablation loss on \tname{T_clean_rs} (symbolic $-$ plain $+2.0\pm6.0$, n.s.). M2 therefore implements a compact, nearly linear-in-features $\times$ belief map rather than hidden higher-order game heuristics, illustrated step by step on deal 610034 in Figure~\ref{fig:whitebox}c.
 
 \section{Cross-game generalisation}
 \label{sec:crossgame}
@@ -268,12 +293,12 @@ Table~\ref{tab:audit} lists every experiment in this project that was refuted, i
   \end{tabular}
 \end{table}
 
-\paragraph{Limitations.} (i) The confirmation's belief encoder is frozen, so every gain is bounded by its reach: on unseen opponents the arms collapse (Section~\ref{sec:t5894}). (ii) The confirmation evaluates against a fixed pool of heuristics without self-play seats; policy drift halves the encoder's read at $k=3$. (iii) Probes are linear. (iv) Neon-E2a met 6 of 8 sealed predictions inside their 90\% CIs; we use only its confirmed contrasts. (v) The VoI law is descriptive. (vi) The cross-game boundary is a hypothesis from four games. (vii) One mixed-host cell in T-5894; results were not re-run to remove it.
+\paragraph{Limitations.} (i) The confirmation's belief encoder is frozen, so every gain is bounded by its reach: on unseen opponents the arms collapse (Section~\ref{sec:t5894}). (ii) The confirmation evaluates against a fixed pool of heuristics without self-play seats; policy drift halves the encoder's read at $k=3$. (iii) Probes are linear. (iv) Neon-E2a met 6 of 8 sealed predictions inside their 90\% CIs; we use only its confirmed contrasts. (v) The VoI law is descriptive. (vi) The cross-game boundary is a hypothesis from four games. (vii) One mixed-host cell in T-5894; results were not re-run to remove it. (viii) The WhiteBox dissection covers the four $h=512$ seeds on 200 paired deals per seed (versus 8 seeds $\times$ 1{,}000 deals in T-5894), with offline SVD rank and linear-ridge distillation families.
 
 \section{Discussion and conclusion}
 \label{sec:discussion}
 
-A trading agent that sees the order flow carrying the hidden goal on every tick still trades as if it did not. Probes on its memory would tell a confusing story: trained cores encode less than random ones. Interventions tell a clearer one. A belief of fixed quality is worth $+2.81$ chips appended raw, $+9.93$ written into valuation slots and $+18.19$ through a belief-modulated head; only the last profits from more capacity. Where the chasm opens, it is a property of the interface between belief and action, and of the action space that the interface must cross. Where acting on a belief is easy, as in Leduc, PPO closes the gap alone. Two directions follow. First, belief interfaces need beliefs that survive opponent shift; jointly training or periodically refitting the encoder against the policy's own population is the natural next step. Second, evaluations of RL agents under hidden information should report what a belief is worth to the policy, not only how decodable it is.
+A trading agent that sees the order flow carrying the hidden goal on every tick still trades as if it did not. Probes on its memory would tell a confusing story: trained cores encode less than random ones. Interventions tell a clearer one. A belief of fixed quality is worth $+2.81$ chips appended raw, $+9.93$ written into valuation slots and $+18.19$ through a belief-modulated head; only the last profits from more capacity. Mechanistic dissection shows that this hypernetwork gain lives in a low-rank (rank-4) feature-by-belief map that remains beneficial even under opponent shift rather than misfiring, and is well approximated by a plain ridge refit with no extra gain from hand-crafted symbolic features. Where the chasm opens, it is a property of the interface between belief and action, and of the action space that the interface must cross. Where acting on a belief is easy, as in Leduc, PPO closes the gap alone. Two directions follow. First, belief interfaces need beliefs that survive opponent shift; jointly training or periodically refitting the encoder against the policy's own population is the natural next step. Second, evaluations of RL agents under hidden information should report what a belief is worth to the policy, not only how decodable it is.
 
 \paragraph{Reproducibility.} All code, sealed designs and per-seed results are in the project repository. Total paid compute for the confirmation was \$8.26; the full project used \$27.79 of a \$28.00 budget (Appendix Table~\ref{tab:prov}).
 
@@ -375,6 +400,11 @@ F.~Southey, M.~Bowling, B.~Larson, C.~Piccione, N.~Burch, D.~Billings, and C.~Ra
 E.~Wijmans, M.~Savva, I.~Essa, S.~Lee, A.~S. Morcos, and D.~Batra.
 \newblock \reftitle{https://arxiv.org/abs/2301.13261}{Emergence of maps in the memories of blind navigation agents}.
 \newblock In \emph{ICLR}, 2023.
+
+\bibitem{yuan2026whitebox}
+J.~Yuan.
+\newblock \reftitle{https://github.com/JackYBT/whitebox}{WhiteBox: Extracting interpretable classical evaluation terms from neural chess engines}.
+\newblock GitHub repository, 2026.
 
 \end{thebibliography}
 }
@@ -520,6 +550,7 @@ E.~Wijmans, M.~Savva, I.~Essa, S.~Lee, A.~S. Morcos, and D.~Batra.
     Neon-E2a & 2{,}000 CRN deals per table; \$0. \\
     Cross-game benchmark & 5 seeds per game; \$1.46. \\
     Neon program & \$1.21 total (E2b \$1.06). \\
+    WhiteBox dissection & 4 $h=512$ seeds, 200 paired sealed deals/seed (300/300 bit-exact torch 2.6.0 CPU replay); \$0. \\
     Project total & \$27.79 of a \$28.00 cap. \\
     \bottomrule
   \end{tabular}
