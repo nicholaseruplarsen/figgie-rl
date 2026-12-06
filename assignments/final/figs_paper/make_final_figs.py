@@ -44,8 +44,9 @@ CORAL = "#E0573F"    # true hidden state (oracle)
 TINT = {"#8391A5": "#EEF1F5", TEAL: "#DDF0EF", COBALT: "#E1E8FA", AMBER: "#F8EBD3", CORAL: "#FBE2DC", GREY: "#EEF1F5"}
 ARM_C = {"oracle_placebo": GREY, "base_cc": GREY, "raw_exog": AMBER, "raw_bneck16": AMBER,
          "slot_exog": TEAL, "m2": COBALT, "oracle": CORAL}
-ARM_L = {"oracle_placebo": "Oracle placebo", "base_cc": "Base CC", "raw_exog": "Raw exog",
-         "raw_bneck16": "Raw bneck16", "slot_exog": "Slot exog", "m2": "M2 hypernet", "oracle": "Oracle"}
+ARM_L = {"oracle_placebo": "Goal-Blind Placebo", "base_cc": "Yang (2026) PPO", "raw_exog": "Concatenated Belief",
+         "raw_bneck16": "Compressed (16-d)", "slot_exog": "Valuation Slots", "m2": "Belief Hypernetwork",
+         "oracle": "Goal-Aware Oracle"}
 W = 5.5  # NeurIPS \textwidth in inches; figures are drawn at print size
 
 plt.rcParams.update({
@@ -163,6 +164,119 @@ def badge(ax, x, y, text, color, fs=7, ha="left", va="center", transform=None):
             bbox=dict(boxstyle="round,pad=0.28,rounding_size=0.35", fc=color, ec="none"))
 
 
+# ---------------------------------------------------------------- Figure 0: Figgie deal snapshot (8817-inspired)
+def fig0_deal():
+    """One-glance vector snapshot of a real 4-player Figgie deal (Deal 400000, Tick 73/240)."""
+    fig = plt.figure(figsize=(W, 2.55))
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
+    ax.set_xlim(0, 100), ax.set_ylim(0, 46), ax.axis("off")
+
+    # Left card: Agent view (belief & 257-action output)
+    ax.add_patch(FancyBboxPatch((0.6, 1.0), 34.4, 44.0, boxstyle="round,pad=0,rounding_size=1.4",
+                                fc="#FAFAF7", ec=HAIR, lw=0.8))
+    ax.text(2.4, 42.6, "AGENT VIEW", fontsize=6.4, weight="bold", color=MUTE, va="center")
+    ax.text(33.2, 42.6, "Tick 73 / 240", fontsize=6.4, color=MUTE, ha="right", va="center")
+    ax.text(2.4, 39.2, "Valuation Slots · Seed 101", fontsize=7.6, weight="bold", color=COBALT, va="center")
+    ax.text(2.4, 36.2, "Inferred goal posterior  P(goal | order flow)", fontsize=6.2, color=MUTE, va="center")
+
+    suits = [("♠", "3 held", 0.02, INK), ("♣", "3 held", 0.01, INK),
+             ("♥", "1 held", 0.00, CORAL), ("♦", "2 held", 0.97, CORAL)]
+    for i, (sym, htxt, prob, sc) in enumerate(suits):
+        y = 32.5 - i * 3.55
+        ax.text(2.6, y, sym, fontsize=8.0, color=sc, va="center", ha="center", fontfamily="DejaVu Sans")
+        ax.text(5.2, y, htxt, fontsize=6.4, color=INK, va="center")
+        bx, bw = 12.2, 16.5
+        ax.add_patch(FancyBboxPatch((bx, y - 0.7), bw, 1.4, boxstyle="round,pad=0,rounding_size=0.4",
+                                    fc="#E2E8F0", ec="none"))
+        if prob > 0.005:
+            ax.add_patch(FancyBboxPatch((bx, y - 0.7), max(0.7, bw * prob), 1.4,
+                                        boxstyle="round,pad=0,rounding_size=0.4",
+                                        fc=CORAL if prob > 0.5 else INK, ec="none"))
+        ax.text(33.2, y, f"{prob:.2f}", fontsize=6.4, color=CORAL if prob > 0.5 else MUTE,
+                weight="bold" if prob > 0.5 else "normal", ha="right", va="center")
+
+    ax.plot([2.2, 33.2], [19.4, 19.4], color=HAIR, lw=0.7)
+    ax.text(2.4, 17.0, "POLICY OUTPUT · 257 DISCRETE ACTIONS", fontsize=6.1, weight="bold", color=MUTE, va="center")
+    pills = [("noop 0%", 2.4, 7.2, "#F1F5F9", MUTE), ("bid 18%", 10.2, 7.0, "#E1E8FA", COBALT),
+             ("ask 82%", 17.8, 7.6, COBALT, "white"), ("lift/hit 0%", 26.0, 7.3, "#F1F5F9", MUTE)]
+    for txt, px, pw, fc, tc in pills:
+        ax.add_patch(FancyBboxPatch((px, 12.5), pw, 2.9, boxstyle="round,pad=0,rounding_size=0.6",
+                                    fc=fc, ec="none"))
+        ax.text(px + pw / 2, 13.95, txt, fontsize=5.8, color=tc, weight="bold" if fc == COBALT else "normal",
+                ha="center", va="center")
+
+    ax.add_patch(FancyBboxPatch((2.4, 7.5), 30.8, 3.8, boxstyle="round,pad=0,rounding_size=0.7",
+                                fc="#EBF2FF", ec=COBALT, lw=0.7))
+    ax.text(3.6, 9.4, "Top action:  ask ♣ $12", fontsize=6.7, weight="bold", color=COBALT, va="center",
+            fontfamily="DejaVu Sans")
+    ax.text(32.0, 9.4, "p = 0.048", fontsize=6.1, color=MUTE, ha="right", va="center")
+
+    ax.text(2.4, 4.6, r"Next:  ask ♥ \$13 (0.040)  ·  ask ♥ \$15 (0.038)", fontsize=5.7, color=MUTE, va="center",
+            fontfamily="DejaVu Sans")
+    ax.text(2.4, 2.3, "46 actions masked infeasible · 211 legal actions", fontsize=5.6, color=FAINT, va="center")
+
+    # Right card: 4-player market table
+    ax.add_patch(FancyBboxPatch((36.6, 1.0), 62.8, 44.0, boxstyle="round,pad=0,rounding_size=1.4",
+                                fc="white", ec=HAIR, lw=0.8))
+    ax.text(38.6, 42.6, "FOUR-PLAYER CONTINUOUS MARKET · DEAL 400000", fontsize=6.5, weight="bold",
+            color=INK, va="center")
+    ax.text(97.6, 42.6, r"Pot \$200 · \$10 / goal card", fontsize=6.2, color=MUTE, ha="right", va="center")
+
+    col_x = [60.8, 69.2, 77.6, 86.0]
+    col_info = [("♠", "10 in deck", INK), ("♣", "8 in deck", INK),
+                ("♥", "10 in deck", CORAL), ("♦", "12 in deck", CORAL)]
+    # Dashed gold highlight on hidden goal suit (Hearts)
+    ax.add_patch(FancyBboxPatch((73.8, 13.6), 7.6, 26.8, boxstyle="round,pad=0,rounding_size=0.9",
+                                fc="#FEFCE8", ec="#B8860B", lw=0.9, ls=(0, (2.5, 1.8)), zorder=1))
+    ax.text(77.6, 12.1, "GOAL · hidden", fontsize=5.8, weight="bold", color="#9A7000", ha="center", va="center")
+
+    for cx, (sym, sub, sc) in zip(col_x, col_info):
+        ax.text(cx, 38.6, sym, fontsize=9.2, color=sc, ha="center", va="center", zorder=2, fontfamily="DejaVu Sans")
+        ax.text(cx, 35.9, sub, fontsize=5.5, color=MUTE, ha="center", va="center", zorder=2)
+    ax.text(94.2, 36.8, "cash", fontsize=6.0, color=MUTE, ha="center", va="center")
+
+    players = [
+        ("Valuation Slots", COBALT, "#EFF6FF", [3, 3, 1, 2], ["", "a12", "a15", ""], "$315"),
+        ("Trades-Only Slots", TEAL, "white", [2, 2, 2, 5], ["", "a8", "", ""], "$290"),
+        ("Concatenated Belief", AMBER, "white", [1, 2, 6, 4], ["", "", "", "b5 a17"], "$265"),
+        ("Yang (2026) PPO", "#8391A5", "white", [4, 1, 1, 1], ["", "a8", "", "b1"], "$330"),
+    ]
+    for r, (pname, pc, rfc, counts, quotes, cash) in enumerate(players):
+        ry = 30.8 - r * 4.95
+        if r == 0:
+            ax.add_patch(FancyBboxPatch((38.2, ry - 2.05), 59.6, 4.1, boxstyle="round,pad=0,rounding_size=0.6",
+                                        fc=rfc, ec="none", zorder=0))
+        ax.add_patch(FancyBboxPatch((38.8, ry - 0.75), 1.4, 1.5, boxstyle="round,pad=0,rounding_size=0.3",
+                                    fc=pc, ec="none", zorder=2))
+        ax.text(41.1, ry, pname, fontsize=6.4, weight="bold" if r == 0 else "normal",
+                color=INK, va="center", zorder=2)
+        for cx, cnt, q in zip(col_x, counts, quotes):
+            ax.add_patch(FancyBboxPatch((cx - 3.0, ry - 1.75), 6.0, 3.5, boxstyle="round,pad=0,rounding_size=0.5",
+                                        fc="white", ec=HAIR, lw=0.6, zorder=2))
+            ax.text(cx, ry + (0.45 if q else 0.0), str(cnt), fontsize=7.0, weight="bold",
+                    color=CORAL if (cx == col_x[2] and cnt >= 6) else INK, ha="center", va="center", zorder=3)
+            if q:
+                ax.text(cx, ry - 0.95, q, fontsize=5.1, color=pc, ha="center", va="center", zorder=3)
+        ax.text(94.2, ry, cash, fontsize=6.6, color=INK, ha="center", va="center", zorder=2)
+
+    # Order book & public trade tape
+    ax.plot([38.2, 97.6], [10.3, 10.3], color=HAIR, lw=0.7)
+    ax.text(38.6, 8.1, "BOOK", fontsize=6.1, weight="bold", color=INK, va="center")
+    ax.text(38.6, 5.8, "best bid / ask", fontsize=5.5, color=MUTE, va="center")
+    book_vals = [("– / –", MUTE), ("– / $8", TEAL), ("– / $15", COBALT), (r"\$5 / \$17", AMBER)]
+    for cx, (btxt, bc) in zip(col_x, book_vals):
+        ax.text(cx, 7.2, btxt, fontsize=6.3, color=bc, ha="center", va="center")
+
+    ax.text(38.6, 3.1, "TAPE", fontsize=6.1, weight="bold", color=INK, va="center")
+    ax.text(46.0, 3.1, "4 trades:", fontsize=5.7, color=MUTE, va="center")
+    tape = [("♥ $15", CORAL), ("♦ $10", CORAL), ("♦ $10", CORAL), ("♦ $10", CORAL)]
+    for i, (ttxt, tc) in enumerate(tape):
+        ax.text(56.5 + i * 9.8, 3.1, ttxt, fontsize=6.4, weight="bold", color=tc, va="center",
+                fontfamily="DejaVu Sans")
+
+    save(fig, "fig0_figgie_deal")
+
+
 # ---------------------------------------------------------------- Figure 1: interfaces
 SLOTS = list(range(45, 57)) + list(range(65, 69))  # M2_IDX, figgie/rl/ladder: 16 per-suit belief slots
 
@@ -184,8 +298,8 @@ def obs_strip(ax, x0, y0, w, h, slot_color, extra=0, extra_color=None, extra_lab
 
 def fig1():
     fig = plt.figure(figsize=(W, 2.85))
-    titles = [("Base CC", "#8391A5"), ("Raw exog / Bneck16", AMBER), ("Slot exog", TEAL),
-              ("M2 hypernetwork", COBALT)]
+    titles = [("Yang (2026) PPO", "#8391A5"), ("Concat. / Compressed", AMBER), ("Valuation Slots", TEAL),
+              ("Belief Hypernetwork", COBALT)]
     pw, gap = 0.235, 0.02
     cx, bw = 0.30, 0.52  # column centre and width of the torso / actor boxes
     for k, (title, c) in enumerate(titles):
@@ -232,9 +346,9 @@ def fig1():
             arrow(ax, (0.80, 0.78), (0.58, 0.875), color=COBALT, cs="arc3,rad=0.35")
             ax.text(0.79, 0.86, "+", fontsize=8, color=COBALT, weight="bold")
     fig.text(0.5, 0.05,
-             r"M2:  $\ell(z,b)=\mathrm{actor}(z)+\Sigma_{k=1}^{16}\, b_k\,(W_{\mathrm{hyp},k}\,z)+c(b)$;"
-             r"  $W_{\mathrm{hyp}}$ and $c$ start at zero, so M2 starts as the Slot exog policy",
-             ha="center", va="center", fontsize=7, color=INK)
+             r"Belief Hypernetwork:  $\ell(z,b)=\mathrm{actor}(z)+\Sigma_{k=1}^{16}\, b_k\,(W_{\mathrm{hyp},k}\,z)+c(b)$;"
+             r"  $W_{\mathrm{hyp}}$ and $c$ start at zero (identical to Valuation Slots at init)",
+             ha="center", va="center", fontsize=6.7, color=INK)
     save(fig, "fig1_arch_interfaces")
 
 
@@ -270,7 +384,7 @@ def fig2():
         ax.set_xlabel("revealed information $I$ (bits)")
         if j == 0:
             ax.set_ylabel("profit gain (\\$/game)")
-        name = {"T_eval": "T$_{\\rm eval}$", "T_heldout": "T$_{\\rm heldout}$"}[table]
+        name = {"T_eval": "Legacy Opponents", "T_heldout": "Unseen Opponents"}[table]
         ax.set_title(("a   " if j == 0 else "") + name)
         ax.text(0.04, 0.97, f"holdout $R^2$ = {r2:.3f}", transform=ax.transAxes, fontsize=6.4, color=MUTE,
                 va="top")
@@ -298,9 +412,9 @@ def fig2():
         ("quotes + trades", f(qt["quotes_trades"]), TEAL, 0),
         ("all 85 inputs", f(h4[("AdaptiveMM", "bayesrec_full85")]), GREY, 1),
         ("opponent inputs", f(h4[("AdaptiveMM", "bayesrec_opponly")]), TEAL, 1),
-        ("encoder (#6607)", f(b6["enc − cc"], "diff", "lo", "hi"), CORAL, 2),
+        ("encoder (uncalibrated)", f(b6["enc − cc"], "diff", "lo", "hi"), CORAL, 2),
         ("encoder (pilot 2)", f(bv["enc"], "diff", "lo", "hi"), CORAL, 2),
-        ("+ temperature", f(bv["enc_T"], "diff", "lo", "hi"), MUTE, 2),
+        ("+ temperature scaling", f(bv["enc_T"], "diff", "lo", "hi"), MUTE, 2),
     ]
     ys, y, last = [], 0.0, 0
     for it in items:
@@ -316,8 +430,8 @@ def fig2():
         ax.plot(m, yy, "o", ms=4, color=c, mec="white", mew=0.5, zorder=3)
         ax.text(-0.04, yy, lab, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=6.7)
         ax.text(hi + 1.5, yy, f"{m:+.2f}", va="center", fontsize=6.3, color=c)
-    heads = [(ys[0], "Neon-E2a: T$_{\\rm eval}$, vs hand-only"), (ys[4], "H4: AdaptiveMM, vs hand-only"),
-             (ys[6], "Belief value: vs card count")]
+    heads = [(ys[0], "Zero-shot swap (Legacy, vs hand)"), (ys[4], "Self-confounding test (vs hand)"),
+             (ys[6], "Calibration test (vs card count)")]
     for yy, t in heads:
         ax.text(-0.85, yy + 0.8, t, transform=ax.get_yaxis_transform(), fontsize=6.5, color=MUTE, weight="bold",
                 va="center")
@@ -337,18 +451,18 @@ def fig2():
 # ---------------------------------------------------------------- Figure 3: sealed forest
 def fig3(d):
     vals = sealed_values(d)
-    labels = {"P1": ("Slot exog − Base CC", "structured slots help"),
-              "P2": ("Slot exog − Raw bneck16", "not just compression"),
-              "P3": ("M2 − Slot exog", "hypernet adds to slots"),
-              "P4": ("M2 − Base CC", "total interface gain"),
-              "P5": ("Raw exog − Base CC", "raw belief: small"),
-              "P6": ("Oracle − Base CC", "ceiling: true suit"),
-              "P7": ("Base CC − Placebo", "placebo floor"),
-              "P8": ("Oracle h512 − h128", "capacity on truth")}
+    labels = {"P1": ("Val. Slots − Yang (2026)", "structured slots help"),
+              "P2": ("Val. Slots − Compressed 16-d", "not just compression"),
+              "P3": ("Hypernet − Val. Slots", "hypernet adds to slots"),
+              "P4": ("Hypernet − Yang (2026)", "total interface gain"),
+              "P5": ("Concat. Belief − Yang (2026)", "raw belief: small"),
+              "P6": ("Oracle − Yang (2026)", "ceiling: true suit"),
+              "P7": ("Yang (2026) − Placebo", "placebo floor"),
+              "P8": ("Oracle (h=512 − h=128)", "capacity on truth")}
     color = {"P1": TEAL, "P2": TEAL, "P3": COBALT, "P4": COBALT, "P5": AMBER, "P6": CORAL, "P7": "#8391A5",
              "P8": CORAL}
     fig = plt.figure(figsize=(W, 3.05))
-    ax = fig.add_axes([0.37, 0.13, 0.43, 0.72])
+    ax = fig.add_axes([0.415, 0.13, 0.385, 0.72])
     ax2 = fig.add_axes([0.83, 0.13, 0.155, 0.72], sharey=ax)
     n = len(vals)
     for i, (pid, a, b, (lo_s, hi_s), m, h) in enumerate(vals):
@@ -363,11 +477,11 @@ def fig3(d):
         tgt.text(m, y + 0.31, f"{m:+.2f} ± {h:.2f}", ha="center", va="bottom", fontsize=6.4, color=INK, zorder=5,
                  bbox=dict(fc="white", ec="none", pad=0.35))
         name, gloss = labels[pid]
-        ax.text(-0.53, y, pid, transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=7.2,
+        ax.text(-0.66, y, f"({i + 1})", transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=6.9,
                 weight="bold", color=c)
-        ax.text(-0.46, y + 0.13, name, transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=7.2)
-        ax.text(-0.46, y - 0.24, gloss, transform=ax.get_yaxis_transform(), ha="left", va="center",
-                fontsize=6.3, color=MUTE)
+        ax.text(-0.57, y + 0.13, name, transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=6.8)
+        ax.text(-0.57, y - 0.24, gloss, transform=ax.get_yaxis_transform(), ha="left", va="center",
+                fontsize=6.1, color=MUTE)
         if pid == "P6":
             ax.annotate("", xy=(30.5, y), xytext=(25.5, y),
                         arrowprops=dict(arrowstyle="-|>", color=CORAL, lw=0.7, mutation_scale=6))
@@ -386,21 +500,21 @@ def fig3(d):
     for a_, xs in ((ax, 1.0), (ax2, 0.0)):  # break marks
         kw = dict(transform=a_.transAxes, color=MUTE, clip_on=False, lw=0.6)
         a_.plot([xs - 0.012 * (1 if a_ is ax else 3), xs + 0.012 * (1 if a_ is ax else 3)], [-0.02, 0.02], **kw)
-    fig.text(0.6, 0.035, "profit difference on T$_{\\rm clean\\_rs}$ (\\$/game), pooled over widths, "
-             "95% $t$-CI over 8 seeds", ha="center", fontsize=7, color=INK)
-    badge(ax, -0.84, 1.08, "8 / 8 sealed intervals hit", INK, fs=7.2)
-    ax.text(-0.84 + 0.5, 1.08, "shaded: sealed interval · sealed at 8f4acea · 112 runs · 7 arms × 2 widths × seeds 301–308",
-            transform=ax.transAxes, fontsize=6.3, color=MUTE, va="center")
+    fig.text(0.61, 0.035, "profit difference on Matched Pool (shuffled) (\\$/game), pooled over widths, "
+             "95% $t$-CI over 8 seeds", ha="center", fontsize=6.9, color=INK)
+    badge(ax, -1.04, 1.08, "8 / 8 pre-registered intervals hit", INK, fs=7.0)
+    ax.text(-1.04 + 0.73, 1.08, "shaded: pre-registered interval · 112 runs · 7 architectures × 2 widths × 8 seeds",
+            transform=ax.transAxes, fontsize=6.0, color=MUTE, va="center")
     save(fig, "fig3_t5894_forest")
 
 
 # ---------------------------------------------------------------- Figure 4: capacity + shift
 def fig4(d):
     fig = plt.figure(figsize=(W, 2.6))
-    L, B, H = 0.135, 0.17, 0.70
+    L, B, H = 0.175, 0.19, 0.68
     arms = ["oracle_placebo", "base_cc", "raw_bneck16", "raw_exog", "slot_exog", "m2", "oracle"]
-    axa = fig.add_axes([L, B, 0.235, H])
-    axb = fig.add_axes([L + 0.245, B, 0.075, H], sharey=axa)
+    axa = fig.add_axes([L, B, 0.215, H])
+    axb = fig.add_axes([L + 0.225, B, 0.070, H], sharey=axa)
     for i, arm in enumerate(arms):
         y = len(arms) - 1 - i
         a, b = d[(arm, 128, "T_clean_rs")].mean(), d[(arm, 512, "T_clean_rs")].mean()
@@ -410,12 +524,12 @@ def fig4(d):
         tgt.plot([a, b], [y, y], color=c, lw=1.3, alpha=0.55, zorder=2)
         tgt.plot(a, y, "o", ms=4.2, mfc="white", mec=c, mew=1.0, zorder=3)
         tgt.plot(b, y, "o", ms=4.2, color=c, mec="white", mew=0.4, zorder=3)
-        axa.text(-0.03, y, ARM_L[arm], transform=axa.get_yaxis_transform(), ha="right", va="center", fontsize=7)
+        axa.text(-0.04, y, ARM_L[arm], transform=axa.get_yaxis_transform(), ha="right", va="center", fontsize=6.5)
         sig = (m - h > 0) or (m + h < 0)
         axb.text(1.1, y, f"{m:+.2f}±{h:.2f}", transform=axb.get_yaxis_transform(), ha="left", va="center",
-                 fontsize=6.5, color=c if sig else MUTE, weight="bold" if sig else "normal")
+                 fontsize=6.3, color=c if sig else MUTE, weight="bold" if sig else "normal")
     axb.text(1.1, len(arms) - 0.45, "h512 − h128", transform=axb.get_yaxis_transform(), ha="left",
-             va="center", fontsize=6.5, color=MUTE)
+             va="center", fontsize=6.3, color=MUTE)
     axa.set_xlim(5, 36), axb.set_xlim(76, 100)
     axa.set_ylim(-0.6, len(arms) - 0.2)
     axa.set_yticks([]), axb.tick_params(axis="y", left=False)
@@ -423,36 +537,37 @@ def fig4(d):
     for a_ in (axa, axb):
         a_.grid(axis="y", visible=False)
     axb.set_xticks([80, 95])
-    axa.set_xlabel("profit on T$_{\\rm clean\\_rs}$ (\\$/game)", x=0.7)
-    axa.plot([], [], "o", ms=4.2, mfc="white", mec=INK, label="h128")
-    axa.plot([], [], "o", ms=4.2, color=INK, label="h512")
-    axa.legend(loc="lower left", ncol=2, fontsize=6.5, handletextpad=0.2, columnspacing=0.8,
+    axa.set_xlabel("profit on Matched Pool (\\$/game)", x=0.7)
+    axa.plot([], [], "o", ms=4.2, mfc="white", mec=INK, label="h=128")
+    axa.plot([], [], "o", ms=4.2, color=INK, label="h=512")
+    axa.legend(loc="lower left", ncol=2, fontsize=6.3, handletextpad=0.2, columnspacing=0.8,
                bbox_to_anchor=(0.0, -0.02))
-    axa.set_title("a  Width helps only goal-conditioned control", loc="left", x=-0.5)
+    axa.set_title("a  Width helps only goal-conditioned control", loc="left", x=-0.75)
 
     # b: shift across tables (two stacked axes: oracle on top, frozen-encoder arms below)
-    top = fig.add_axes([0.665, B + 0.52, 0.215, 0.18])
-    bot = fig.add_axes([0.665, B, 0.215, 0.49], sharex=top)
+    top = fig.add_axes([0.665, B + 0.50, 0.205, 0.18])
+    bot = fig.add_axes([0.665, B, 0.205, 0.47], sharex=top)
     xs = np.arange(4)
-    lines = [("oracle", "base_cc", "Oracle − Base", CORAL, "-", top),
-             ("slot_exog", "base_cc", "Slot − Base", TEAL, "-", bot),
-             ("m2", "base_cc", "M2 − Base", COBALT, "-", bot),
-             ("m2", "slot_exog", "M2 − Slot", COBALT, (0, (2.5, 1.5)), bot),
-             ("raw_exog", "base_cc", "Raw − Base", AMBER, "-", bot)]
+    lines = [("oracle", "base_cc", "Oracle − Yang", CORAL, "-", top),
+             ("slot_exog", "base_cc", "Slots − Yang", TEAL, "-", bot),
+             ("m2", "base_cc", "Hypernet − Yang", COBALT, "-", bot),
+             ("m2", "slot_exog", "Hypernet − Slots", COBALT, (0, (2.5, 1.5)), bot),
+             ("raw_exog", "base_cc", "Concat. − Yang", AMBER, "-", bot)]
     vals = {}
     for a, b, lab, c, ls, ax in lines:
         mh = np.array([contrast(d, a, b, t) for t in TABLES])
         vals[(a, b)] = mh
-        off = {"Slot − Base": -0.06, "M2 − Base": 0.0, "M2 − Slot": 0.06, "Raw − Base": 0.03}.get(lab, 0)
+        off = {"Slots − Yang": -0.06, "Hypernet − Yang": 0.0, "Hypernet − Slots": 0.06,
+               "Concat. − Yang": 0.03}.get(lab, 0)
         ax.errorbar(xs + off, mh[:, 0], yerr=mh[:, 1], color=c, ls=ls, lw=1.1, marker="o", ms=3,
                     mec="white", mew=0.4, elinewidth=0.7, capsize=0, zorder=3)
-        ax.text(3.3, mh[-1, 0], lab, fontsize=6.5, color=c, va="center")
-    # spread the right-edge labels of the bottom panel (values are all within +-1.5 at T_heldout)
+        ax.text(3.3, mh[-1, 0], lab, fontsize=6.2, color=c, va="center")
+    # spread the right-edge labels of the bottom panel (values are all within +-1.5 at Unseen)
     for t_ in bot.texts:
         t_.remove()
     order = sorted([(vals[(a, b)][-1, 0], lab, c) for a, b, lab, c, ls, ax in lines[1:]], reverse=True)
     for k, (v, lab, c) in enumerate(order):
-        bot.text(3.34, 9 - 5.2 * k, lab, fontsize=6.5, color=c, va="center")
+        bot.text(3.34, 9 - 5.2 * k, lab, fontsize=6.2, color=c, va="center")
     for a_ in (top, bot):
         a_.axhline(0, color=MUTE, lw=0.6, zorder=1)
         a_.set_xlim(-0.25, 3.15)
@@ -461,7 +576,8 @@ def fig4(d):
     top.tick_params(axis="x", bottom=False, labelbottom=False)
     top.spines["bottom"].set_visible(False)
     bot.set_xticks(xs)
-    bot.set_xticklabels(["T$_{\\rm clean\\_rs}$", "T$_{\\rm clean}$", "T$_{\\rm eval}$", "T$_{\\rm heldout}$"])
+    bot.set_xticklabels(["Shuffled", "Fixed", "Legacy", "Unseen"], fontsize=6.4)
+    bot.set_xlabel("evaluation table (Matched Pool → shift)", fontsize=6.5)
     bot.set_ylabel("difference (\\$/game, 95% CI)", y=0.72)
     mflip = vals[("m2", "slot_exog")][2]
     bot.annotate(f"{mflip[0]:+.2f}±{mflip[1]:.2f}", xy=(2.06, mflip[0]), xytext=(0.55, -10.6), fontsize=6.4,
@@ -542,8 +658,8 @@ def fig5(d):
                 a3.annotate(f"{m:.2f}", xy=(1.45, y + dy), xytext=(1.3, y + dy - 0.17), fontsize=6, color=c,
                             va="center", ha="right",
                             arrowprops=dict(arrowstyle="-|>", color=c, lw=0.6, mutation_scale=5))
-        verdict, vc = (g["verdict"], g["vc"]) if g else ("chasm; slots + M2 close part", CORAL)
-        a3.text(1.04, y, verdict, transform=a3.get_yaxis_transform(), fontsize=6.6, color=vc, va="center")
+        verdict, vc = (g["verdict"], g["vc"]) if g else ("chasm; Slots + Hypernet help", CORAL)
+        a3.text(1.04, y, verdict, transform=a3.get_yaxis_transform(), fontsize=6.5, color=vc, va="center")
     a1.set_xlim(-0.05, 1.15), a1.set_xticks([0, 0.5, 1])
     a2.set_xlim(0, 1.15), a2.set_xticks([0, 0.5, 1])
     a3.set_xlim(-0.45, 1.45), a3.set_xticks([0, 0.5, 1])
@@ -553,11 +669,11 @@ def fig5(d):
     a3.set_title("Fix share", fontsize=7.5)
     a1.set_xlabel("(base − blind)/(ref − blind)", fontsize=6.6)
     a2.set_xlabel("bits: trained ● vs random ○", fontsize=6.6)
-    a3.set_xlabel("(arm − base)/(ref − base)", fontsize=6.6)
-    for lab, mk, c in (("slots / VI", "o", TEAL), ("M1", "s", INK), ("M2", "D", COBALT)):
+    a3.set_xlabel("(method − base)/(ref − base)", fontsize=6.6)
+    for lab, mk, c in (("Val. Slots", "o", TEAL), ("Belief Mixture", "s", INK), ("Hypernet", "D", COBALT)):
         a3.plot([], [], mk, ms=3.6, color=c, label=lab)
-    a3.legend(loc="lower left", bbox_to_anchor=(0.27, 0.985), ncol=3, fontsize=6.4, handletextpad=0.2,
-              columnspacing=0.9)
+    a3.legend(loc="lower left", bbox_to_anchor=(0.06, 0.985), ncol=3, fontsize=6.2, handletextpad=0.2,
+              columnspacing=0.6)
     save(fig, "fig5_cross_game")
     return ff
 
@@ -566,6 +682,7 @@ if __name__ == "__main__":
     D = load_confirm()
     for pid, a, b, iv, m, h in sealed_values(D):
         print(f"{pid} {a}-{b}: {m:+.2f} ± {h:.2f}  sealed {iv}  hit={iv[0] <= m <= iv[1]}")
+    fig0_deal()
     fig1()
     fig2()
     fig3(D)
