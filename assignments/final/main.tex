@@ -166,9 +166,9 @@ Adding the \textbf{Belief Hypernetwork} gains a further $+8.26\pm2.09$ on top of
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figs_paper/fig_hero_showcase.pdf}
+  \includegraphics[width=\textwidth]{figs_paper/fig_belief_geometry.pdf}
   \vspace{-10pt}
-  \caption{\textbf{Visual summary of the Belief Hypernetwork in Figgie.} Left: log tick density of 72{,}000 hidden states ($h=512$, seed 301) projected onto their top two principal axes (46\% of variance). Middle: inferred probability on the true goal suit over 240 ticks across 300 real deals (median final belief 62\%, 58\% above 50\%, mean profit $+\$37.0$/deal). Right: mean profit per game at width 512 across five architectures on Matched Pool (Shuffled).}
+  \caption{\textbf{How the Belief Hypernetwork turns inferred beliefs into profit ($h=512$, seed 301).} \textbf{(a)} Top two SVD axes of the live bilinear logit shift $\mathrm{hyp}_w(z,b)-\mathrm{hyp}_w(z,\bar{b})$ across 6{,}000 late-tick states (top four axes capture 79\% of energy), coloured by dominant inferred goal suit: the head organises action logits into distinct suit-conditioned rays. \textbf{(b)} Inferred probability on the true goal suit over 240 ticks across 300 real deals, split into top-quartile winning deals (median climbs to 90\%, mean $+\$156$) versus bottom-quartile losing deals (stalled at 17\%, below 25\% chance, mean $-\$44$). \textbf{(c)} Mean profit per game at width 512 across five architectures on Matched Pool (Shuffled).}
   \label{fig:hero}
 \end{figure}
 
