@@ -103,7 +103,7 @@ def main():
     fig = plt.figure(figsize=(18, 8.6), facecolor=BG)
     fig.text(0.02, 0.955, "Inside a Figgie trading agent", color=TXT, fontsize=30, weight="bold", va="top")
     fig.text(0.02, 0.885, f"{n_states:,} market ticks from {n_deals} real deals, read straight out of the Belief Hypernetwork, "
-             f"and {n_runs} sealed training runs comparing five architectures.", color=SUB, fontsize=12.5, va="top")
+             f"and {n_runs} independent training runs comparing five architectures.", color=SUB, fontsize=12.5, va="top")
 
     W, H, Y, gap = 0.3083, 0.80, 0.03, 0.0175
     xs = [0.02, 0.02 + W + gap, 0.02 + 2 * (W + gap)]
@@ -145,8 +145,8 @@ def main():
 
     # Card 3: profit bars
     card(fig, (xs[2], Y, W, H), "Profit per game, five architectures",
-         "Mean profit per game at width 512 on clean tables,\n8 seeds each. Belief Hypernetwork beats Card-Count\nPPO by +$18.19 pooled over both widths.",
-         [(f"{n_runs}", "sealed runs"), ("+$18.19", "Hypernetwork gain"), ("8 / 8", "intervals hit")])
+         "Mean profit per game at width 512 on clean tables,\n8 seeds each. Belief Hypernetwork beats Yang (2026)\nPPO by +$18.19 pooled over both widths.",
+         [(f"{n_runs}", "training runs"), ("+$18.19", "Hypernetwork gain"), (f"{means['m2']/means['base_cc']:.1f}×", "vs. Yang (2026), h=512")])
     ax = fig.add_axes([xs[2] + 0.14, Y + 0.385, W - 0.155, img_h - 0.07])
     ax.set_facecolor(CARD)
     vals = [means[k] for k, _ in ARMS]

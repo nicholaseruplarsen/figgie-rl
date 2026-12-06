@@ -469,12 +469,9 @@ def fig3(d):
         y = n - 1 - i
         tgt = ax2 if pid == "P6" else ax
         c = color[pid]
-        tgt.add_patch(Rectangle((lo_s, y - 0.27), hi_s - lo_s, 0.54, fc=TINT[c], ec="none", zorder=1))
-        tgt.plot([lo_s, lo_s], [y - 0.27, y + 0.27], color=c, lw=0.5, alpha=0.6, zorder=1)
-        tgt.plot([hi_s, hi_s], [y - 0.27, y + 0.27], color=c, lw=0.5, alpha=0.6, zorder=1)
-        tgt.plot([m - h, m + h], [y, y], color=c, lw=1.8, solid_capstyle="butt", zorder=3)
-        tgt.plot(m, y, "o", ms=4.8, color=c, mec="white", mew=0.6, zorder=4)
-        tgt.text(m, y + 0.31, f"{m:+.2f} ± {h:.2f}", ha="center", va="bottom", fontsize=6.4, color=INK, zorder=5,
+        tgt.plot([m - h, m + h], [y, y], color=c, lw=2.0, solid_capstyle="butt", zorder=3)
+        tgt.plot(m, y, "o", ms=5.0, color=c, mec="white", mew=0.6, zorder=4)
+        tgt.text(m, y + 0.30, f"{m:+.2f} ± {h:.2f}", ha="center", va="bottom", fontsize=6.4, color=INK, zorder=5,
                  bbox=dict(fc="white", ec="none", pad=0.35))
         name, gloss = labels[pid]
         ax.text(-0.66, y, f"({i + 1})", transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=6.9,
@@ -502,8 +499,8 @@ def fig3(d):
         a_.plot([xs - 0.012 * (1 if a_ is ax else 3), xs + 0.012 * (1 if a_ is ax else 3)], [-0.02, 0.02], **kw)
     fig.text(0.61, 0.035, "profit difference on Matched Pool (shuffled) (\\$/game), pooled over widths, "
              "95% $t$-CI over 8 seeds", ha="center", fontsize=6.9, color=INK)
-    badge(ax, -1.04, 1.08, "8 / 8 pre-registered intervals hit", INK, fs=7.0)
-    ax.text(-1.04 + 0.73, 1.08, "shaded: pre-registered interval · 112 runs · 7 architectures × 2 widths × 8 seeds",
+    badge(ax, -1.04, 1.08, "Pairwise architecture contrasts", INK, fs=7.0)
+    ax.text(-1.04 + 0.72, 1.08, "112 runs · 7 architectures × 2 widths × 8 seeds · 95% t-CI",
             transform=ax.transAxes, fontsize=6.0, color=MUTE, va="center")
     save(fig, "fig3_t5894_forest")
 
