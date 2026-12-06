@@ -43,7 +43,12 @@ POOL_ENC = "results/t5894/pool_enc/encoders/pool_quotes_trades.pt"
 FLOW.update({"raw_exog_pool": f"neon_raw_exog:{POOL_ENC}", "raw_bneck16_pool": f"neon_raw_exog:{POOL_ENC}",
              "slot_pool": f"neon_slot:{POOL_ENC}", "m2_pool": f"neon_slot:{POOL_ENC}"})
 BNECK = {"raw_bneck16": [85, 213, 16], "raw_bneck16_tclean": [85, 213, 16], "raw_bneck16_pool": [85, 213, 16]}
-M2_ARMS = ("m2", "m2_tclean", "m2_pool")
+# Unseen-opponent track (scripts/unseen_adapt.py): the domain-randomized encoder, trained on a broad heuristic pool that
+# excludes every T_heldout agent and the whole ValueMM quoter family (PotMM, HandMM, FlowMM, ...), plus FairValue and
+# MarketMaker so T_eval stays unseen too. The chosen Stage A encoder is copied to DR_ENC.
+DR_ENC = "results/unseen_adapt/encoders/dr.pt"
+FLOW.update({"slot_dr": f"neon_slot:{DR_ENC}", "m2_dr": f"neon_slot:{DR_ENC}"})
+M2_ARMS = ("m2", "m2_tclean", "m2_pool", "m2_dr")
 TABLES = ("T_eval", "T_heldout", "T_clean", "T_clean_rs")  # T_clean has no quoter that leaks hands, T_clean_rs is
 # T_clean with the opponents shuffled over seats per deal (same deals), so no fixed seat order to read (Geoff 11-30)
 TRACK = "tsinghua/figgie/t5894-ladder"
