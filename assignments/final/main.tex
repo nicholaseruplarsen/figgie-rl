@@ -55,7 +55,7 @@
 \maketitle
 
 \begin{abstract}
-Reinforcement learning agents under hidden information are usually judged by whether that information can be decoded from their state, assuming that knowing more yields better play. We test this assumption in Figgie, a four-player card-trading game whose payoff hinges on one hidden goal suit. Public order flow reveals the goal suit (a sequence encoder beats the last observation by $+9.82$ accuracy points), yet recurrent PPO following the prior Figgie RL state of the art of Yang (2026) sits $77.46$ chips per game below a goal-aware oracle, and PPO training \emph{lowers} probe-decodable goal information below random initialisation. Across 112 controlled training runs, holding the frozen belief fixed and changing only how it reaches the policy beats Yang (2026) by $+9.93\pm2.35$ chips/game with Valuation Slots and $+18.19\pm2.55$ with a Belief Hypernetwork ($+\$32.29$ vs.\ $+\$9.40$ at width 512); only belief-conditioned heads profit from $4\times$ width. Mechanistic dissection traces the hypernetwork's edge to a rank-4 bilinear map that shrinks rather than misfires under shift, with plain ridge refits matching symbolic features. Against unseen opponents frozen-encoder gains vanish, and three smaller games reproduce the chasm only partially or not at all. The bottleneck is the belief-to-action interface, not inference. Code: \href{https://github.com/nicholaseruplarsen/figgie-rl}{\texttt{github.com/nicholaseruplarsen/figgie-rl}}.
+Reinforcement learning agents under hidden information are usually judged by whether that information can be decoded from their state, assuming that knowing more yields better play. We test this assumption in Figgie, a four-player card-trading game whose payoff hinges on one hidden goal suit. Public order flow reveals the goal suit (a sequence encoder beats the last observation by $+9.82$ accuracy points), yet recurrent PPO following the prior Figgie RL state of the art of Yang (2026) sits $77.46$ chips per game below a goal-aware oracle, and PPO training \emph{lowers} probe-decodable goal information below random initialisation. Across 112 controlled training runs, holding the frozen belief fixed and changing only how it reaches the policy beats Yang (2026) by $+9.93\pm2.35$ chips/game with Valuation Slots and $+18.19\pm2.55$ with a Belief Hypernetwork ($+\$32.29$ vs.\ $+\$9.40$ at width 512); only belief-conditioned heads profit from $4\times$ width. Mechanistic dissection traces the hypernetwork's edge to a rank-4 bilinear map that shrinks rather than misfires under shift, with plain ridge refits matching symbolic features. Against unseen opponents frozen-encoder gains vanish, though a leakage-free domain-randomised encoder lifts the unseen-table read from $-0.073$ to $+0.270$ bits (calibration error $0.249\to0.077$) and significantly improves zero-shot profit for both arms. Across five further games, the same chasm recurs in 19-action Hanabi---where only the Belief Hypernetwork closes $65\%\pm36\%$ of the plain-to-oracle gap ($16.66$ vs.\ $13.03$, Oracle $18.57$)---while in 3-action Leduc Hold'em and non-stationary adaptive RPS belief tracking alone suffices. The bottleneck is the belief-to-action interface, not inference. Code: \href{https://github.com/nicholaseruplarsen/figgie-rl}{\texttt{github.com/nicholaseruplarsen/figgie-rl}}.
 \end{abstract}
 
 \begin{figure}[H]
@@ -81,7 +81,7 @@ To separate knowing from acting, we study Figgie~\cite{disilvio2025figgie,cs224r
   \item \textbf{A measured belief-to-action chasm.} Public order flow lifts goal-suit accuracy from 38.9\% (own hand) to 54.0\%, yet Card-Count PPO following Yang (2026) sits $77.46\pm5.40$ chips per game below a Goal-Aware Oracle and is indistinguishable from a Goal-Blind Placebo ($+0.80\pm1.29$).
   \item \textbf{The probe mirage.} Across four memory architectures (feedforward, minGRU, GRU, Transformer), PPO training lowers probe-decodable goal information below a randomly initialised copy of the same network. Knowing by a probe's measure is not earning.
   \item \textbf{State-of-the-art Figgie RL via belief-to-action interfaces.} Holding belief content fixed across 112 runs, Valuation Slots and the Belief Hypernetwork beat Yang (2026) by $+9.93\pm2.35$ and $+18.19\pm2.55$ chips/game ($+\$32.29$ vs.\ $+\$9.40$ at width 512); a 16-d learned bottleneck rules out simple compression; only belief-conditioned heads benefit from $4\times$ width.
-  \item \textbf{Mechanistic dissection and boundary conditions.} Causal ablations trace the hypernetwork's edge to a rank-4 bilinear map with no symbolic gain over random interactions. We also characterise three fragility modes of frozen encoders and test generality across Leduc Hold'em, Liar's Dice, Figgie-lite, and switching rock--paper--scissors.
+  \item \textbf{Mechanistic dissection, robustness, and cross-game generality.} Causal ablations trace the hypernetwork's edge to a rank-4 bilinear map with no symbolic gain over random interactions. A leakage-free domain-randomised encoder recovers $+0.270$ bits on unseen opponents (vs.\ $-0.073$). Across five further games, the multiplicative Belief Hypernetwork closes $65\%\pm36\%$ of the plain-to-oracle gap in 19-action Hanabi (where both concatenated beliefs and additive slots fail), whereas in 3-action Leduc Hold'em and 9-suite adaptive non-stationary RPS belief tracking alone suffices.
 \end{enumerate}
 
 \section{Related Work}
@@ -224,21 +224,27 @@ For the Bayesian trader, $V_0=82.94$, $\gamma=0.915$, $\delta=1.125$ on Legacy O
 
 \begin{table}[t]
   \centering
-  \caption{Frozen encoder read at tick 239: bits over the hand prior (expected calibration error in brackets).}
+  \caption{Encoder read at tick 239: bits over the hand prior (expected calibration error in brackets). Bottom block compares the matched-pool encoder against a leakage-free domain-randomised (DR) encoder across 2{,}000 fresh games per table.}
   \label{tab:fragility}
   \footnotesize
   \setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{@{}lccc@{}}
     \toprule
-    Encoder & Cyclic seats & Random seats & Fixed table seats \\
+    Encoder / regime & Cyclic seats & Random seats & Fixed table seats \\
     \midrule
     Fixed-order encoder & $+0.9628$ (0.0535) & $+0.2084$ (0.2171) & $+0.2572$ (0.1903) \\
     Matched-pool encoder (used) & $+0.7036$ (0.0325) & $+0.7107$ (0.0499) & $+0.7650$ (0.0274) \\
-    \midrule
     Policy drift (matched-pool) & $k{=}0$: $+0.7398$ (0.0463) & $k{=}2$: $+0.5318$ (0.0636) & $k{=}3$: $+0.3056$ (0.1546) \\
+    \midrule
+    & Matched (Shuf.) & Legacy Opp. & Unseen Opp. \\
+    \cmidrule(lr){2-4}
+    Matched-pool encoder & $+0.738$ (0.032) & $+0.376$ (0.110) & $-0.073$ (0.249) \\
+    Domain-randomised (DR) & $\mathbf{+0.818}$ (0.067) & $\mathbf{+0.601}$ (0.048) & $\mathbf{+0.270}$ (0.077) \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+\paragraph{Domain-randomised belief recovery on unseen opponents.} To test whether encoder diversity alone rescues unseen-opponent play without leaking any test opponents, we trained a domain-randomised (DR) encoder on randomized parametric traders (strictly excluding all Legacy and Unseen Opponent classes). Across 2{,}000 fresh games per table (Table~\ref{tab:fragility}, bottom), the DR encoder lifts tick-239 information on Unseen Opponents from $-0.073$ bits (ECE $0.249$) to $+0.270$ bits (ECE $0.077$), and on Legacy Opponents from $+0.376$ to $+0.601$ bits (ECE $0.048$; shuffled-label placebo $\approx +0.01$ everywhere). Swapping the DR encoder zero-shot into our saved $h=512$ checkpoints (8 seeds $\times$ 1{,}000 CRN deals) significantly improves Unseen Opponents profit for both Valuation Slots ($+1.34\pm1.32$, reaching $+1.46\pm1.80$ over Yang (2026) PPO vs.\ $+0.12\pm2.42$ before) and the Belief Hypernetwork ($+1.05\pm1.08$, lifting $-1.24\pm2.20$ to $-0.19\pm2.88$), while trading in-distribution profit on Matched Pool ($-2.42\pm1.57$ and $-7.32\pm1.90$) due to encoder--policy mismatch. Neither arm significantly beats Yang (2026) PPO zero-shot on Unseen Opponents yet, confirming that closing the remaining gap requires retraining policies jointly with the domain-randomised encoder.
 
 \subsection{Mechanistic Dissection of the Belief Hypernetwork}
 \label{sec:whitebox}
@@ -278,25 +284,78 @@ Why does the Belief Hypernetwork outperform Valuation Slots on the matched pool 
 
 \paragraph{A plain ridge refit matches hand-crafted symbolic structure.} Distilling $\mathrm{hyp}_w$'s belief-dependent logits on held-out deals via plain ridge regression on $[1,x]\otimes b$ closes $93.3\%\pm0.9\%$ of the $2.16\pm0.65$-nat policy KL gap to the mean-ablated policy (Figure~\ref{fig:whitebox}b). Adding five game-structured symbolic feature families (time, inventory, quotes, confidence, cash) reaches $96.1\%\pm1.2\%$, matching an equal count of random $b\times x$ interactions ($95.9\%\pm0.5\%$, difference $+0.002\pm0.010$; the Goal-Aware Oracle shows the same null difference, $-0.011\pm0.026$). Grafting either ridge head live onto the mean-ablated policy recovers $81\%$ ($+26.6\pm7.5$) and $87\%$ ($+28.6\pm11.3$) of the ablation loss (symbolic $-$ plain $+2.0\pm6.0$, n.s.). The Belief Hypernetwork thus learns a compact, nearly bilinear feature-by-belief map rather than hidden higher-order game heuristics, as illustrated tick by tick on Deal 610034 in Figure~\ref{fig:whitebox}c.
 
-\subsection{Cross-Game Generalization}
+\subsection{Cross-Game Generalization: Hanabi, Adaptive RPS, and Small Benchmarks}
 \label{sec:crossgame}
 
-Does the belief-to-action chasm appear in other imperfect-information games? We test matched PPO architectures in Leduc Hold'em, Liar's Dice, and Figgie-lite (5 seeds each, paired 95\% $t$-CIs). Our goal here is not Nash-equilibrium SOTA (where CFR and ReBeL already solve two-player Leduc and Liar's Dice), but to test whether model-free PPO reproduces the Figgie pattern. We say a game \emph{reproduces} Figgie if three conditions hold: plain PPO captures less than half the reference value ($S_{\mathrm{base}}=(\mathrm{base}-\mathrm{blind})/(\mathrm{ref}-\mathrm{blind})<0.5$); the encoder holds at least $0.2$ bits more than a probe of the trained policy; and Valuation Slots / value inputs beat raw features with a CI above zero and gap-closure share $S_x=(x-\mathrm{base})/(\mathrm{ref}-\mathrm{base})\ge0.5$. The reference is exact Bayes best response in Leduc, the truth-informed policy in Liar's Dice, and the Bayes policy in Figgie-lite.
+Does the belief-to-action chasm appear in other imperfect-information games, and specifically when the action space is rich and combinatorial? We test matched PPO interfaces across five additional environments: a larger cooperative multiplayer benchmark (\textbf{Hanabi}), a 9-suite \textbf{Adaptive Non-Stationary RPS} benchmark with changing and drifting opponent distributions, and three smaller diagnostic games (\textbf{Leduc Hold'em}, \textbf{Liar's Dice}, and \textbf{Figgie-lite}).
+
+\paragraph{Hanabi: only the multiplicative Belief Hypernetwork closes the chasm.} We build a controlled 6-arm benchmark in 2-player, 4-colour Hanabi (19 discrete play/discard/hint actions, max score 20; 5 seeds $\times$ 10{,}000 shared CRN decks, $\sim 1.1\times 10^8$ frames per run, identical recurrent PPO backbone). Here, every play or discard action's value depends multiplicatively on the belief over the player's own hidden hand. Table~\ref{tab:hanabi} reports the 5-seed results: plain recurrent PPO scores $13.03\pm1.23$ (trailing even a memoryless baseline at $13.76\pm1.41$), and handing it the public belief either as \textbf{Concatenated Belief} ($12.51\pm1.32$, $-0.52\pm1.31$ vs.\ plain) or additive \textbf{Valuation Slots} ($11.54\pm0.21$, $-1.49\pm1.13$) fails to help. Only the multiplicative \textbf{Belief Hypernetwork} closes the chasm, reaching $\mathbf{16.66\pm1.37}$---beating plain PPO by $+3.63\pm2.38$ and additive slots by $+5.12\pm1.50$, closing $65\%\pm36\%$ of the plain-to-oracle gap, and landing within noise of the Hand-Aware Oracle ($18.57\pm0.82$; remaining gap $+1.91\pm2.15$, n.s.). Linear probing of own slot-0 card identity shows plain PPO memory retains only $0.09$ bits (vs.\ $0.06$ random-init and $1.95$ in the public belief), while learning $+0.17\pm0.13$ bits of playability above random-init ($0.28$ vs.\ $0.11$), so Hanabi reproduces the belief-to-action chasm without a Liar's-Dice-style probe mirage.
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{2-player 4-colour Hanabi benchmark} (19 actions, max score 20; 5 seeds $\times$ 10{,}000 CRN decks, mean $\pm$ 95\% $t$-CI). \textbf{Bold} and \underline{underline} mark best and second-best non-oracle methods. Only the multiplicative Belief Hypernetwork closes the gap to the Hand-Aware Oracle.}
+  \label{tab:hanabi}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}l rrr@{}}
+    \toprule
+    Method & Score ($\uparrow$) & Paired diff vs.\ Plain PPO & Plain-to-Oracle gap closed \\
+    \midrule
+    Memoryless (blind) & \underline{13.76 $\pm$ 1.41} & $+0.72 \pm 1.06$ & --- \\
+    Plain Recurrent PPO & 13.03 $\pm$ 1.23 & $0.00$ & $0\%$ \\
+    Concatenated Belief & 12.51 $\pm$ 1.32 & $-0.52 \pm 1.31$ & $-11\% \pm 27\%$ \\
+    Valuation Slots (additive) & 11.54 $\pm$ 0.21 & $-1.49 \pm 1.13$ & $-30\% \pm 25\%$ \\
+    Belief Hypernetwork (ours) & \textbf{16.66 $\pm$ 1.37} & $\mathbf{+3.63 \pm 2.38}$ & $\mathbf{65\% \pm 36\%}$ \\
+    \midrule
+    Hand-Aware Oracle (upper bound) & 18.57 $\pm$ 0.82 & $+5.53 \pm 1.24$ & $100\%$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Adaptive non-stationary RPS: tracking governs 3-action games.} To test rapidly shifting and continuously drifting true opponent distributions, we evaluate 9 agents across 8 seeds (100 episodes $\times$ 1{,}000 rounds, CRN) on 9 suites spanning slow and fast regime switches (hazard $1/100$ and $1/25$), held-out continuous simplex drift, held-out opponent families, and five reactive/adaptive exploiters (adversarial, fictitious-play, L2, Hedge, and clairvoyant). Figure~\ref{fig:rps} and Table~\ref{tab:rps} show two clear findings. First, plain recurrent PPO trails badly on switching and held-out regimes ($+0.107\pm0.007$ and $+0.080\pm0.009$ worse regret than our Adaptive Belief Hypernetwork, ABH). Second, pairing an online multi-timescale adaptive belief tracker with a Belief Hypernetwork beats the previous fixed-share changepoint baseline (FixedShareMix) significantly on fast switching ($-0.0021\pm0.0007$), L2 exploiters ($-0.0048\pm0.0015$), and clairvoyant ($-0.540\pm0.030$), ties on slow switching, fictitious-play exploiters, and Hedge opponents, and trails slightly on unseen continuous drift ($+0.0017\pm0.0005$, where a 20-round window wins at $0.0863$) and held-out families ($+0.0034\pm0.0011$). Crucially, greedy best-response on the same adaptive tracker (ABH-greedy) matches ABH within $\pm0.005$ on every non-clairvoyant suite: in 3-action RPS, the linear payoff mapping $Uq$ is trivial, so belief \emph{tracking}---not the policy head---governs performance.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs_paper/fig_adaptive_rps.pdf}
+  \vspace{-10pt}
+  \caption{\textbf{Adaptive non-stationary RPS across 9 suites (8 seeds, CRN).} \textbf{(a)} Per-round regret relative to FixedShareMix (below 1 is better): plain Recurrent PPO fails badly on switching and exploiter suites, while ABH beats Mix on fast switching, L2 exploiters, and clairvoyant. \textbf{(b, c)} Real seed-0 tracking traces on held-out continuous drift and fast switching (hazard 1/25).}
+  \label{fig:rps}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Adaptive non-stationary RPS regret ($\downarrow$, lower is better)} across 8 seeds (100 episodes $\times$ 1{,}000 rounds, CRN). \textbf{Bold} and \underline{underline} mark lowest and second-lowest regret among the six displayed methods.}
+  \label{tab:rps}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}l rrrrrr@{}}
+    \toprule
+    Method & Switch 100 & Fast 25 & Drift & Held-out & Exploiter L2 & Clairvoyant \\
+    \midrule
+    Plain Recurrent PPO & 0.1861 & 0.2767 & \underline{0.0940} & 0.2013 & 0.1434 & \underline{1.7529} \\
+    Window-20 & 0.4675 & 0.5141 & \textbf{0.0863} & 0.6240 & 1.4833 & 1.9860 \\
+    Static Bayes & 0.2044 & 0.4054 & 0.1655 & 0.2244 & \textbf{0.0777} & 1.9980 \\
+    FixedShareMix & 0.0794 & 0.1959 & 0.0954 & \textbf{0.1177} & 0.0897 & 2.0000 \\
+    ABH-greedy (tracker) & \textbf{0.0785} & \textbf{0.1936} & 0.0970 & \underline{0.1209} & \underline{0.0844} & 2.0000 \\
+    Adaptive Hypernet (ours) & \underline{0.0789} & \underline{0.1938} & 0.0972 & 0.1211 & 0.0849 & \textbf{1.4597} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Small diagnostic benchmarks (Leduc Hold'em, Liar's Dice, Figgie-lite).} Our goal on Leduc Hold'em~\cite{southey2005bayes} and Liar's Dice is not Nash-equilibrium SOTA (where CFR and ReBeL already solve both), but to test whether model-free PPO reproduces the Figgie chasm (5 seeds each, paired 95\% $t$-CIs; Figure~\ref{fig:crossgame}, Appendix Table~\ref{tab:crossgame}). We say a game \emph{reproduces} Figgie if plain PPO captures less than half the reference value ($S_{\mathrm{base}}<0.5$), the encoder holds $\ge 0.2$ bits more than a probe of the trained policy, and Valuation Slots / value inputs beat raw features with gap-closure share $S_x\ge 0.5$. No small game reproduces the full pattern: in \textbf{Leduc Hold'em}, plain PPO already captures $88\%$ of exact Bayes value and its trained probe matches random initialisation (0.23 vs.\ 0.24 bits); in \textbf{Figgie-lite}, plain PPO captures $75\%$ and value inputs add only $+0.87\pm2.82$ over raw features. Only \textbf{Liar's Dice} shows both underuse ($S_{\mathrm{base}}=0.25$) and a strong probe mirage (0.37 vs.\ 0.99 bits), yet additive value inputs still fail to beat raw features ($+0.016\pm0.041$). A \textbf{Belief-Weighted Mixture} of truth-trained policy heads helps in Liar's Dice ($+0.170\pm0.143$) and Figgie-lite ($+2.375\pm1.448$), whereas applied zero-shot in full Figgie it closes only $6\%\pm12\%$ of the oracle gap.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figs_paper/fig5_cross_game.pdf}
   \vspace{-12pt}
-  \caption{\textbf{The chasm across four games.} Left: share of reference value captured by plain PPO ($S_{\mathrm{base}}$, 95\% CI). Middle: goal information in bits for a linear probe of the trained policy (filled) versus a random-initialised copy (open); for Full Figgie, GRU probe accuracy. Right: share of remaining gap closed by Valuation Slots / value inputs, Belief-Weighted Mixture, and Belief Hypernetwork.}
+  \caption{\textbf{The chasm across small diagnostic games versus Full Figgie.} Left: share of reference value captured by plain PPO ($S_{\mathrm{base}}$, 95\% CI). Middle: goal information in bits for a linear probe of the trained policy (filled) versus a random-initialised copy (open); for Full Figgie, GRU probe accuracy. Right: share of remaining gap closed by Valuation Slots / value inputs, Belief-Weighted Mixture, and Belief Hypernetwork.}
   \label{fig:crossgame}
 \end{figure}
-
-No smaller game reproduces the full Figgie pattern (Figure~\ref{fig:crossgame}, Appendix Table~\ref{tab:crossgame}). In \textbf{Leduc Hold'em}, plain PPO already captures $88\%$ of exact Bayes value and its trained probe matches random initialisation (0.23 vs.\ 0.24 bits): there is no chasm to close. In \textbf{Figgie-lite}, plain PPO captures $75\%$ and value inputs add only $+0.87\pm2.82$ over raw features. Only \textbf{Liar's Dice} exhibits both underuse ($S_{\mathrm{base}}=0.25$) and a strong probe mirage (0.37 bits trained vs.\ 0.99 random-init), yet value inputs still fail to beat raw features ($+0.016\pm0.041$). What does help in Liar's Dice and Figgie-lite is a \textbf{Belief-Weighted Mixture} of truth-trained policy heads ($+0.170\pm0.143$ in Liar's Dice, $+2.375\pm1.448$ in Figgie-lite), whereas applied zero-shot in full Figgie it closes only $6\%\pm12\%$ of the oracle gap. In switching rock--paper--scissors, both the Belief-Weighted Mixture and Belief Hypernetwork tie the changepoint-mixture baseline (regret difference $+0.0004\pm0.0005$ and $+0.0005\pm0.0006$).
 
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{The boundary condition.} Across all four games, the belief-to-action chasm tracks how hard it is to convert a belief into an action. In Leduc Hold'em and Figgie-lite, the action space is small and the mapping from belief to value is nearly direct, so plain PPO learns it without architectural help. In full Figgie, the agent must translate a posterior over four suits into prices across 257 actions against adaptive counterparties; there the interface binds, extra trunk width hurts without a goal-conditioned pathway, and structured belief heads deliver large gains. Liar's Dice sits in between. We offer this as a hypothesis consistent with four games rather than a universal law.
+\paragraph{The boundary condition.} Across all six environments, the belief-to-action chasm tracks how hard it is to convert a belief into an action. In 3-action Leduc Hold'em, Figgie-lite, and 3-action Adaptive RPS, the mapping from belief to optimal action is small and nearly linear, so either plain PPO or greedy best-response on a good tracker suffices. In 19-action cooperative Hanabi and 257-action continuous-market Figgie, the meaning of each action depends multiplicatively on the hidden state; there raw concatenated beliefs fail, extra trunk width hurts without a goal-conditioned pathway, and the multiplicative \textbf{Belief Hypernetwork} closes $23.5\%$ (Figgie) to $65\%$ (Hanabi) of the oracle gap. Liar's Dice sits in between.
 
 \paragraph{Implications for evaluation.} Our probe mirage result argues against using linear decodability as a proxy for whether an RL agent uses hidden information. Across four memory architectures, trained PPO policies encoded \emph{less} linearly decodable goal information than random initialisations of the same networks, and higher probe accuracy even anti-correlated with profit across architectures. Evaluations of RL under partial observability should pair representation probes with causal value-of-information or belief-intervention metrics.
 
@@ -308,9 +367,9 @@ No smaller game reproduces the full Figgie pattern (Figure~\ref{fig:crossgame}, 
 \section{Conclusion}
 \label{sec:conclusion}
 
-A trading agent that watches informative order flow on every tick still trades as if it were blind to the goal suit. Controlled interventions across 112 training runs show that the binding bottleneck in Figgie is the belief-to-action interface, not inference: holding a frozen belief fixed, appending it raw earns $+2.81$ chips/game over Yang (2026) PPO, writing it into Valuation Slots earns $+9.93$, and routing it through a Belief Hypernetwork earns $+18.19$ ($+\$32.29$ vs.\ $+\$9.40$ at width 512), with only goal-conditioned heads profiting from $4\times$ width. Mechanistic dissection traces the hypernetwork's edge to a compact rank-4 bilinear map that remains beneficial even under opponent shift and is matched by a plain ridge refit.
+A trading agent that watches informative order flow on every tick still trades as if it were blind to the goal suit. Controlled interventions across 112 Figgie training runs show that the binding bottleneck is the belief-to-action interface, not inference: holding a frozen belief fixed, appending it raw earns $+2.81$ chips/game over Yang (2026) PPO, writing it into Valuation Slots earns $+9.93$, and routing it through a Belief Hypernetwork earns $+18.19$ ($+\$32.29$ vs.\ $+\$9.40$ at width 512), with only goal-conditioned heads profiting from $4\times$ width. Mechanistic dissection traces the hypernetwork's edge to a compact rank-4 bilinear map that remains beneficial even under opponent shift and is matched by a plain ridge refit. Extending the test across five further games confirms the boundary condition: in 19-action Hanabi, only the multiplicative Belief Hypernetwork closes $65\%\pm36\%$ of the plain-to-oracle gap (where concatenated beliefs and additive slots both fail), whereas in 3-action Leduc Hold'em and 9-suite Adaptive RPS, belief tracking alone governs performance.
 
-Two next steps follow directly. First, belief interfaces need beliefs that survive opponent shift: jointly training or periodically refitting the encoder against an evolving opponent population is the clear path to robustness on unseen tables. Second, scaling this test to larger imperfect-information benchmarks with rich action spaces (such as Hanabi or DouDizhu) will sharpen the boundary between inference-limited and interface-limited RL.
+The clear remaining frontier is online opponent-robust belief adaptation: our leakage-free domain-randomised encoder already lifts Figgie's unseen-opponent read from $-0.073$ to $+0.270$ bits and improves zero-shot profit, and joint policy--encoder retraining against diverse adaptive populations is the direct path to unconditional robustness.
 
 \paragraph{Reproducibility.} All code, checkpoints, and per-seed results are in the project repository. Total paid compute for the 112-run benchmark was \$8.26 (74 runs on a free university A800 server); the entire project used \$27.79 of a \$28.00 budget (Appendix Table~\ref{tab:prov}).
 
