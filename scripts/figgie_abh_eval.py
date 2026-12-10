@@ -74,7 +74,7 @@ def _net(ckpt, feat):
 def _worker(job):
     ckpt, feat, mode, table, matches, eta, w0 = job
     torch.set_num_threads(1)
-    net = _net(ckpt, feat)
+    net = None if ckpt in ("fv", "FairValue") else _net(ckpt, feat)
     uses_ref = "PPO_REF" in NB_TABLES.get(table.removesuffix("_rs"), [])
     ref = load_ppo_cached(PPO) if uses_ref else None
     out = []
@@ -86,7 +86,13 @@ def _worker(job):
             ego_seat = seated.index("EGO")
             agents = []
             for i, n in enumerate(seated):
-                if n == "EGO":
+                if n == "EGO" and ckpt == "FairValue":           # pin reference: the plain fixed trader
+                    ego = make_agent("FairValue", seed=g * 10 + i)
+                    agents.append(ego)
+                elif n == "EGO" and ckpt == "fv":                # no-learner swap: FairValue fed the belief
+                    ego = abh_feats.BeliefFairValue(feat.removeprefix("abh_slot:"), seed=g * 10 + i)
+                    agents.append(ego)
+                elif n == "EGO":
                     ego = PolicyAgent(net, deterministic=True, seed=g * 10 + i)
                     agents.append(ego)
                 elif n == "PPO_REF":
@@ -95,6 +101,9 @@ def _worker(job):
                     agents.append(make_agent(n, seed=g * 10 + i))
             res = play(agents, seed=1_000_000 + g)
             goal = int(res.game.goal)
+            if ckpt == "FairValue":
+                out.append(dict(g=g, profit=float(res.profits[ego_seat]), goal=goal))
+                continue
             f = ego.feat
             H = np.stack(f.hist)
             ti = min(239, len(H) - 1)
@@ -139,8 +148,10 @@ def main():
         if not line.strip():
             continue
         arm, seed, mode, ckpt = line.split()
+        if ckpt == "fv":
+            arm = "fv"
         seed = int(seed)
-        dst = out / f"{arm}_h512_s{seed}__{mode.replace(':', '-')}.json"
+        dst = out / f"{arm}{'' if arm == 'fv' else '_h512'}_s{seed}__{mode.replace(':', '-')}.json"
         if dst.exists():
             continue
         deals = eval_deals(seed, a.deals)

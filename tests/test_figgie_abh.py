@@ -116,3 +116,21 @@ def test_online_matches_offline_and_expert_dr_is_neon_slot():
     np.testing.assert_allclose(on[..., :6, :], off, atol=2e-4)
     trk_off = OFF.run_tracker(b["net"], OFF.trk_inputs(off))
     np.testing.assert_allclose(on[..., 6, :], trk_off, atol=2e-4)
+
+
+def test_summary_gates():
+    import figgie_abh_summary as S
+    assert S.placebo_gate(dict(lo=-0.1, hi=0.2)) == "PASS"
+    assert S.placebo_gate(dict(lo=0.1, hi=0.9)) == "FAIL"
+    assert S.seeds_distinct({301: 1.0, 302: 2.0}) and not S.seeds_distinct({301: 1.0, 302: 1.0})
+
+
+@pytest.mark.skipif(not Path(SMOKE_BUNDLE).exists(), reason="needs a fitted bundle")
+def test_belief_fairvalue_on_hand_prior_is_fairvalue():
+    """No-learner pin: BeliefFairValue fed its own hand prior replays the plain FairValue trader deal by deal."""
+    import figgie_abh_eval as E
+    deals = E.eval_deals(301, 3)
+    ref = [r["profit"] for r in E.eval_table("FairValue", "", "expert:hand", "T_heldout", deals, 1, 1.0, None)]
+    got = [r["profit"] for r in E.eval_table("fv", f"abh_slot:{SMOKE_BUNDLE}|expert:hand", "expert:hand", "T_heldout",
+                                             deals, 1, 1.0, None)]
+    assert got == ref

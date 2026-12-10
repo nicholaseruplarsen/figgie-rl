@@ -126,3 +126,27 @@ class AbhSlotFeaturizer(SlotExogFeaturizer):
         p_t = tuple(float(v) for v in np.asarray(p_t) / np.sum(p_t)) if self.mode != "expert:dr" else p_t
         self.qs.append(np.array(p_t, np.float32))
         return self._write_slots(x85, obs, p_t)
+
+
+class BeliefFairValue:
+    """No-learner swap (CRO triage): the fixed CS224R FairValue trader with v = 10 * belief, re-read every tick from
+    the ABH featurizer, zero policy training. mode "expert:hand" keeps FairValue's own hand prior, so it plays exactly
+    like FairValue (pinned); "expert:dr" / "trk" / "match" feed the DR encoder, the ABH tracker or the AdaShare match
+    belief. Separates belief-estimation shift from policy overfitting on unseen opponents."""
+    name = "BeliefFairValue"
+
+    def __init__(self, spec, edge=2.0, seed=None):
+        from ..agents.cs224r import FairValue
+        self.fv = FairValue(edge=edge, seed=seed)
+        self.spec = spec
+        self.mode = spec.split("|")[1]
+
+    def reset(self, obs):
+        self.fv.reset(obs)
+        self.feat = AbhSlotFeaturizer(obs, spec=self.spec)
+
+    def act(self, obs):
+        self.feat(obs)
+        if self.mode != "expert:hand":
+            self.fv.v = [10.0 * float(x) for x in self.feat.qs[-1]]
+        return self.fv.act(obs)

@@ -24,10 +24,12 @@ def main():
     ap.add_argument("--deals", type=int, default=100)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--out", default="out/pin.json")
+    ap.add_argument("--fv", action="store_true")
+    ap.add_argument("--skip-dr", action="store_true")
     a = ap.parse_args()
     bundle = str(Path(a.bundle).resolve())
     rep = {}
-    for run in ("slot_dr_h512_s301", "m2_dr_h512_s301"):
+    for run in () if a.skip_dr else ("slot_dr_h512_s301", "m2_dr_h512_s301"):
         d = Path(a.stageB) / run
         ref = json.loads((d / "result.json").read_text())
         seed = ref["seed"]
@@ -40,6 +42,16 @@ def main():
             ndiff = sum(abs(x - y) > 1e-9 for x, y in zip(got, want))
             rep[f"{run}|{t}"] = dict(n=len(got), differences=ndiff)
             print(run, t, "deals", len(got), "differences", ndiff, flush=True)
+    # no-learner pin: BeliefFairValue fed its own hand prior must replay the plain FairValue trader exactly
+    if a.fv:
+        deals = E.eval_deals(301, a.deals)
+        for t in E.TABLES:
+            ref = [r["profit"] for r in E.eval_table("FairValue", "", "expert:hand", t, deals, a.workers, 1.0, None)]
+            got = [r["profit"] for r in E.eval_table("fv", f"abh_slot:{bundle}|expert:hand", "expert:hand", t, deals,
+                                                     a.workers, 1.0, None)]
+            ndiff = sum(abs(x - y) > 1e-9 for x, y in zip(got, ref))
+            rep[f"fv_hand_vs_FairValue_s301|{t}"] = dict(n=len(got), differences=ndiff)
+            print("fv expert:hand vs FairValue", t, "deals", len(got), "differences", ndiff, flush=True)
     rep["total_differences"] = sum(v["differences"] for v in rep.values() if isinstance(v, dict))
     Path(a.out).write_text(json.dumps(rep, indent=1))
     print("TOTAL differences", rep["total_differences"])
