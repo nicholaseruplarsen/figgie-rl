@@ -211,6 +211,9 @@ def make_featurizer(flow):
     if isinstance(flow, str) and flow.startswith("neon_slot_shaped:"):
         from .neon_e2b_feats import SlotExogShapedFeaturizer
         return functools.partial(SlotExogShapedFeaturizer, path=flow[len("neon_slot_shaped:"):])
+    if isinstance(flow, str) and flow.startswith("abh_slot:"):
+        from .abh_feats import AbhSlotFeaturizer
+        return functools.partial(AbhSlotFeaturizer, spec=flow[len("abh_slot:"):])
     if isinstance(flow, str) and flow.startswith("neon_slot:"):
         from .neon_e2b_feats import SlotExogFeaturizer
         return functools.partial(SlotExogFeaturizer, path=flow[len("neon_slot:"):])
@@ -225,6 +228,7 @@ def obs_dim(flow):
         return FLOW_DIM + 4
     if isinstance(flow, str) and (flow.startswith("enc:") or flow.startswith("neon_raw_exog:")):
         return FLOW_DIM + ENC_H
-    if isinstance(flow, str) and (flow.startswith("neon_slot:") or flow.startswith("neon_slot_shaped:")):
+    if isinstance(flow, str) and (flow.startswith("neon_slot:") or flow.startswith("neon_slot_shaped:")
+                                  or flow.startswith("abh_slot:")):
         return FLOW_DIM
     return FLOW_DIM if flow else OBS_DIM

@@ -80,6 +80,10 @@ class SlotExogFeaturizer(_ExogBaseFeaturizer):
     def __call__(self, obs) -> np.ndarray:
         x85 = super().__call__(obs)
         _, p_t = self._step_encoder(x85)
+        return self._write_slots(x85, obs, p_t)
+
+    def _write_slots(self, x85: np.ndarray, obs, p_t) -> np.ndarray:
+        """Overwrite the 16 valuation slots with values computed from goal posterior p_t."""
         c = self.counts
         hand = obs.hand
         x85[45:49] = np.array(p_t, dtype=np.float32)
