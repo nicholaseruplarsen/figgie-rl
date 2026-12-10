@@ -1,0 +1,27 @@
+{
+ "slot_dr_h512_s301|T_clean_rs": {
+  "n": 100,
+  "differences": 0
+ },
+ "slot_dr_h512_s301|T_eval": {
+  "n": 100,
+  "differences": 0
+ },
+ "slot_dr_h512_s301|T_heldout": {
+  "n": 100,
+  "differences": 0
+ },
+ "m2_dr_h512_s301|T_clean_rs": {
+  "n": 100,
+  "differences": 0
+ },
+ "m2_dr_h512_s301|T_eval": {
+  "n": 100,
+  "differences": 0
+ },
+ "m2_dr_h512_s301|T_heldout": {
+  "n": 100,
+  "differences": 0
+ },
+ "total_differences": 0
+}
