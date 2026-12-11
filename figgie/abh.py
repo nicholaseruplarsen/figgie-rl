@@ -39,7 +39,9 @@ EXCLUDED = ("fb.PotMM", "fa.TheHoarder", "fb.HandMM", "fb.FlowMM", "fb.ConstVal"
 
 
 def assert_leakage_free(seat_names):
-    """Raise if any seat in the fitting data is a T_heldout / ValueMM-family / T_eval-only agent."""
+    """Raise if any seat in the fitting data is a T_heldout-only / ValueMM-family / T_eval-only agent. It does NOT
+    cover fig.AdaptiveMM, which sits in T_heldout and also in the training pools (as in unseen_adapt.EXCLUDED), so
+    two of T_heldout's three opponents are unseen, not all three."""
     bad = sorted(set(seat_names) & set(EXCLUDED))
     assert not bad, f"leakage: {bad}"
     return True

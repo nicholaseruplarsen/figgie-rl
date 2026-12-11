@@ -157,18 +157,28 @@ def main():
                     nolearn[t][f"{m}_minus_dr"] = ci_row(paired_seed_diffs(runs, fv["expert:dr"], t))
             if "match" in fv and "trk" in fv:
                 nolearn[t]["match_minus_trk"] = ci_row(paired_seed_diffs(fv["match"], fv["trk"], t))
-    # per-seed logging check: every contrast and level has distinct per-seed values
-    dup = []
-    for name, c in list(contrasts.items()) + [(f"fv:{t}", v) for t, v in nolearn.items()]:
+    for m, runs in sorted(fv.items()):
+        for s, r in sorted(runs.items()):
+            row = dict(arm=f"fv+abh_{m}", seed=s)
+            for t in nolearn:
+                row[f"{t}_mean"] = round(float(np.mean(r["profit"][t])), 3)
+                for e in ("hand", "dr"):
+                    if f"expert:{e}" in fv and m != f"expert:{e}":
+                        row[f"{t}_minus_fv_{e}"] = round(paired_seed_diffs({s: r}, fv[f"expert:{e}"], t)[s], 3)
+            rows.append(row)
+    # per-seed logging check: copied data means two seeds share a full per-deal profit vector, which is asserted never
+    # to happen. Means of whole-dollar profits over 1,000 deals can tie by chance, so ties are listed, not fatal.
+    dup, ties = [], []
+    for name, c in list(contrasts.items()) + [("fv", nolearn)]:
         for t, v in c.items():
             for k, row in (v.items() if isinstance(v, dict) else []):
                 if isinstance(row, dict) and "per_seed" in row and not seeds_distinct(row["per_seed"]):
-                    dup.append(f"{name}|{t}|{k}")
+                    ties.append(f"{name}|{t}|{k}")
     for k, runs in {**refs, **abh, **{f"fv+{m}": r for m, r in fv.items()}}.items():
         for t in [t for t in TABLES if all(t in r["profit"] for r in runs.values())]:
-            if not seeds_distinct({s: tuple(r["profit"][t][:50]) for s, r in runs.items()}):
+            if not seeds_distinct({s: tuple(r["profit"][t]) for s, r in runs.items()}):
                 dup.append(f"{k}|{t}|profit_vectors")
-    assert not dup, f"duplicated per-seed values: {dup}"
+    assert not dup, f"duplicated per-seed profit vectors: {dup}"
     # placebo arms (expected effect exactly 0): each through the CRO gate
     placebos = {}
     if pin:
@@ -215,7 +225,13 @@ def main():
              "matches) into slot_dr / m2_dr h512 Stage B policies",
         ci="per-seed paired mean of deal-by-deal differences on the same 1,000 CRN confirm deals, mean over 8 seeds "
            "with 95% t-interval (df=7), $/game",
-        pin=pin, placebo_gate=placebos, per_seed_distinct_check="passed (asserted)", no_learner_fairvalue=nolearn,
+        leakage="No expert, tracker or AdaShare prior was fitted on fb.PotMM, fa.TheHoarder, FairValue, MarketMaker or the "
+                "ValueMM family (asserted). fig.AdaptiveMM, the third T_heldout opponent, IS in the training pools of the "
+                "tracker, both encoders and the policies, so T_heldout is 2/3 unseen opponents.",
+        pin_scope="seed 301, first 100 deals per table",
+        pin=pin, placebo_gate=placebos, per_seed_distinct_check=dict(
+            duplicated_profit_vectors=dup, tied_per_seed_means=ties,
+            note="full per-deal profit vectors asserted distinct across seeds; ties are equal 3-decimal means"), no_learner_fairvalue=nolearn,
         levels=levels, contrasts=contrasts, reference_contrasts_vs_base_cc=refc, match_minus_single=mvt,
         belief_inplay_t239=inplay, match_curve=curve,
         belief_offline={k: belief_off[k] for k in ("scores", "adashare_select", "tracker", "tracker_placebo",
@@ -223,7 +239,7 @@ def main():
         if belief_off else None, **json.loads(a.extra))
     out = Path(a.out)
     (out / "summary.json").write_text(json.dumps(summ, indent=1))
-    keys = list(rows[0]) if rows else []
+    keys = list(dict.fromkeys(k for row in rows for k in row))
     with open(out / "per_seed.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=keys)
         w.writeheader()
@@ -256,6 +272,7 @@ def figure(s, out):
     ax[0].set_xticks(x, TABLES)
     ax[0].set_ylabel("bits over exact hand prior, tick 239")
     ax[0].set_title("A  Goal-suit read (offline, 2,000 games/table)", loc="left")
+    ax[0].set_ylim(top=1.2)
     ax[0].legend(frameon=False, fontsize=7)
     # B: profit vs base_cc
     rows = [("slot_dr", "slot_dr", "#6baed6"), ("slot_dr+abh_trk", "slot + ABH 1-deal", "#08519c"),
