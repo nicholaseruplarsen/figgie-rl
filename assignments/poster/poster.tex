@@ -1,0 +1,455 @@
+\documentclass[12pt]{article}
+
+% A0 Portrait: 841mm x 1189mm
+\usepackage[paperwidth=841mm, paperheight=1189mm,
+            left=22mm, right=22mm, top=20mm, bottom=18mm]{geometry}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tgheros}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{pifont}
+\usepackage{microtype}
+
+% Clean sans-serif typography for 2m poster legibility
+\renewcommand{\familydefault}{\sfdefault}
+
+% Disable page numbers
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% Okabe-Ito-compatible academic palette (flat, crisp, zero slop)
+\definecolor{Navy}{HTML}{1D3557}
+\definecolor{NavyDark}{HTML}{12233B}
+\definecolor{NavyLight}{HTML}{F1F5F9}
+\definecolor{Teal}{HTML}{0F766E}
+\definecolor{TealLight}{HTML}{F0FDFA}
+\definecolor{Royal}{HTML}{1D4ED8}
+\definecolor{RoyalLight}{HTML}{EFF6FF}
+\definecolor{Amber}{HTML}{B45309}
+\definecolor{AmberLight}{HTML}{FFFBEB}
+\definecolor{Coral}{HTML}{BE123C}
+\definecolor{CoralLight}{HTML}{FFF1F2}
+\definecolor{Slate}{HTML}{334155}
+\definecolor{Muted}{HTML}{64748B}
+\definecolor{Canvas}{HTML}{F8FAFC}
+\definecolor{CardBorder}{HTML}{CBD5E1}
+\definecolor{RowAlt}{HTML}{F1F5F9}
+
+% Poster typography scale (A0: >=24pt body equivalent)
+\newcommand{\PosterBody}{\fontsize{22.5}{28.5}\selectfont\color{Slate}}
+\newcommand{\PosterSmall}{\fontsize{19.5}{25.0}\selectfont\color{Slate}}
+\newcommand{\PosterCaption}{\fontsize{19.0}{24.5}\selectfont\color{Muted}}
+\newcommand{\PosterTable}{\fontsize{19.5}{24.5}\selectfont\color{Slate}}
+\newcommand{\PosterTitle}{\fontsize{52}{58}\selectfont\bfseries\color{white}}
+\newcommand{\PosterSubtitle}{\fontsize{24}{30}\selectfont\color{Canvas!90!white}}
+\newcommand{\PosterKicker}{\fontsize{18.5}{23}\selectfont\bfseries\color{Teal!35!white}}
+\newcommand{\PosterAuthors}{\fontsize{22}{27}\selectfont\color{white}}
+\newcommand{\KPInum}{\fontsize{42}{46}\selectfont\bfseries}
+\newcommand{\KPIlabel}{\fontsize{19.5}{24}\selectfont\bfseries\color{Navy}}
+\newcommand{\KPIsub}{\fontsize{18}{22.5}\selectfont\color{Muted}}
+
+% Subtle off-white page canvas
+\pagecolor{Canvas}
+
+% Standard content card style
+\tcbset{
+  postercard/.style 2 args={
+    enhanced,
+    colback=white,
+    colframe=CardBorder,
+    boxrule=1.4pt,
+    arc=4.5mm,
+    left=8.5mm, right=8.5mm, top=6.5mm, bottom=7mm,
+    toptitle=4.8mm, bottomtitle=4.8mm, lefttitle=8.5mm, righttitle=8.5mm,
+    colbacktitle=#1,
+    coltitle=white,
+    halign title=flush left,
+    fonttitle=\fontsize{25.5}{30}\selectfont\bfseries,
+    title={#2},
+    before skip=0pt,
+    after skip=0pt
+  },
+  kpicard/.style={
+    enhanced,
+    colback=white,
+    colframe=CardBorder,
+    borderline north={3mm}{0pt}{#1},
+    boxrule=1.2pt,
+    arc=4mm,
+    left=7.5mm, right=7.5mm, top=7.5mm, bottom=6mm,
+    before skip=0pt,
+    after skip=0pt,
+    equal height group=kpigroup
+  },
+  callout/.style={
+    enhanced,
+    colback=#1Light,
+    colframe=#1,
+    boxrule=0pt,
+    borderline west={2.2mm}{0pt}{#1},
+    arc=2mm,
+    left=7mm, right=6mm, top=4.5mm, bottom=4.5mm,
+    before skip=4.5mm,
+    after skip=1mm
+  }
+}
+
+% Compact bullet list for poster cards
+\newlist{pitemize}{itemize}{1}
+\setlist[pitemize]{
+  leftmargin=8.5mm,
+  itemsep=3mm,
+  topsep=3mm,
+  parsep=0pt,
+  label={\textcolor{Navy}{\fontsize{18}{18}\selectfont$\blacktriangleright$}}
+}
+
+\begin{document}
+
+% ============================================================================
+% 1. HEADER BANNER (Full Width: 797mm)
+% ============================================================================
+\begin{tcolorbox}[
+  enhanced,
+  colback=Navy,
+  colframe=Navy,
+  borderline south={3.2mm}{0pt}{Teal},
+  boxrule=0pt,
+  arc=5.5mm,
+  left=10mm, right=10mm, top=9mm, bottom=10.5mm,
+  before skip=0pt, after skip=8mm
+]
+  \begin{minipage}[c]{78mm}
+    \begin{tcolorbox}[
+      enhanced, colback=white, colframe=white,
+      arc=5mm, boxrule=0pt,
+      left=4mm, right=4mm, top=4mm, bottom=4mm,
+      width=76mm, before skip=0pt, after skip=0pt
+    ]
+      \centering
+      \includegraphics[width=\linewidth]{tsinghua-logo.pdf}
+    \end{tcolorbox}
+  \end{minipage}%
+  \hspace{10mm}%
+  \begin{minipage}[c]{684mm}
+    {\PosterKicker TSINGHUA UNIVERSITY \quad$\cdot$\quad IIIS \quad$\cdot$\quad MACHINE LEARNING (80245013) \quad$\cdot$\quad M5 RESEARCH POSTER}\\[4mm]
+    {\PosterTitle From Belief Estimation to Action in Imperfect-Information Games}\\[3.5mm]
+    {\PosterSubtitle Why explicit belief conditioning beats end-to-end recurrent RL---and where learned policy heads break under opponent shift}\\[5mm]
+    {\PosterAuthors
+      \textbf{Nicholas Erup Larsen} {\color{Canvas!75!white}(2026400695)}
+      \qquad\textbf{Adriaan Van der Berg} {\color{Canvas!75!white}(2026403362)}
+      \hfill{\color{Teal!35!white}github.com/nicholaseruplarsen/figgie-rl}}
+  \end{minipage}
+\end{tcolorbox}
+
+% ============================================================================
+% 2. EXECUTIVE KPI STRIP (4 Equal Cards across 797mm)
+% ============================================================================
+\noindent
+\begin{minipage}[t]{192.5mm}
+  \begin{tcolorbox}[kpicard=Royal]
+    {\KPInum\color{Royal} +18.19 $\pm$ 2.55}\\[2mm]
+    {\KPIlabel Figgie chips/game vs.\ Yang (2026)}\\[1mm]
+    {\KPIsub Belief Hypernet (+\$32.29 vs.\ +\$9.40, $h{=}512$)}
+  \end{tcolorbox}
+\end{minipage}\hfill%
+\begin{minipage}[t]{192.5mm}
+  \begin{tcolorbox}[kpicard=Teal]
+    {\KPInum\color{Teal} 65\% $\pm$ 36\%}\\[2mm]
+    {\KPIlabel Hanabi oracle gap closed}\\[1mm]
+    {\KPIsub 16.66 vs.\ 13.03 plain PPO (2p 4-colour)}
+  \end{tcolorbox}
+\end{minipage}\hfill%
+\begin{minipage}[t]{192.5mm}
+  \begin{tcolorbox}[kpicard=Coral]
+    {\KPInum\color{Coral} 0 / 9}\\[2mm]
+    {\KPIlabel Learned heads beat AdaShare OOD}\\[1mm]
+    {\KPIsub Adaptive RPS, Leduc \& Liar's Dice sweep}
+  \end{tcolorbox}
+\end{minipage}\hfill%
+\begin{minipage}[t]{192.5mm}
+  \begin{tcolorbox}[kpicard=Navy]
+    {\KPInum\color{Navy} $\mathbf{C^* \propto |\mathcal{I}|^{2.04}}$}\\[2mm]
+    {\KPIlabel Neural CFR+ scaling ($\gamma \in [0.47, 0.57]$)}\\[1mm]
+    {\KPIsub 144 runs on $K$-rank Leduc ($R^2{=}0.94\text{--}0.97$)}
+  \end{tcolorbox}
+\end{minipage}
+
+\vspace{8mm}
+
+% ============================================================================
+% 3. FULL-WIDTH HERO VISUAL CENTERPIECE
+% ============================================================================
+\begin{tcolorbox}[postercard={Navy}{Visual Overview: Explicit Belief Conditioning Turns Hidden Information into Profit (Figgie, 112 Runs)}]
+  \centering
+  \includegraphics[width=715mm]{../final/figs_paper/fig_belief_geometry.pdf}\\[3mm]
+  \begin{minipage}{\linewidth}
+    \PosterCaption
+    \textbf{(a) Rank-4 bilinear action geometry} ($h{=}512$, seed 301; top 4 SVD axes capture 79\% of energy): the Belief Hypernetwork organises 257 pricing logits into four suit-conditioned rays.
+    \textbf{(b) Belief lock-in separates winning deals:} inferred goal probability climbs to 90\% on top-quartile deals ($+\$156$) vs.\ 17\% on losing deals ($-\$44$).
+    \textbf{(c) Interface governs profit:} holding the frozen encoder fixed at $h{=}512$, the policy interface alone yields a $3.4\times$ profit jump over Yang (2026) PPO ($+\$32.29$ vs.\ $+\$9.40$).
+  \end{minipage}
+\end{tcolorbox}
+
+\vspace{8mm}
+
+% ============================================================================
+% 4. THREE-COLUMN MAIN GRID (3 x 257mm, 13mm gutters = 797mm)
+% ============================================================================
+\noindent
+% --------------------------- COLUMN 1 ---------------------------
+\begin{minipage}[t]{257mm}
+  \vspace{0pt}
+
+  % Card 1A: Motivation & Diagnosis
+  \begin{tcolorbox}[postercard={Navy}{1. Motivation \& Belief-to-Action Chasm}]
+    \PosterBody
+    Agents under partial observability must \textbf{infer} hidden state and \textbf{act} on it. Linear probes test only inference---assuming knowing yields earning.
+    \begin{pitemize}
+      \item \textbf{Figgie testbed:} 4-player continuous double auction (240 ticks, 257 pricing actions). One hidden goal suit pays \$10/card plus the remaining \$200 pot to its majority holder.
+      \item \textbf{Signal exists, yet PPO misses it:} Order flow lifts goal accuracy from 38.9\% (own hand) to 54.0\% ($+9.82$ pts via GRU), yet Card-Count PPO (Yang, 2026) sits \textbf{$77.46 \pm 5.40$} chips below a Goal-Aware Oracle and matches a Goal-Blind Placebo ($+0.80$).
+      \item \textbf{The probe mirage:} Across feedforward, minGRU, GRU, and Transformer cores, PPO \emph{lowers} linear goal decodability below random init (0.44--0.55 vs.\ 0.59--0.60).
+    \end{pitemize}
+  \end{tcolorbox}
+
+  \vspace{6mm}
+
+  % Card 1B: Policy Interfaces
+  \begin{tcolorbox}[postercard={Royal}{2. Belief-to-Action Policy Interfaces}]
+    \centering
+    \includegraphics[width=\linewidth]{../final/figs_paper/fig1_arch_interfaces.pdf}\\[3mm]
+    \raggedright
+    \PosterBody
+    Holding a frozen GRU encoder fixed across 112 runs (7 arms $\times$ 2 widths $\times$ 8 seeds):
+    \begin{pitemize}
+      \item \textbf{Interface beats raw features:} Appending 128-d state ($+2.81$) or a 16-d bottleneck ($+1.18$) barely helps. \textbf{Valuation Slots} earn $+9.93 \pm 2.35$; \textbf{Belief Hypernetwork} earns \textbf{$+18.19 \pm 2.55$}.
+      \item \textbf{Capacity asymmetry:} $4\times$ width ($h{=}128 \to 512$) \emph{hurts} Yang (2026) ($-3.45$); only belief-conditioned heads gain ($+5.96$ Hypernet, $+16.52$ Oracle).
+      \item \textbf{Rank-4 map:} Causal ablations trace the edge to a rank-4 bilinear map (62.3\% logit variance), matched by plain ridge refits (93.3\% KL).
+    \end{pitemize}
+  \end{tcolorbox}
+
+  \vspace{6mm}
+
+  % Card 1C: Figgie DR Encoder & Adaptive Belief Bank
+  \begin{tcolorbox}[postercard={Teal}{3. Figgie Robustness: DR \& Adaptive Bank}]
+    \PosterBody
+    Under opponent shift, the frozen matched-pool encoder collapses ($-0.073$ bits, ECE $0.249$). A leakage-free \textbf{Domain-Randomised (DR)} encoder recovers \textbf{$+0.270$ bits} (ECE $0.077$) and lifts live-retrained $h{=}512$ policies (gain vs.\ Yang 2026):
+
+    \vspace{3.5mm}
+    \centering
+    {\PosterTable
+    \setlength{\tabcolsep}{5.5pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      \textbf{Figgie Arm ($h{=}512$)} & \textbf{Matched} & \textbf{Legacy} & \textbf{2/3-Unseen} \\
+      \midrule
+      Valuation Slots (pool) & $+12.36$ & $+10.01$ & $+0.12$ \\
+      \rowcolor{RowAlt}
+      \textbf{Valuation Slots (DR)} & $+16.02$ & $\mathbf{+11.27}$ & $\mathbf{+2.06}$ \\
+      Belief Hypernet (pool) & $\mathbf{+22.90}$ & $+5.78$ & $-1.24$ \\
+      \rowcolor{RowAlt}
+      \textbf{Belief Hypernet (DR)} & $+18.96$ & $+7.52$ & $+1.27$ \\
+      \bottomrule
+    \end{tabular}}
+    \vspace{2.5mm}
+
+    \raggedright
+    {\fontsize{17.5}{21}\selectfont\color{Muted}95\% $t$-CI (8 seeds): Slots DR $\pm 2.44$/$\pm 2.46$; Hypernet DR $\pm 2.42$/$\pm 2.68$.}
+    \vspace{1mm}
+
+    \raggedright
+    \PosterBody
+    \begin{pitemize}
+      \item \textbf{Adaptive Belief Bank + Fair Value swap:} Sharpens 2/3-Unseen beliefs to \textbf{$+0.347$ bits} (ECE \textbf{0.019}), yet adds no profit lift over DR on Slots ($+0.96{\scriptstyle\pm 1.01}$), Hypernet ($+0.75{\scriptstyle\pm 0.82}$), or a \textbf{zero-learning Fair Value trader} ($+0.32{\scriptstyle\pm 0.39}$) $\rightarrow$ diminishing late-tick VoI.
+    \end{pitemize}
+
+    \begin{tcolorbox}[callout=Amber]
+      \PosterSmall
+      \textbf{Honest OOD caveat:} Held-out Figgie is \textbf{2/3 unseen} (Pot Market Maker \& The Hoarder excluded; Adaptive Market Maker shared with training).
+    \end{tcolorbox}
+  \end{tcolorbox}
+
+\end{minipage}\hfill%
+% --------------------------- COLUMN 2 ---------------------------
+\begin{minipage}[t]{257mm}
+  \vspace{0pt}
+
+  % Card 2A: Hanabi & Adaptive RPS
+  \begin{tcolorbox}[postercard={Teal}{4. 2-Player Hanabi \& Adaptive RPS}]
+    \PosterBody
+    \textbf{2-Player 4-Colour Hanabi} (19 actions, max 20; 5 seeds $\times$ 10k CRN decks): Concatenated Belief and additive Valuation Slots \emph{fail}; only the multiplicative \textbf{Belief Hypernetwork} closes the chasm.
+
+    \vspace{3.5mm}
+    \centering
+    {\PosterTable
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      \textbf{Hanabi Method} & \textbf{Score ($\uparrow$)} & \textbf{$\Delta$ Plain} & \textbf{Gap Closed} \\
+      \midrule
+      Memoryless (blind) & 13.76 $\pm$ 1.41 & $+0.72$ & --- \\
+      Plain Recurrent PPO & 13.03 $\pm$ 1.23 & $0.00$ & 0\% \\
+      Concatenated Belief & 12.51 $\pm$ 1.32 & $-0.52$ & $-11\%$ \\
+      Valuation Slots (add.) & 11.54 $\pm$ 0.21 & $-1.49$ & $-30\%$ \\
+      \rowcolor{TealLight}
+      \textbf{Belief Hypernet} & \textbf{16.66 $\pm$ 1.37} & $\mathbf{+3.63}$ & \textbf{65\% $\pm$ 36\%} \\
+      \midrule
+      Hand-Aware Oracle & 18.57 $\pm$ 0.82 & $+5.53$ & 100\% \\
+      \bottomrule
+    \end{tabular}}
+    \vspace{4.5mm}
+
+    \raggedright
+    \PosterBody
+    \textbf{Adaptive Non-Stationary RPS} (9 suites, 8 seeds): \textbf{Adaptive Belief Hypernet} wins against fast switching, L2 exploiters, and clairvoyant opponents (regret $\downarrow$):
+
+    \vspace{3mm}
+    \centering
+    {\PosterTable
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.14}
+    \begin{tabular}{@{}lrrrr@{}}
+      \toprule
+      \textbf{RPS Method} & \textbf{Fast 25} & \textbf{Drift} & \textbf{Expl.\ L2} & \textbf{Clairv.} \\
+      \midrule
+      Plain Recurrent PPO & 0.2767 & 0.0940 & 0.1434 & 1.7529 \\
+      FixedShareMix & 0.1959 & 0.0954 & 0.0897 & 2.0000 \\
+      \rowcolor{RowAlt}
+      \textbf{Adaptive Hypernet} & \textbf{0.1938} & 0.0972 & \textbf{0.0849} & \textbf{1.4597} \\
+      \bottomrule
+    \end{tabular}}
+  \end{tcolorbox}
+
+  \vspace{13mm}
+
+  % Card 2B: Cross-Game OOD Architecture Sweep (HEADLINE RESULT)
+  \begin{tcolorbox}[postercard={Coral}{5. Headline: Cross-Game OOD Sweep}]
+    \centering
+    \includegraphics[width=\linewidth]{../final/figs_paper/fig_ood_arch_sweep.pdf}\\[4mm]
+    \raggedright
+    \PosterBody
+    A learned meta-tracker collapses OOD ($-0.384$ chips/hand on Leduc). Replacing it with parameter-free \textbf{AdaShare-BeliefBank} eliminates tracker collapse. Sweeping all learned heads (zero-init around greedy BR):
+    \begin{pitemize}
+      \item \textbf{0 / 9 learned-head OOD cells beat AdaShare-BeliefBank} across Adaptive RPS (5 seeds), Non-stationary Leduc (4 seeds; seed 2 excluded for rounding bug), and Liar's Dice (5 seeds).
+      \item \textbf{Leduc OOD collapse ($>2\times$ regret):} Above AdaShare ($0.0767$), Concat adds \textbf{$+0.160$}, Slots \textbf{$+0.178$}, Hypernet \textbf{$+0.174$}, and Recurrent PPO \textbf{$+0.484$}.
+      \item \textbf{Liar's Dice \& RPS OOD:} Learned heads add $+0.006\text{--}0.007$ on Liar's Dice (RPPO $+0.822$; \emph{provisional} $10^{-7}$ placebo bias) and $+0.0010\text{--}0.0015$ on RPS (RPPO $+0.052$).
+      \item \textbf{Why:} Learned heads halve ID regret by memorising training-pool logit residuals that misfire on held-out and adversarial opponents.
+    \end{pitemize}
+
+    \begin{tcolorbox}[callout=Coral]
+      \PosterSmall
+      \textbf{Headline verdict:} Parameter-free online expert weighting (\textbf{AdaShare-BeliefBank}) eliminates meta-tracker OOD overconfidence and beats every learned policy head across all three non-stationary games.
+    \end{tcolorbox}
+  \end{tcolorbox}
+
+\end{minipage}\hfill%
+% --------------------------- COLUMN 3 ---------------------------
+\begin{minipage}[t]{257mm}
+  \vspace{0pt}
+
+  % Card 3A: K-Rank Leduc Scaling Laws
+  \begin{tcolorbox}[postercard={Navy}{6. $K$-Rank Leduc Compute Scaling Laws}]
+    \centering
+    \includegraphics[width=\linewidth]{../final/figs_paper/fig_iig_scaling_pilot.pdf}\\[4mm]
+    \raggedright
+    \PosterBody
+    144 full-width neural CFR+ runs across $K \in \{3, 4, 6, 8\}$ ($|\mathcal{I}| \in [288, 1968]$, widths $h \in \{16, \dots, 512\}$, 3 seeds):
+    \begin{pitemize}
+      \item \textbf{Chinchilla-style compute frontier:} Over two decades of compute, exact exploitability obeys
+      \[
+        \varepsilon^*(C) \propto C^{-\gamma}, \quad \gamma \in [0.47, 0.57], \quad R^2 = 0.94\text{--}0.97,
+      \]
+      with compute-optimal width $N^*(C) \propto C^{0.22\text{--}0.35}$.
+      \item \textbf{Quadratic game-size scaling:} Compute to hit $\varepsilon_0{=}0.067$ scales steeply with information sets:
+      \[
+        C^* \propto |\mathcal{I}|^{2.04\,[1.81,\,2.23]} \quad (\text{Hypernet: } |\mathcal{I}|^{2.11}).
+      \]
+      \item \textbf{Small-scale edge:} Belief Hypernetwork improves $\gamma$ at $K{=}3$ ($+0.046$) and $K{=}4$ ($+0.040$) before flattening at $K{=}6, 8$.
+    \end{pitemize}
+  \end{tcolorbox}
+
+  \vspace{13mm}
+
+  % Card 3B: Synthesis & Design Rules
+  \begin{tcolorbox}[postercard={Royal}{7. Synthesis: When Belief Wins vs.\ Breaks}]
+    \PosterBody
+    Across six games, one structural boundary governs performance:
+
+    \vspace{3.5mm}
+    \centering
+    {\PosterTable
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.18}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{62mm}>{\raggedright\arraybackslash}p{78mm}>{\raggedright\arraybackslash}p{82mm}@{}}
+      \toprule
+      \textbf{Regime} & \textbf{Binding Bottleneck} & \textbf{Winning Interface} \\
+      \midrule
+      Rich action space (Figgie 257, Hanabi 19) & Multiplicative belief-to-action map & \textbf{Belief Hypernet} ($+18.19$ Figgie; 65\% Hanabi) \\
+      \rowcolor{RowAlt}
+      Low-action shift (RPS, Leduc, Liar's Dice) & OOD overconfidence of learned heads & \textbf{AdaShare-BeliefBank} (beats 9/9 OOD cells) \\
+      Late-tick market shift (Figgie 2/3-Unseen) & Diminishing late-tick VoI once prices move & \textbf{DR Valuation Slots} ($+2.06$); earlier price signal \\
+      \bottomrule
+    \end{tabular}}
+    \vspace{3.5mm}
+
+    \begin{tcolorbox}[callout=Navy]
+      \PosterSmall
+      \textbf{Takeaway for RL evaluation:} Never equate linear probe accuracy with policy usage. Pair probes with causal belief interventions and OOD opponent stress tests.
+    \end{tcolorbox}
+
+    \vspace{4.5mm}
+    \raggedright
+    \PosterSmall
+    \textbf{Scope \& Limitations:}
+    (1) Held-out Figgie is 2/3 unseen (Adaptive Market Maker shared with training); a 3/3-unseen table remains open.
+    (2) Non-stationary Leduc OOD reports 4 complete seeds (seed 2 excluded for a tree-walk rounding bug); Liar's Dice is flagged provisional ($10^{-7}$ placebo bias).
+    (3) Fixed-LR neural CFR+ leaves the joint model-size exponent $\alpha$ unidentified.
+
+    \vspace{4.5mm}
+    {\fontsize{17}{21.5}\selectfont\color{Muted}
+    \textbf{References:}
+    DiSilvio et al.\ (2021) \emph{Figgie};
+    Yang (2026) \emph{CS224R Figgie RL};
+    Ha et al.\ (2016) \emph{HyperNetworks};
+    Perez et al.\ (2018) \emph{FiLM};
+    Hewitt \& Liang (2019) \emph{Probing};
+    Brown et al.\ (2020) \emph{ReBeL};
+    Yuan et al.\ (2026) \emph{WhiteBox}.}
+  \end{tcolorbox}
+
+\end{minipage}
+
+% ============================================================================
+% 5. FOOTER STRIP
+% ============================================================================
+\vfill
+\begin{tcolorbox}[
+  enhanced,
+  colback=NavyDark,
+  colframe=NavyDark,
+  boxrule=0pt,
+  arc=3mm,
+  left=10mm, right=10mm, top=4mm, bottom=4mm,
+  before skip=5mm, after skip=0pt
+]
+  {\fontsize{18.5}{22}\selectfont\color{Canvas!90!white}
+  \textbf{Machine Learning (80245013)} $\cdot$ Tsinghua University IIIS $\cdot$ Week 15 Poster Presentation
+  \hfill
+  Code \& checkpoints: \textbf{github.com/nicholaseruplarsen/figgie-rl} $\cdot$ Total paid compute: \$27.79}
+\end{tcolorbox}
+
+\end{document}
