@@ -183,7 +183,7 @@
   \begin{tcolorbox}[kpicard=Navy]
     {\KPInum\color{Navy} $\mathbf{C^* \propto |\mathcal{I}|^{1.80\text{--}1.92}}$}\\[2mm]
     {\KPIlabel Neural CFR+ scaling ($\gamma \in [0.42, 0.53]$)}\\[1mm]
-    {\KPIsub 228 runs on $K$-rank Leduc ($R^2{=}0.95\text{--}0.98$)}
+    {\KPIsub 360 runs (Leduc \& Liar's); bilinear 16/16 ($R^2{=}0.88$)}
   \end{tcolorbox}
 \end{minipage}
 
@@ -344,14 +344,14 @@
   % Card 2B: Cross-Game OOD Architecture Sweep (HEADLINE RESULT)
   \begin{tcolorbox}[postercard={Coral}{5. Headline: Cross-Game OOD Sweep}]
     \centering
-    \includegraphics[width=\linewidth]{../final/figs_paper/fig_ood_arch_sweep.pdf}\\[4mm]
+    \includegraphics[width=0.95\linewidth]{../final/figs_paper/fig_ood_arch_sweep.pdf}\\[3mm]
     \raggedright
     \PosterBody
     A learned meta-tracker collapses OOD ($-0.384$ chips/hand on Leduc). Replacing it with parameter-free \textbf{AdaShare-BeliefBank} eliminates tracker collapse. Sweeping all learned heads (zero-init around greedy BR):
     \begin{pitemize}
       \item \textbf{0 / 9 learned-head OOD cells beat AdaShare-BeliefBank} across all 5 seeds per game (75/75 cells) in Adaptive RPS, Non-stationary Leduc, and Liar's Dice.
       \item \textbf{Leduc OOD collapse ($>2\times$ regret):} Concat adds \textbf{$+0.158$}, Slots \textbf{$+0.171$}, Hypernet \textbf{$+0.174$}, and Recurrent PPO \textbf{$+0.588$} (placebo $[-0.0031, +0.0068]$).
-      \item \textbf{Liar's Dice \& RPS OOD:} Learned heads add $+0.006\text{--}0.007$ on Liar's Dice (RPPO $+0.822$; \emph{provisional} $10^{-7}$ placebo bias) and $+0.0010\text{--}0.0015$ on RPS (RPPO $+0.052$).
+      \item \textbf{Liar's Dice (verified) \& RPS OOD:} Learned heads add $+0.006\text{--}0.007$ on Liar's Dice (RPPO $+0.822$; placebo $[-0.00048, +0.00043]$, signal $+0.00547$) and $+0.0010\text{--}0.0015$ on RPS (RPPO $+0.052$).
       \item \textbf{Why:} Learned heads halve ID regret by memorising training-pool logit residuals that misfire on held-out and adversarial opponents.
     \end{pitemize}
 
@@ -366,21 +366,17 @@
 \begin{minipage}[t]{257mm}
   \vspace{0pt}
 
-  % Card 3A: K-Rank Leduc Scaling Laws
-  \begin{tcolorbox}[postercard={Navy}{6. $K$-Rank Leduc Compute Scaling Laws}]
+  % Card 3A: Bilinear N x T Scaling Laws
+  \begin{tcolorbox}[postercard={Navy}{6. Bilinear $N \times T$ Scaling Laws (360 Runs)}]
     \centering
-    \includegraphics[width=\linewidth]{../final/figs_paper/fig_iig_scaling_v2.pdf}\\[4mm]
+    \includegraphics[width=\linewidth]{../final/figs_paper/fig_iig_scaling_v2_interaction.pdf}\\[4mm]
     \raggedright
     \PosterBody
-    228 converged-horizon neural CFR+ runs ($1/\sqrt{t}$ LR decay, $K \in \{3, 4, 6, 8, 12\}$, $T{=}16{,}000$ base, widths $h \in \{8, \dots, 512\}$, 3 seeds):
+    360 converged-horizon neural CFR+ runs ($1/\sqrt{t}$ decay, $h \in \{8, \dots, 512\}$, 3 seeds) on $K$-rank Leduc ($228$ runs) and $F$-sided Liar's Dice ($132$ runs):
     \begin{pitemize}
-      \item \textbf{Stable compute frontier:} Over two decades of compute, exact exploitability obeys
-      \[
-        \varepsilon^*(C) \propto C^{-\gamma}, \quad \gamma \in [0.42, 0.53], \quad R^2 = 0.95\text{--}0.98
-      \]
-      ($0.449\,[0.436, 0.465]$ at $K{=}12$ concat); game-size compute scales as $C^* \propto |\mathcal{I}|^{1.80\text{--}1.92}$ ($|\mathcal{I}|$ vs.\ $|\mathcal{S}|$ within $0.01\text{ dex}$ LOO, unsettled).
-      \item \textbf{Bilinear capacity edge:} Belief Hypernetwork gains $\Delta\gamma{=}+0.03\text{--}0.05$ through $K{=}8$, shown by shuffled-belief placebo ($0.95$) to be architectural bilinear capacity.
-      \item \textbf{Key negative finding:} Additive Chinchilla ($A N^{-\alpha} + B T^{-\beta}$) \textbf{fails held-out $h{=}512$ extrapolation} ($R^2 \in [-1.00, -0.01]$) because width and horizon interact.
+      \item \textbf{Compute frontier:} $\varepsilon^*(C) \propto C^{-\gamma}$ ($\gamma \in [0.42, 0.53]$, $R^2{=}0.95\text{--}0.98$); game-size compute scales as $C^* \propto |\mathcal{I}|^{1.80\text{--}1.92}$ (within $0.01\text{ dex}$ of $|\mathcal{S}|$).
+      \item \textbf{Additive Chinchilla fails (0/16 cells):} $A N^{-\alpha} + B T^{-\beta}$ fails held-out $h{=}512$ extrapolation on Leduc (med.\ $R^2{=}-0.498$) and Liar's Dice ($-0.326$) because width and horizon interact.
+      \item \textbf{Bilinear $N \times T$ law fixes 16/16 cells:} Adding $D N^{-\alpha} T^{-\beta}$ achieves med.\ $h{=}512$ $R^2{=}\mathbf{+0.875}$ on Leduc (10/10; LOWO $2.75\times$ lower, $\Delta\text{BIC}{=}-282.3$) and $\mathbf{+0.876}$ on Liar's Dice (6/6; LOWO $1.70\times$ lower, $\Delta\text{BIC}{=}-116.4$).
     \end{pitemize}
   \end{tcolorbox}
 
@@ -418,8 +414,8 @@
     \PosterSmall
     \textbf{Scope \& Limitations:}
     (1) Held-out Figgie is 2/3 unseen (Adaptive Market Maker shared with training); a 3/3-unseen table remains open.
-    (2) Cross-game OOD sweep has all 5 seeds complete (75/75 cells); Liar's Dice is flagged provisional ($10^{-7}$ placebo bias).
-    (3) Additive Chinchilla fails held-out $h{=}512$ extrapolation ($N$ and $T$ interact); $|\mathcal{I}|$ vs.\ $|\mathcal{S}|$ stays within $0.01\text{ dex}$.
+    (2) Cross-game OOD sweep is complete and verified across all 3 games (75/75 cells, 5 seeds/game, all placebos pass).
+    (3) Bilinear $N{\times}T$ scaling holds in 16/16 exact-belief Leduc and Liar's Dice cells; $|\mathcal{I}|$ vs.\ $|\mathcal{S}|$ stays within $0.01\text{ dex}$.
 
     \vspace{4.5mm}
     {\fontsize{17}{21.5}\selectfont\color{Muted}
