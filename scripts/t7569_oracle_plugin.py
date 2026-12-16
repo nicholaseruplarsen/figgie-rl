@@ -28,8 +28,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from figgie.agents.cs224r import FairValue  # noqa: E402
-from figgie.agents.registry import make as make_agent  # noqa: E402
 from figgie.engine import Game, play  # noqa: E402
+from figgie.rl.neon_belief import make_opp  # noqa: E402
 from figgie_abh_eval import seat_table  # noqa: E402
 from t5894_prov import provenance  # noqa: E402
 
@@ -70,7 +70,7 @@ def _worker(job):
         goal = int(Game(None, seed).goal)
         seated = seat_table(table, g)
         agents = [PluginFairValue(belief(mode, goal, g), seed=g * 10 + i) if n == "EGO"
-                  else make_agent(n, seed=g * 10 + i) for i, n in enumerate(seated)]
+                  else make_opp(n, seed=g * 10 + i) for i, n in enumerate(seated)]
         res = play(agents, seed=seed)
         assert int(res.game.goal) == goal
         out.append((g, float(res.profits[seated.index("EGO")])))
