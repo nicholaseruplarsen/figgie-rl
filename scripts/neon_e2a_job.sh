@@ -14,16 +14,16 @@ export OMP_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export FIGGIE_RSRUN=1
-export RS_ENFORCE=0
+# rsrun.init refuses a short or dirty commit (platform 7369edf): commit and push first.
 
 if [ "${SMOKE:-0}" = "1" ]; then
-  export COMPUTE_EXPLORATORY=1
+  export COMPUTE_EXPLORATORY=1 RS_KIND=exploratory
   exec "$PY" scripts/neon_e2a_ablation.py \
     --train-games 20 --test-games 8 --plugin-games 4 \
     --epochs 1 --workers "$WORKERS" --device auto \
     --out out/neon_e2a
 elif [ "${PILOT:-0}" = "1" ]; then
-  export COMPUTE_EXPLORATORY=1
+  export COMPUTE_EXPLORATORY=1 RS_KIND=exploratory
   exec "$PY" scripts/neon_e2a_ablation.py \
     --pilot --workers "$WORKERS" --device auto \
     --out out/neon_e2a_pilot
