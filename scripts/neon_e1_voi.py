@@ -122,6 +122,11 @@ class _SimpleRSRun:
                 "dirty": bool(p["dirty"]),
                 "on_remote": False,
             }
+        from tracker_hygiene import check_commit
+        # New research runs must name a real commit (T-7568). Exploratory runs keep going with a warning.
+        warn = check_commit(code, exploratory=os.environ.get("COMPUTE_EXPLORATORY") == "1")
+        if warn:
+            code = {**code, "commit_warnings": warn}
         self.meta = {
             "schema": "rsrun/1",
             "run_id": self.run_id,
