@@ -141,7 +141,7 @@ def cmd_run(a):
     os.environ["FIGGIE_RSRUN"] = "1"
     init = run_dir / "init.pt"
     if not init.exists():
-        init_ckpt(a.arm, a.hidden, init, a.heur_pool)
+        init_ckpt(a.arm, a.hidden, init, a.init_pool or a.heur_pool)
     # same dynamics either way (tests/test_remote_opp.py), so take the faster path: batched only pays from h512
     batched = a.batched == "on" or (a.batched == "auto" and a.hidden >= 512)
     t0 = time.time()
@@ -158,7 +158,7 @@ def cmd_run(a):
                deals=[deals[0], deals[-1]], profit={t: v.tolist() for t, v in ev.items()},
                mean={t: float(v.mean()) for t, v in ev.items()},
                curve_profit=[r["profit"] for r in curve], curve_sec=[r["sec"] for r in curve],
-               train_s=t_train, batched_opps=batched, heur_pool=a.heur_pool, p_sp=a.p_sp, eval_s=time.time() - t0 - t_train, resumed=meta.get("resumed"),
+               train_s=t_train, batched_opps=batched, heur_pool=a.heur_pool, init_pool=a.init_pool or a.heur_pool, p_sp=a.p_sp, eval_s=time.time() - t0 - t_train, resumed=meta.get("resumed"),
                provenance=dict(commit=(prov0 or {}).get("commit", "unknown"), eval_sync_commit=commit(),
                                host=socket.gethostname(), gpu=os.environ.get("PHYS_GPU"),
                                job=os.environ.get("T5894_JOB"), torch=torch.__version__))
@@ -334,7 +334,9 @@ def main():
     r.add_argument("--block", choices=list(EVAL_BASE), default="pilot")
     r.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
     r.add_argument("--allow-unpushed", action="store_true", help="smoke tests only")
-    r.add_argument("--heur-pool", choices=["tclean"], default=None, help="heuristic training seats (and BC init)")
+    r.add_argument("--heur-pool", choices=["tclean", "dr"], default=None, help="heuristic training seats (and BC init)")
+    r.add_argument("--init-pool", choices=["tclean"], default=None,
+                   help="BC init pool when it differs from --heur-pool (T-7585 dr runs start from the tclean BC net)")
     r.add_argument("--p-sp", type=float, default=0.3, help="PFSP self-play seat share (0 = heuristic pool only)")
     fx = sub.add_parser("fixprov")
     fx.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
