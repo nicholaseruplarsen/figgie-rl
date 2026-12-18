@@ -220,3 +220,13 @@ commit 91d1a92, which differs from the seal f0e2f5e only by the first scorer. A 
 the run's recorded config and refused if it is in neither. One exception: the saved comparators never recorded init_pool,
 because the option did not exist. Its value comes from `results/t7585/comparator_recipe.json`, which cites the line of
 code at each commit that fixes it. That file is never used for a new run.
+
+## Correction to Amendment 1, item 5 (2026-12-18, after approval, before any result was opened)
+
+Item 5 says no earlier study used a deal number above 1,000,000. That is wrong, and the approved text is left as it was.
+The search pattern missed numbers that start with 2. T-7569 (`scripts/t7569_oracle_plugin.py`) used deals
+2,010,000–2,080,999, and its pilot used 2,110,000–2,110,199.
+
+The block is unchanged because nothing overlaps. Its deals end at 1,183,999 and its engine seeds at 2,183,999, while
+T-7569's engine seeds start at 3,010,000. Its opponent seeds run from 11,100,000 to 11,839,993, and T-7569's start at
+20,100,000. A wider search over the scripts of every branch found no other study above 1,000,000.
