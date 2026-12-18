@@ -45,3 +45,24 @@ Script: `scripts/t5894_analyze.py results/t5894/confirm_optA` (`|pooled|T_clean_
 
 Beyond the sealed rows: slot_exog − raw_exog is +7.12 ± 2.17, and raw_bneck16 − base_cc is +1.18 ± 1.60. The
 structured arms recover about 13% (slot_exog) and 23% (m2) of the oracle − base_cc gap of +77.5.
+
+## Interim look (added 2026-12-18)
+
+The results were looked at once before all runs were in. When the Vast budget ran out, 38 of 112 runs had finished, and
+their analysis was committed on 2026-12-04 at 01:50 CET (6c020fc). It covered h512 on T_clean_rs for seeds 301, 303, 305
+and 307. The pooled 8-seed contrasts could not be scored.
+
+| id | contrast, h512 only | 4-seed mean ± 95% |
+|---|---|---|
+| P1 | slot_exog − base_cc | +13.3 ± 5.5 |
+| P2 | slot_exog − raw_bneck16 | +13.1 ± 7.7 |
+| P3 | m2 − slot_exog | +10.5 ± 9.4 |
+| P4 | m2 − base_cc | +23.8 ± 6.9 |
+| P5 | raw_exog − base_cc | +4.3 ± 9.2 |
+| P6 | oracle − base_cc | +91.1 ± 6.7 |
+| P7 | base_cc − oracle_placebo | +0.2 ± 5.0 |
+| P8 | oracle(h512) − oracle(h128) | +19.7 from 2 seeds, not assessable |
+
+The other 74 runs were launched after this look, so whoever decided to finish had seen promising numbers. The design
+left no room to stop early or add seeds: seeds, arms, contrasts and pooling had been fixed at 8f4acea, and all 112
+runs finished as sealed. The final pooled P1 (+9.93) is lower than the interim one mostly because it adds h128.
