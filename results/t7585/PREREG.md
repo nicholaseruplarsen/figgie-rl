@@ -95,3 +95,128 @@ The runner refuses a dirty or unpushed commit and stamps the commit it starts on
 first run the box runs `pytest tests/test_t7585_pool.py tests/test_t5894_prov.py`. Preempted or failed runs are
 relaunched unchanged. All runs on $0 compute only, never on wsl2. The encoder and BC checkpoints are not in git and
 must be present on the box (`results/unseen_adapt/encoders/dr.pt`, `checkpoints/t5894/bc_h{128,512}_tclean.pt`).
+
+---
+
+# Amendment 1 (2026-12-18, after launch, before any result was opened by the author)
+
+Requested by Geoff from a review by Feynman that Demis backs. Everything above this line is the original text,
+unchanged. Where the two differ, this section governs the analysis and the original analysis is still reported.
+
+## Status when this was written
+
+This amendment was written after the runs started. The grid was launched on tsinghua-gpu from commit 91d1a92 and
+reported as running by Daniel (Ops) at 2026-12-18 03:27 UTC. He gave a rough estimate of 12 to 16 hours for all 32
+runs, so some runs had probably finished by the time of writing (about 14:20 UTC).
+
+Elad, who wrote this amendment, had opened no result file, training log or profit number from any of the 32 runs. The
+folder on wsl2 that finished runs copy to (`~/scratch/2026-12-17/t7585/`) was empty at 14:14 UTC, with a last change at
+02:56 UTC. The scorer had only been run on synthetic files.
+
+Not yet confirmed: the runner prints training profit every 50 updates and each run's mean $/game at the end, so whoever
+watches the job could have seen numbers. Daniel was asked at about 14:09 UTC who has seen any, which runs are done, and
+to stop anyone reading them. His answer will be appended below with its time. If anyone who shaped this amendment saw a
+result before it was pushed, every amended analysis is exploratory. The margins, the block and the rules below
+were computed only from the saved T-5894 and unseen_adapt results.
+
+## 1. Study B rule: a margin replaces "both intervals include 0"
+
+The original rule read "includes 0" as "the gaps hold". A wide interval includes 0 whatever the truth is, so that rule
+could not fail for lack of data. It is replaced.
+
+The margin is one third of the arm's 1000-update gap over base_cc on T_clean_rs at h128, over the 8 confirm seeds.
+
+| id | arm | 1000-update gap (90% t) | seed SD | margin |
+|---|---|---|---|---|
+| B5 | slot_pool | +7.51 ± 1.91 | 2.85 | ±2.50 |
+| B6 | m2_pool | +13.49 ± 3.05 | 4.55 | ±4.50 |
+
+Each arm gets its own verdict from the 90% interval of its gap change. "Holds" needs the interval wholly inside the
+margin. "Changed" needs it wholly outside, all above or all below. Anything else is UNRESOLVED. The margins are fixed at
+these numbers and do not move with the new data. Seeds 301–304 alone give gaps of +6.58 and +11.83 (thirds 2.19 and
+3.94). The 8-seed gap is used because it is the better estimate.
+
+Study B will probably end UNRESOLVED, and no seeds are added. The seed SD of a gap change is not known. Two guesses
+bracket it: equal to the seed SD of the gap itself, or √2 times that, which is the case of two unrelated runs.
+
+| arm | margin | 90% half-width, 4 seeds, 1000 deals | 4 seeds, 4000 deals | 8 seeds, 1000 deals |
+|---|---|---|---|---|
+| slot_pool | 2.50 | 3.4 to 4.8 | 2.6 to 3.7 | 1.9 to 2.7 |
+| m2_pool | 4.50 | 5.4 to 7.6 | 4.8 to 6.8 | 3.0 to 4.3 |
+
+"Holds" is out of reach in every four-seed cell, even when the true change is 0, unless the within-run comparison in
+item 2 has a smaller seed SD than both guesses. It needs an SD below 2.12 for slot_pool and 3.82 for m2_pool. The
+4000-deal column removes the deal noise measured on the confirm deals (2.1 and 2.4 $/game per seed at 1000 deals).
+
+Two other original rules read a null the same way and are changed too. If the A1 interval includes 0, the report says the
+effect of pool randomisation on base_cc is unresolved and gives the interval. It does not say that randomisation does not
+help. "B4 excludes 0 but B1 does not" no longer supports "only the oracle was still learning". Both are reported as
+estimates.
+
+## 2. Run length: update 1000 against update 2000 of the same run
+
+Primary contrast for B1 to B6: `final.pt` (update 2000) minus `snap_mid.pt` (update 1000) of the same run, on the same
+deals. The original comparison with the separate T-5894 runs is secondary.
+
+The stand-in was checked in `train_arm_seed` (`scripts/neon_e2b_train_eval.py`) at 91d1a92. `updates` sets the loop's
+end, the moment `snap_mid.pt` is written (update 1000 of 2000), the last `latest.pt` save, log lines and metadata. It
+enters nothing else. The learning rate (2.5e-4), entropy weight, clip range, lift bonus and discount are constants. No
+schedule reads the update number. The snapshot pool starts at update 50 and adds a member every 20 updates, neither of
+which depends on the total, and with p_sp 0 no pool member is ever seated. Writing the snapshot draws no random numbers. So the
+first 1000 updates of a 2000-update run follow the recipe of a 1000-update run. They are not a bit-for-bit repeat of
+the T-5894 run of the same seed, because the process count, hardware and GPU arithmetic differ.
+
+The predictions B1 to B6 keep their sealed medians and intervals, since the quantity predicted is the same.
+
+## 3. A3 is exploratory
+
+The predicted A3 effect is +2.0 and its pilot 90% half-width is 1.97, so the design had little chance of separating the
+effect from 0. The pilot is also the same contrast on the same seeds and deals with the other pool. A3 is reported as exploratory
+whatever it shows, and the original A3 decision rule supports no confirmatory claim.
+
+## 4. Interval levels
+
+T-5894 and unseen_adapt report 95% t intervals. This seal uses 90%. The T-7585 brief asked for 90% prediction intervals,
+and the same level was then used for the confidence intervals. No reason for leaving the 95% level was recorded. Every
+contrast is reported at both levels. The study B verdict uses 90%, as stated above.
+
+## 5. Fresh evaluation block
+
+Primary evaluation for every arm, new runs and saved comparators alike: deals 1_100_000 + 10_000·(seed mod 100) onward,
+4000 per seed. Seeds 301–308 use 1,110,000–1,113,999 up to 1,180,000–1,183,999. A search of every branch of
+figgie-rl-neon found no earlier use of a deal number above 1,000,000. The highest is the whitebox fit block, which
+starts at 980,000 for seed 308. The
+engine seeds (1,000,000 + deal) and the opponent seeds (10·deal + seat) do not overlap earlier ones either.
+
+Width 512 runs are evaluated on T_heldout and T_clean_rs where a contrast needs them, and width 128 runs on T_clean_rs.
+The sealed medians and intervals are scored on this block first. The originally sealed analysis on the 600k block is
+still run and reported, labelled development evidence, because T-5894, the zero-shot encoder swap, Stage B and the
+whitebox study have all opened those deals. The margins in item 1 come from the 600k block.
+
+Evaluation code: `scripts/t7585_fresh_eval.py`. It prints no profits. The trained weights were chosen without this block,
+but the predictions were written knowing the comparators' 600k results.
+
+## 6. Reused comparators and hosts
+
+The comparators are not new training runs. Their trained weights are reused, so a lucky or unlucky comparator seed
+carries into every contrast that uses it, and a fresh evaluation block does not remove that.
+
+- base_cc h512 (A1 and A4): seeds 301, 303, 305 and 307 trained on Vast RTX 3090s with torch 2.6.0, and 302, 304, 306
+  and 308 on the A800 server with torch 2.5.1. This matches `CONFIRM_RESULT.md` and each result's provenance.
+- slot_dr h512 (A2): all 8 seeds trained on the A800 server with torch 2.5.1, at commit e705ff8. The original text names
+  f13816c, which is the commit that stored the results.
+- h128 (secondary study B contrast): among seeds 301–304, only base_cc and oracle at seed 301 ran on Vast. So the
+  seed 301 gaps for slot_pool and m2_pool there mix hosts. The primary within-run contrast does not.
+
+The new runs are all on the A800 server, so A1 and A4 mix a pool effect with a host difference on four seeds. Sensitivity
+check: A1 and A4 again on seeds 302, 304, 306 and 308 only, beside the 8-seed result. With 4 seeds it can show a
+large host effect and cannot rule out a small one.
+
+## 7. Scorer
+
+`scripts/t7585_score.py` refuses the whole analysis, and prints no number, if any file's arm, hidden, seed, updates,
+envs, steps, p_sp, heur_pool, init_pool, deals, block or commit differs from the sealed recipe. New runs must carry
+commit 91d1a92, which differs from the seal f0e2f5e only by the first scorer. A field absent from result.json is read from
+the run's recorded config and refused if it is in neither. One exception: the saved comparators never recorded init_pool,
+because the option did not exist. Its value comes from `results/t7585/comparator_recipe.json`, which cites the line of
+code at each commit that fixes it. That file is never used for a new run.
