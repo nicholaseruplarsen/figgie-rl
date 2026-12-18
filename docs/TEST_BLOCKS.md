@@ -1,0 +1,39 @@
+# Evaluation deal blocks
+
+A deal block is a test block only for the first study that opens it. After that it is development data, and results on
+it are exploratory. `scripts/deal_blocks.py` reads the table below, and `scripts/t5894_ladder.py` refuses
+`--block confirm` unless the study owns an unopened test block that holds every deal it asks for.
+
+How to use it:
+
+1. Before a study seals its design, add a row with status `reserved`, the study's ticket and deals no row covers.
+2. Run with `--block confirm --study T-XXXX`.
+3. When a result on the block is opened, set the status to `opened` with the date. The owner can finish that study on
+   it. Every other study has to take a new block.
+4. `development` means no study may use the block as a test.
+
+A deal g is played with engine seed 1,000,000 + g. Per-seed blocks start at first deal + 10,000·(seed mod 100 − 1) for
+seeds x01 to x08, and the row gives the whole span. Dates are when results were committed or posted. They were
+reconstructed on 2026-12-18 from script headers, result files and git history, so rows before T-7585 may miss an informal
+look. Training and recording deals are listed because they must not be reused as test deals.
+
+| first | last | tables | seeds | studies that opened it | opened | status |
+|---|---|---|---|---|---|---|
+| 100000 | 105299 | midterm tables | any | causal test, E2, cc_check, belief-value, belief-v2 pilots | 2026-11 | development |
+| 110000 | 122999 | belief-v2 E and A | one run | belief-v2 | 2026-11 | development |
+| 190000 | 259999 | T_eval, T_probe, T_heldout | none | Neon-E1 and its pilot, Neon-E2a pilot, belief-v2 training | 2026-11-20 | development |
+| 300000 | 321999 | T_eval, T_probe, T_heldout | none | Neon-E2a | 2026-11-20 | development |
+| 370000 | 410399 | T_eval, T_probe, T_heldout | Neon-E2b seeds | Neon-E2b and its pilots | 2026-11-20 | development |
+| 510000 | 589999 | T_clean, T_clean_rs, T_eval, T_heldout | 201-208 | T-5894 pilot | 2026-12-03 | development |
+| 610000 | 689999 | T_clean, T_clean_rs, T_eval, T_heldout | 301-308 | T-5894, whitebox, unseen-adapt, figgie-abh, T-7585 (secondary) | 2026-12-04 | development |
+| 700000 | 789999 | T_clean, matched pool | none | T-5894 encoder diagnostics, gate, training and fragility | 2026-11-30 | development |
+| 850000 | 862999 | T_clean_rs, T_eval, T_heldout | none | unseen-adapt stage A | 2026-12-07 | development |
+| 910000 | 989999 | T_clean_rs | 301-308 | whitebox fit, unseen-adapt DR training (920000 on) | 2026-12-05 | development |
+| 1110000 | 1183999 | T_clean_rs, T_heldout | 301-308 | T-7585 | not opened | reserved |
+| 2010000 | 2080999 | T_clean_rs, T_eval, T_heldout | 1-8 | T-7569 | 2026-12-16 | development |
+| 2110000 | 2110199 | T_clean_rs, T_eval, T_heldout | 1 | T-7569 pilot | 2026-12-16 | development |
+
+T-7585 covers its main analysis and C1, the FairValue comparison sealed in `results/t7585/C1_PREREG.md`.
+
+Seeds 301–308 are also used up as training seeds for a fresh claim about the T-5894 arms. A new block tests new deals, and
+it does not make the old trained networks independent.
