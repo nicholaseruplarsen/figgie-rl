@@ -19,6 +19,7 @@ look. Training and recording deals are listed because they must not be reused as
 
 | first | last | tables | seeds | studies that opened it | opened | status |
 |---|---|---|---|---|---|---|
+| 50000 | 59999 | probe table | none | T-7585 cue recall v2 (recording indices 1000000 to 1009999) | not opened | reserved |
 | 100000 | 105299 | midterm tables | any | causal test, E2, cc_check, belief-value, belief-v2 pilots | 2026-11 | development |
 | 110000 | 122999 | belief-v2 E and A | one run | belief-v2 | 2026-11 | development |
 | 190000 | 259999 | T_eval, T_probe, T_heldout | none | Neon-E1 and its pilot, Neon-E2a pilot, belief-v2 training | 2026-11-20 | development |
