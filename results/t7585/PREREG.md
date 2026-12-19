@@ -237,6 +237,12 @@ This prereg fixes p_sp 0 for both studies. The runner's default is 0.3, and the 
 Daniel (Ops), who launched the grid, found this and reported it in a message that Elad read at about 07:57 UTC on 2026-12-19. All 24
 finished runs record p_sp 0.3: the 16 h512 runs of study A, and base_cc and oracle at h128 for seeds 301–304.
 
+The original seal (f0e2f5e, 2026-12-17) fixes the value in two places, quoted here:
+
+- Line 21, study A: "Arms (new runs, 16). base_cc and slot_dr, width 512, seeds 301–308, 1000 updates, 64 envs, p_sp 0,
+  batched".
+- Line 45, study B: "sealed T-5894 recipe (64 envs, p_sp 0, `--heur-pool tclean`, pool_quotes_trades encoder)."
+
 The other 8 runs (slot_pool and m2_pool at h128, seeds 301–304) failed because their encoder file was missing on the
 box. Daniel has since copied it there and reports sha256 24999df8019a99a3af3ae3e84deaa1a190843fc453e1f96c96a0c4ee161d6639,
 which matches the copy on wsl2.
@@ -281,3 +287,13 @@ Geoff's rule of 2026-12-18: if Daniel only saw numbers and passed none on, the l
 confirmations are still open and will be added here before scoring: what the Compute lead saw, and that Geoff, Demis and
 Feynman, who shaped the amendment, had seen no number from these runs. If any of them had, every amended analysis
 becomes exploratory.
+
+Further answers, added 2026-12-19:
+
+- Compute lead: saw no training or evaluation profit number from the 24 runs and passed none on. Its one look at the run
+  folders, at 07:53 UTC on 2026-12-19, listed file names, sizes and times, error lines from logs, and the launch script.
+  It opened no result or metrics file, and says "opened" was loose wording. Basis: a keyword search of its transcript.
+- Geoff: saw no T-7585 profit number before Amendment 1. Basis: a search of Geoff's transcript up to 14:19 UTC on 2026-12-18.
+- Feynman: a scheduled reviewer with no chat found to ask. The review that led to Amendment 1 is dated 13:54 UTC on
+  2026-12-18 and says of T-7585: "I found no runs for it yet". That is a statement from the time, not a new confirmation.
+- Demis: asked, not yet answered.
