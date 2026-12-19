@@ -1,0 +1,112 @@
+% Poster v5, A0 portrait. Build: python3 make_charts.py && tectonic poster.tex
+% Every number is traced in NUMBERS.md.
+\documentclass{article}
+\usepackage[paperwidth=841mm,paperheight=1189mm,left=36mm,right=36mm,top=32mm,bottom=30mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{SourceSansPro}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Semibold]
+\usepackage{xcolor,graphicx,tikz}
+\usetikzlibrary{arrows.meta}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\fboxsep}{0pt}
+\definecolor{Ink}{HTML}{1C2530}
+\definecolor{Soft}{HTML}{555555}
+\definecolor{Line}{HTML}{C9D0D8}
+\definecolor{Panel}{HTML}{EFF2F5}
+\definecolor{Accent}{HTML}{0072B2}
+\definecolor{Tint}{HTML}{D3E6F2}
+\definecolor{RedSuit}{HTML}{B3372F}
+\newcommand{\size}[2]{\fontsize{#1}{#2}\selectfont}
+\newcommand{\body}{\size{36}{46}\color{Ink}}
+\newcommand{\head}[1]{{\size{56}{62}\bfseries\color{Ink}#1\par}}
+\newcommand{\suit}[1]{{\fontspec{DejaVuSans.ttf}#1}}
+\tikzset{
+  every picture/.style={x=1mm,y=1mm},
+  axis/.style={Line,line width=1.2pt}, axis0/.style={Soft,line width=2.4pt},
+  tick/.style={anchor=north,inner sep=0,font=\size{30}{34},text=Soft},
+  rowlabel/.style={anchor=west,inner sep=0,font=\size{42}{46},text height=10.5mm,text depth=3mm},
+  value/.style={anchor=east,inner sep=0,font=\size{42}{46}\bfseries,text height=10.5mm,text depth=3mm},
+  group/.style={anchor=west,inner sep=0,font=\size{36}{40},text=Soft},
+  ci/.style={line width=12pt,opacity=.45},
+  box/.style={draw=Soft,line width=2pt,fill=white},
+  flow/.style={-{Latex[length=7mm,width=6mm]},line width=2.6pt,Soft},
+  lab/.style={inner sep=0,font=\size{30}{34},text=Ink},
+}
+\begin{document}
+\raggedright\frenchspacing\size{36}{46}%
+% ---------------------------------------------------------------- header
+\begin{minipage}[t]{650mm}\vspace{0pt}\raggedright
+{\size{96}{104}\bfseries\color{Ink}From Belief Estimation to Action\\ in Imperfect-Information Games\par}
+\vspace{9mm}
+{\size{36}{46}\color{Soft}Nicholas Erup Larsen (2026400695) and Adriaan Van der Berg (2026403362)\\
+Machine Learning (80245013), Tsinghua University\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{95mm}\vspace{0pt}\raggedleft\includegraphics[width=92mm]{tsinghua-logo.pdf}\end{minipage}
+
+\vfill
+\colorbox{Accent}{\begin{minipage}{\linewidth}\vspace{10mm}\hspace*{12mm}%
+\begin{minipage}{745mm}\size{66}{78}\bfseries\color{white}%
+How a belief enters the policy decides how much money it makes.\\ Against new opponents, the best design’s gain mostly disappears.\end{minipage}\vspace{11mm}\end{minipage}}
+
+\vfill
+% ---------------------------------------------------------------- game and interfaces
+\begin{minipage}[t]{270mm}\vspace{0pt}
+\head{The game}
+\vspace{7mm}
+\begin{tikzpicture}
+  \foreach \s/\n/\c [count=\i from 0] in {♠/12/Ink,♣/8/Ink,♥/10/RedSuit,♦/10/RedSuit}{
+    \draw[Line,line width=2pt,fill=white] (\i*66,0) rectangle ++(58,62);
+    \node[text=\c,font=\size{80}{80}] at (\i*66+29,38) {\suit{\s}};
+    \node[lab] at (\i*66+29,11) {\n\ cards};}
+  \draw[Accent,line width=6pt] (66,0) rectangle ++(58,62);
+  \node[lab,text=Accent,anchor=north] at (95,-5) {hidden goal suit};
+\end{tikzpicture}
+
+\vspace{8mm}
+\raggedright\body In Figgie, four players trade cards. One hidden goal suit, the same colour as the 12-card suit, pays \$10 a card. The rest of the \$200 pot goes to whoever holds most of it.
+
+\vspace{7mm}
+Other players’ trades hint at the goal suit. Can an agent turn those hints into profit?
+\end{minipage}\hfill
+\begin{minipage}[t]{462mm}\vspace{0pt}
+\head{One belief, four ways into the policy}
+\vspace{4mm}
+{\body A frozen network infers the goal suit. Only its route to the policy varies.\par}
+\vspace{9mm}
+\input{interfaces.tex}
+\end{minipage}
+
+\vfill
+% ---------------------------------------------------------------- main result
+\head{Against familiar opponents, the route matters}
+\vspace{4mm}
+{\body Extra profit per game over the card-counting agent of Yang (2026)\par}
+\vspace{9mm}
+\begin{tikzpicture}\input{chart_familiar.tex}\end{tikzpicture}
+
+\vspace{8mm}
+{\body An agent shown the goal suit gains +\$77.46 ± 5.40. The Belief Hypernetwork earns 23.5\% ± 3.1\% of that.\par}
+
+\vfill
+% ---------------------------------------------------------------- new opponents
+\head{Against new opponents, the best gain mostly disappears}
+\vspace{4mm}
+{\body The same agents, on two tables where two of the three opponents were never trained against\par}
+\vspace{10mm}
+\begin{tikzpicture}\input{chart_new.tex}\end{tikzpicture}
+
+\vspace{8mm}
+{\body The goal suit is still worth finding. On Table B, a fixed trading rule earns \$58.05 ± 1.30 more when told the suit than from its hand alone, but at most \$1.15 ± 0.40 more with our learned beliefs.\par}
+
+\vfill
+% ---------------------------------------------------------------- takeaway and limits
+\colorbox{Panel}{\begin{minipage}{\linewidth}\vspace{11mm}\hspace*{12mm}%
+\begin{minipage}[t]{385mm}\vspace{0pt}\head{Takeaway}\vspace{6mm}
+{\size{46}{56}\raggedright\color{Ink}Against familiar opponents, turning a belief into card values pays, and letting it steer the action pays most. We need beliefs that can read strangers.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{325mm}\vspace{0pt}\head{Limits}\vspace{6mm}
+\raggedright\size{30}{39}\color{Ink}No table was fully new. We looked at results once, after four of eight seeds. The new-opponent comparisons were not planned in advance.
+
+\vspace{4mm}\color{Soft}Dots are means over eight seeds and two network sizes, with 1,000 deals each. Bars are 95\% intervals.
+\end{minipage}\hspace*{10mm}\vspace{11mm}\end{minipage}}
+\end{document}

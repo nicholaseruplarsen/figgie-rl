@@ -1,0 +1,64 @@
+# Where every poster number comes from
+
+`python3 assignments/poster/make_charts.py` recomputes every benchmark number below from the saved per-game
+profits and fails if one differs from the poster. Nothing was trained or evaluated for the poster.
+
+"Runs" means `results/t5894/confirm_optA/<arm>_h{128,512}_s{301..308}/result.json` on this branch.
+"f708f3f" is the tip of `saved/douglas/t7569-oracle-plugin-2026-12-16` on the private remote.
+Gains are paired on the same 1,000 deals, averaged over widths 128 and 512 within each seed. Intervals are
+95% t intervals over 8 seeds (7 degrees of freedom), not corrected for multiple comparisons.
+
+Poster names: Belief Hypernetwork = `m2_pool`, Valuation Slots = `slot_pool`, Concatenated = `raw_exog_pool`,
+Compressed = `raw_bneck16_pool`, agent shown the goal suit = `oracle`, card-counting agent = `base_cc`.
+
+## Benchmark ($/game over the card-counting agent)
+
+| Number | Table | Source | Seeds | Interval | Planned in advance |
+|---|---|---|---|---|---|
+| +18.19 ± 2.55 Hypernetwork | familiar (`T_clean_rs`) | Runs | 301–308 | 95% t | yes, P4 |
+| +9.93 ± 2.35 Slots | familiar | Runs | 301–308 | 95% t | yes, P1 |
+| +2.81 ± 2.75 Concatenated | familiar | Runs | 301–308 | 95% t | yes, P5 |
+| +1.18 ± 1.60 Compressed | familiar | Runs | 301–308 | 95% t | no |
+| +77.46 ± 5.40 shown the goal suit | familiar | Runs | 301–308 | 95% t | yes, P6 |
+| 23.5% ± 3.1% Hypernetwork share of that gain | familiar | Runs, ratio per seed | 301–308 | 95% t | no |
+| +3.36 ± 4.19 Hypernetwork | A (`T_eval`) | Runs | 301–308 | 95% t | no |
+| +10.20 ± 4.20 Slots | A | Runs | 301–308 | 95% t | no |
+| +6.62 ± 4.28 Concatenated | A | Runs | 301–308 | 95% t | no |
+| +4.04 ± 1.79 Compressed | A | Runs | 301–308 | 95% t | no |
+| +0.18 ± 1.49 Hypernetwork | B (`T_heldout`) | Runs | 301–308 | 95% t | no |
+| +0.40 ± 1.73 Slots | B | Runs | 301–308 | 95% t | no |
+| +0.02 ± 2.31 Concatenated | B | Runs | 301–308 | 95% t | no |
+| −1.41 ± 1.29 Compressed | B | Runs | 301–308 | 95% t | no |
+
+The plan (P1 to P8) is `results/t5894/CONFIRM_DESIGN.md`.
+
+## Fixed trading rule on Table B ($/game over the same rule using its own hand)
+
+The rule is the Fair Value trader, with no learned policy. The two numbers use different deals.
+
+| Number | Source | Seeds | Interval |
+|---|---|---|---|
+| 58.05 ± 1.30 told the suit | f708f3f `out/t7569/k1.json` to `k8.json`, `results/t7569/RESULT.md` | 8 blocks × 1,000 deals from 2,000,001 | 95% t over blocks |
+| 1.15 ± 0.40 best learned belief | f708f3f `results/figgie_abh/per_seed.csv`, arm `fv+abh_trk` | 301–308 | 95% t over seeds |
+
+"At most" covers the three learned beliefs tried on this table: 0.84 ± 0.52, 1.12 ± 0.25 and 1.15 ± 0.40.
+
+## Setup facts
+
+| Fact | Source |
+|---|---|
+| 12, 8, 10 and 10 cards, goal suit has the colour of the 12-card suit, $10 a card, $200 pot | `figgie/engine.py`, paper Figure 1 and introduction. The poster shows one example deck, the goal suit can also have 10 cards. |
+| 128 raw numbers, 16 learned numbers | paper, interface definitions (`assignments/final/main.tex`, branch `geoff/final-submission-v3`) |
+| Two of three opponents never trained against, on both tables | `figgie/rl/neon_belief.py` (`TABLES`) against `figgie/rl/train.py` (`HEUR_POOLS["tclean"]`: Bayesian, Adaptive Market Maker, reference PPO). Table A seats Fair Value, Bayesian, Market Maker. Table B seats Adaptive Market Maker, Pot Market Maker, The Hoarder. |
+| Eight seeds, two network sizes, 1,000 deals each | Runs |
+| One look after four of eight seeds | knowledge base post `tsinghua/figgie-neon/t5894-confirm`: 2026-12-04, after 38 of 112 runs, width 512 only. `CONFIRM_RESULT.md` on this branch does not mention it. |
+
+## Left out or doubted
+
+- "+18.19 at h=512" is wrong. +18.19 averages both widths. At width 512 the gain is +22.90 ± 3.17.
+- The paper says every frozen-belief design is within ±0.40 of the baseline on Unseen Opponents. Compressed is
+  −1.41 ± 1.29, so that sentence holds only for the other three.
+- The paper calls only Table B unseen, yet Table A also has two of three opponents outside the training pool.
+  Valuation Slots keep their gain there, so the poster shows both tables.
+- 0.84 ± 0.52 is not the best learned belief on this rule. 1.15 ± 0.40 is.
+- Cut from v4: Hanabi, the cross-game sweep, the scaling law, "360 runs" and the compute cost.

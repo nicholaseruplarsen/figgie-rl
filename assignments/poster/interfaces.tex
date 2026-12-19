@@ -1,0 +1,37 @@
+% Four rows, one per interface. Blue marks where the belief enters.
+\begin{tikzpicture}
+\useasboundingbox (0,28) rectangle (462,-136);
+\foreach \name/\desc [count=\i from 0] in {
+  Concatenated/{128 raw numbers},
+  Compressed/{16 learned numbers},
+  Valuation Slots/{what each suit is worth},
+  Belief Hypernetwork/{slots, plus a multiplier}}{
+  \begin{scope}[yshift=-\i*41mm]
+    \node[lab,anchor=west,font=\size{36}{40}\bfseries] at (0,21) {\name};
+    \node[lab,anchor=west,text=Soft] at (0,6) {\desc};
+    \draw[box] (178,0) rectangle (266,28);
+    \node[lab,text=Soft] at (200,14) {Market};
+    \fill[Tint] (223,1) rectangle (265,27);
+    \draw[flow] (266,14) -- (290,14);
+    \draw[box] (290,0) rectangle (358,28);
+    \node[lab] at (324,14) {Policy};
+    \draw[flow] (358,14) -- (394,14);
+    \draw[box] (394,0) rectangle (462,28);
+    \node[lab] at (428,14) {Action};
+  \end{scope}}
+% belief parts inside the input box
+\foreach \k in {0,...,13} \draw[Accent,line width=2pt] (225.5+\k*2.85,4) -- ++(0,20);
+\begin{scope}[yshift=-41mm]
+  \foreach \k in {0,...,3} \draw[Accent,line width=2pt] (239.7+\k*2.85,4) -- ++(0,20);
+\end{scope}
+\foreach \r in {2,3}{\begin{scope}[yshift=-\r*41mm]
+  \foreach \s/\c [count=\k from 0] in {♠/Ink,♣/Ink,♥/RedSuit,♦/RedSuit}
+    \node[text=\c,font=\size{27}{27}] at (228.5+\k*10.3,14) {\suit{\s}};
+\end{scope}}
+% the multiplier
+\begin{scope}[yshift=-123mm]
+  \draw[Accent,line width=3.4pt,-{Latex[length=6mm,width=6mm]}] (244,0) -- (244,-11) -- (373,-11) -- (373,6);
+  \draw[Accent,line width=3pt,fill=white] (373,14) circle (7.5);
+  \draw[Accent,line width=3.4pt] (369.5,10.5) -- (376.5,17.5) (369.5,17.5) -- (376.5,10.5);
+\end{scope}
+\end{tikzpicture}
