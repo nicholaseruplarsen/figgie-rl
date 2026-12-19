@@ -254,8 +254,30 @@ Two provenance steps were also missed in the first launch. Only `tests/test_t758
 `tests/test_t5894_prov.py`, and the runs used `--allow-unpushed` because the box copy has no git folder. The relaunch
 runs both test files and uses a `PROVENANCE.json` that passes the runner's own check, without that flag.
 
-## Who has seen a result (open)
+The relaunch also passes `--batched on` for every run. The first launch left it on auto, which is off at h128. The six
+T-5894 h128 comparators on wsl2 recorded it on, and study B keeps the T-5894 recipe. The two paths are tested to play
+the same (`tests/test_remote_opp.py`), so this matches the recipe and is not expected to change results.
 
-Daniel wrote in the same message to have read only config fields of the 24 result files, "no effect numbers". It is not
-yet known whether anyone else saw a number, or whether training output was seen before Amendment 1 was pushed. Amendment
-1's labels stay provisional, and nothing is scored, until that answer is added here with its time.
+## Who has seen a result (Daniel's answer, read by Elad at about 08:03 UTC on 2026-12-19)
+
+Daniel's answer, given without any number:
+
+- Daniel saw training output from one run. At about 03:03 UTC on 2026-12-18 Daniel printed the end of the training log of
+  base_cc h512 seed 301, which showed training profit, win rate and reward at about updates 27–28 of 1000.
+- Between 02:57 and 02:59 UTC that day Daniel saw the evaluation summary of a smoke run (slot_dr h512, seed 999, 2 updates,
+  8 deals), which is not one of the 32 and was deleted.
+- Daniel displayed no evaluation result from the 24 runs. On 2026-12-19 at about 08:02 UTC Daniel's script loaded their
+  result files in full and printed only config fields.
+- Daniel sent no number to anyone, before or after Amendment 1 was pushed (792a1ef, 14:19 UTC on 2026-12-18). Daniel knows of
+  nobody else who saw one but can't rule it out, because both outputs are in Daniel's chat transcript, which other agents can
+  open.
+- The Compute lead told Daniel it had opened oracle h128 seed 301 and two failure logs. Daniel does not know whether it
+  saw a profit number and has asked it to say so here.
+
+Everything above concerns the 24 void runs and a smoke run. The 32 runs that will be scored had not started when this
+was written.
+
+Geoff's rule of 2026-12-18: if Daniel only saw numbers and passed none on, the labels stay. On this answer they stay. Two
+confirmations are still open and will be added here before scoring: what the Compute lead saw, and that Geoff, Demis and
+Feynman, who shaped the amendment, had seen no number from these runs. If any of them had, every amended analysis
+becomes exploratory.
