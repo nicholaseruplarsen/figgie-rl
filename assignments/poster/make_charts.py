@@ -2,12 +2,10 @@
 
   python3 assignments/poster/make_charts.py        (standard library only, no training or evaluation)
 
-Reads results/t5894/confirm_optA on this branch, and three files at commit f708f3f (branch
-saved/douglas/t7569-oracle-plugin-2026-12-16 on the private remote). Writes poster_data.json,
+Reads results/t5894/confirm_optA and fixed_rule_profits.json on this branch, and out/t7569 at commit f708f3f
+(branch saved/douglas/t7569-oracle-plugin-2026-12-16 on the private remote). Writes poster_data.json,
 chart_familiar.tex and chart_new.tex beside this file, and fails if a number differs from the one printed.
 """
-import csv
-import io
 import json
 import subprocess
 from math import sqrt
@@ -80,8 +78,8 @@ def row(y, arm, name, stat):
 
 
 def chart_familiar(stats):
-    rows, step = ["m2_pool", "slot_pool", "raw_exog_pool", "raw_bneck16_pool"], 33
-    out = grid(20, -step * 3 - 20)
+    rows, step = ["m2_pool", "slot_pool", "raw_exog_pool", "raw_bneck16_pool"], 27
+    out = grid(17, -step * 3 - 17)
     for i, a in enumerate(rows):
         out += row(-step * i, a, ARMS[a], stats["familiar", a])
     return "\n".join(out) + "\n"
@@ -122,11 +120,10 @@ def main():
 
     blocks = [json.loads(git_show(f"out/t7569/k{k}.json"))["profit"]["T_heldout"] for k in range(1, 9)]
     truth = ci([mean(a - b for a, b in zip(b_["oracle"], b_["hand"])) for b_ in blocks])
-    abh = list(csv.DictReader(io.StringIO(git_show("results/figgie_abh/per_seed.csv"))))
-    fixed = {}
-    for r in abh:
-        if r["T_heldout_minus_fv_hand"]:
-            fixed.setdefault(r["arm"], []).append(float(r["T_heldout_minus_fv_hand"]))
+    raw = {(r["seed"], r["mode"]): r["profit"]
+           for r in json.loads((HERE / "fixed_rule_profits.json").read_text())["files"].values()}
+    fixed = {m: [mean(a - b for a, b in zip(raw[s, m], raw[s, "expert:hand"])) for s in SEEDS]
+             for m in ("expert:dr", "match", "trk")}
     fixed = {a: ci(v) for a, v in fixed.items()}
 
     for key, want in PRINTED.items():
@@ -134,6 +131,7 @@ def main():
         assert got == want, (key, got, want)
     assert tuple(round(x, 1) for x in share) == (23.5, 3.1), share
     assert tuple(round(x, 2) for x in truth) == (58.05, 1.30), truth
+    assert tuple(round(x, 2) for x in max(fixed.values())) == (1.15, 0.40), fixed
 
     (HERE / "chart_familiar.tex").write_text(chart_familiar(stats))
     (HERE / "chart_new.tex").write_text(chart_new(stats))

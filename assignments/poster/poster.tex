@@ -1,7 +1,15 @@
-% Poster v5, A0 portrait. Build: python3 make_charts.py && tectonic poster.tex
-% Every number is traced in NUMBERS.md.
+% Poster v5. Build: python3 make_charts.py && tectonic poster.tex
+% Every number is traced in NUMBERS.md and checked by trace_numbers.py.
 \documentclass{article}
-\usepackage[paperwidth=841mm,paperheight=1189mm,left=36mm,right=36mm,top=32mm,bottom=30mm]{geometry}
+% ---------------------------------------------------------------- page size, change it only here (mm)
+% The A0 layout is scaled to fit and centred, extra height goes between the sections. Portrait only. A1 is 594 x 841, 36 x 48 inch is 914 x 1219.
+\newcommand{\PaperW}{841}
+\newcommand{\PaperH}{1189}
+% ----------------------------------------------------------------
+\usepackage{xfp}
+\edef\Scale{\fpeval{min(\PaperW/841,\PaperH/1189)}}
+\edef\DesignH{\fpeval{\PaperH/\Scale-62}}
+\usepackage[paperwidth=\PaperW mm,paperheight=\PaperH mm,margin=0mm]{geometry}
 \usepackage{fontspec}
 \setmainfont{SourceSansPro}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Semibold]
 \usepackage{xcolor,graphicx,tikz}
@@ -32,12 +40,14 @@
   flow/.style={-{Latex[length=7mm,width=6mm]},line width=2.6pt,Soft},
   lab/.style={inner sep=0,font=\size{30}{34},text=Ink},
 }
+\newsavebox{\Poster}
 \begin{document}
+\begin{lrbox}{\Poster}\begin{minipage}[t][\DesignH mm][s]{769mm}\vspace{0pt}%
 \raggedright\frenchspacing\size{36}{46}%
 % ---------------------------------------------------------------- header
 \begin{minipage}[t]{650mm}\vspace{0pt}\raggedright
 {\size{96}{104}\bfseries\color{Ink}From Belief Estimation to Action\\ in Imperfect-Information Games\par}
-\vspace{9mm}
+\vspace{7mm}
 {\size{36}{46}\color{Soft}Nicholas Erup Larsen (2026400695) and Adriaan Van der Berg (2026403362)\\
 Machine Learning (80245013), Tsinghua University\par}
 \end{minipage}\hfill
@@ -62,7 +72,7 @@ How a belief enters the policy decides how much money it makes.\\ Against new op
   \node[lab,text=Accent,anchor=north] at (95,-5) {hidden goal suit};
 \end{tikzpicture}
 
-\vspace{8mm}
+\vspace{6mm}
 \raggedright\body In Figgie, four players trade cards. One hidden goal suit, the same colour as the 12-card suit, pays \$10 a card. The rest of the \$200 pot goes to whoever holds most of it.
 
 \vspace{7mm}
@@ -72,7 +82,7 @@ Other players’ trades hint at the goal suit. Can an agent turn those hints int
 \head{One belief, four ways into the policy}
 \vspace{4mm}
 {\body A frozen network infers the goal suit. Only its route to the policy varies.\par}
-\vspace{9mm}
+\vspace{7mm}
 \input{interfaces.tex}
 \end{minipage}
 
@@ -80,23 +90,23 @@ Other players’ trades hint at the goal suit. Can an agent turn those hints int
 % ---------------------------------------------------------------- main result
 \head{Against familiar opponents, the route matters}
 \vspace{4mm}
-{\body Extra profit per game over the card-counting agent of Yang (2026)\par}
-\vspace{9mm}
+{\body Extra profit per game over the card-counting agent of Yang (2026), averaged over two network sizes. ± is a 95\% interval over eight training seeds, each compared on the same 1,000 deals.\par}
+\vspace{7mm}
 \begin{tikzpicture}\input{chart_familiar.tex}\end{tikzpicture}
 
-\vspace{8mm}
+\vspace{6mm}
 {\body An agent shown the goal suit gains +\$77.46 ± 5.40. The Belief Hypernetwork earns 23.5\% ± 3.1\% of that.\par}
 
 \vfill
 % ---------------------------------------------------------------- new opponents
 \head{Against new opponents, the best gain mostly disappears}
 \vspace{4mm}
-{\body The same agents, on two tables where two of the three opponents were never trained against\par}
-\vspace{10mm}
+{\body The same agents, on two tables where two of the three opponents were never trained against. {\bfseries\color{Accent}The Belief Hypernetwork’s gains here are not distinguishable from zero.} On Table A, the other three designs still gain.\par}
+\vspace{7mm}
 \begin{tikzpicture}\input{chart_new.tex}\end{tikzpicture}
 
-\vspace{8mm}
-{\body The goal suit is still worth finding. On Table B, a fixed trading rule earns \$58.05 ± 1.30 more when told the suit than from its hand alone, but at most \$1.15 ± 0.40 more with our learned beliefs.\par}
+\vspace{6mm}
+{\body The goal suit is still worth finding. On Table B, a fixed trading rule earns \$58.05 ± 1.30 more when told the suit than from its hand alone, but at most \$1.15 ± 0.40 more with our learned beliefs. Here ± is over eight sets of 1,000 deals.\par}
 
 \vfill
 % ---------------------------------------------------------------- takeaway and limits
@@ -105,8 +115,9 @@ Other players’ trades hint at the goal suit. Can an agent turn those hints int
 {\size{46}{56}\raggedright\color{Ink}Against familiar opponents, turning a belief into card values pays, and letting it steer the action pays most. We need beliefs that can read strangers.\par}
 \end{minipage}\hfill
 \begin{minipage}[t]{325mm}\vspace{0pt}\head{Limits}\vspace{6mm}
-\raggedright\size{30}{39}\color{Ink}No table was fully new. We looked at results once, after four of eight seeds. The new-opponent comparisons were not planned in advance.
-
-\vspace{4mm}\color{Soft}Dots are means over eight seeds and two network sizes, with 1,000 deals each. Bars are 95\% intervals.
+\raggedright\body No table was fully new. We looked at results once, after four of eight seeds. The new-opponent comparisons were not planned in advance.
 \end{minipage}\hspace*{10mm}\vspace{11mm}\end{minipage}}
+\par\kern0pt\end{minipage}\end{lrbox}%
+\vbox to 0pt{\vskip-\topskip\vskip\fpeval{32*\Scale}mm
+  \hbox to 0pt{\hskip\fpeval{(\PaperW-769*\Scale)/2}mm\scalebox{\Scale}{\usebox{\Poster}}\hss}\vss}
 \end{document}

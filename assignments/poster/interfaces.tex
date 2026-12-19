@@ -20,9 +20,10 @@
     \node[lab] at (428,14) {Action};
   \end{scope}}
 % belief parts inside the input box
-\foreach \k in {0,...,13} \draw[Accent,line width=2pt] (225.5+\k*2.85,4) -- ++(0,20);
+% one square per number: 16 x 8 = 128, then 4 x 4 = 16
+\foreach \k in {0,...,15} \foreach \j in {0,...,7} \fill[Accent] (224.6+\k*2.45,4.2+\j*2.5) rectangle ++(1.75,1.75);
 \begin{scope}[yshift=-41mm]
-  \foreach \k in {0,...,3} \draw[Accent,line width=2pt] (239.7+\k*2.85,4) -- ++(0,20);
+  \foreach \k in {0,...,3} \foreach \j in {0,...,3} \fill[Accent] (239.4+\k*2.45,9.2+\j*2.5) rectangle ++(1.75,1.75);
 \end{scope}
 \foreach \r in {2,3}{\begin{scope}[yshift=-\r*41mm]
   \foreach \s/\c [count=\k from 0] in {♠/Ink,♣/Ink,♥/RedSuit,♦/RedSuit}

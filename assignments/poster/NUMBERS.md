@@ -1,7 +1,8 @@
 # Where every poster number comes from
 
-`python3 assignments/poster/make_charts.py` recomputes every benchmark number below from the saved per-game
-profits and fails if one differs from the poster. Nothing was trained or evaluated for the poster.
+`python3 assignments/poster/trace_numbers.py` reads every value printed on the poster, recomputes it from the raw
+saved file and prints match or mismatch. Its output is `trace_output.txt`. `make_charts.py` draws the charts from the
+same raw files. Nothing was trained or evaluated for the poster.
 
 "Runs" means `results/t5894/confirm_optA/<arm>_h{128,512}_s{301..308}/result.json` on this branch.
 "f708f3f" is the tip of `saved/douglas/t7569-oracle-plugin-2026-12-16` on the private remote.
@@ -38,8 +39,12 @@ The rule is the Fair Value trader, with no learned policy. The two numbers use d
 
 | Number | Source | Seeds | Interval |
 |---|---|---|---|
-| 58.05 ± 1.30 told the suit | f708f3f `out/t7569/k1.json` to `k8.json`, `results/t7569/RESULT.md` | 8 blocks × 1,000 deals from 2,000,001 | 95% t over blocks |
-| 1.15 ± 0.40 best learned belief | f708f3f `results/figgie_abh/per_seed.csv`, arm `fv+abh_trk` | 301–308 | 95% t over seeds |
+| 58.05 ± 1.30 told the suit | f708f3f `out/t7569/k1.json` to `k8.json` | 8 blocks of 1,000 deals (2,010,000–2,010,999 up to 2,080,000–2,080,999) | 95% t over blocks |
+| 1.15 ± 0.40 best learned belief | `fixed_rule_profits.json`, mode `trk` minus `expert:hand` | 8 blocks of 1,000 deals (seeds 301–308) | 95% t over blocks |
+
+`fixed_rule_profits.json` holds the per-game Table B profits, copied unchanged from the 32 raw evaluation files, with
+each file's sha256. The raw files (80 MB, git-ignored) are not in any branch. They are on the Mac in
+`/Users/nicho/scratch/2026-12-11/un/eval_fv`, and all 33 hashes match the list taken on the machine that ran them.
 
 "At most" covers the three learned beliefs tried on this table: 0.84 ± 0.52, 1.12 ± 0.25 and 1.15 ± 0.40.
 
@@ -47,11 +52,11 @@ The rule is the Fair Value trader, with no learned policy. The two numbers use d
 
 | Fact | Source |
 |---|---|
-| 12, 8, 10 and 10 cards, goal suit has the colour of the 12-card suit, $10 a card, $200 pot | `figgie/engine.py`, paper Figure 1 and introduction. The poster shows one example deck, the goal suit can also have 10 cards. |
-| 128 raw numbers, 16 learned numbers | paper, interface definitions (`assignments/final/main.tex`, branch `geoff/final-submission-v3`) |
+| 12, 8, 10 and 10 cards, goal suit has the colour of the 12-card suit, $10 a card, $200 pot | `figgie/engine.py`. The poster shows one example deck, the goal suit can also have 10 cards. |
+| 128 raw numbers, 16 learned numbers | `scripts/t5894_ladder.py` `BNECK`: inputs 85 to 213 are compressed to 16 |
 | Two of three opponents never trained against, on both tables | `figgie/rl/neon_belief.py` (`TABLES`) against `figgie/rl/train.py` (`HEUR_POOLS["tclean"]`: Bayesian, Adaptive Market Maker, reference PPO). Table A seats Fair Value, Bayesian, Market Maker. Table B seats Adaptive Market Maker, Pot Market Maker, The Hoarder. |
 | Eight seeds, two network sizes, 1,000 deals each | Runs |
-| One look after four of eight seeds | knowledge base post `tsinghua/figgie-neon/t5894-confirm`: 2026-12-04, after 38 of 112 runs, width 512 only. `CONFIRM_RESULT.md` on this branch does not mention it. |
+| One look after four of eight seeds | commit 6c020fc, 2026-12-04: the first upload has 38 of 112 runs, with seeds 301, 303, 305 and 307 at width 512, and an interim table (`CONFIRM_PARTIAL.md`). `CONFIRM_RESULT.md` on this branch does not mention it. |
 
 ## Left out or doubted
 
