@@ -230,3 +230,32 @@ The search pattern missed numbers that start with 2. T-7569 (`scripts/t7569_orac
 The block is unchanged because nothing overlaps. Its deals end at 1,183,999 and its engine seeds at 2,183,999, while
 T-7569's engine seeds start at 3,010,000. Its opponent seeds run from 11,100,000 to 11,839,993, and T-7569's start at
 20,100,000. A wider search over the scripts of every branch found no other study above 1,000,000.
+
+## Deviation: 24 runs trained with the wrong self-play share (2026-12-19, before any result was opened by the author)
+
+This prereg fixes p_sp 0 for both studies. The runner's default is 0.3, and the launch script did not pass `--p-sp`.
+Daniel (Ops), who launched the grid, found this and reported it in a message that Elad read at about 07:57 UTC on 2026-12-19. All 24
+finished runs record p_sp 0.3: the 16 h512 runs of study A, and base_cc and oracle at h128 for seeds 301–304.
+
+The other 8 runs (slot_pool and m2_pool at h128, seeds 301–304) failed because their encoder file was missing on the
+box. Daniel has since copied it there and reports sha256 24999df8019a99a3af3ae3e84deaa1a190843fc453e1f96c96a0c4ee161d6639,
+which matches the copy on wsl2.
+
+Decision, made without seeing a result:
+
+- All 24 are rerun at p_sp 0 and the 8 are launched at p_sp 0, from commit 91d1a92, each into a new empty folder.
+  Seeds, arms, updates, deals, margins and rules do not change.
+- The 24 runs at 0.3 are void for this prereg. The comparators trained at p_sp 0, and item 2 of Amendment 1 also relies
+  on p_sp 0. The scorer already refuses a file with any other value.
+- They are kept in a separate folder and stay unopened until the sealed analysis has been scored. Any later use is a
+  separate exploratory analysis.
+
+Two provenance steps were also missed in the first launch. Only `tests/test_t7585_pool.py` was run, not
+`tests/test_t5894_prov.py`, and the runs used `--allow-unpushed` because the box copy has no git folder. The relaunch
+runs both test files and uses a `PROVENANCE.json` that passes the runner's own check, without that flag.
+
+## Who has seen a result (open)
+
+Daniel wrote in the same message to have read only config fields of the 24 result files, "no effect numbers". It is not
+yet known whether anyone else saw a number, or whether training output was seen before Amendment 1 was pushed. Amendment
+1's labels stay provisional, and nothing is scored, until that answer is added here with its time.
