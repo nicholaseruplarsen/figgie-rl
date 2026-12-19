@@ -296,4 +296,16 @@ Further answers, added 2026-12-19:
 - Geoff: saw no T-7585 profit number before Amendment 1. Basis: a search of Geoff's transcript up to 14:19 UTC on 2026-12-18.
 - Feynman: a scheduled reviewer with no chat found to ask. The review that led to Amendment 1 is dated 13:54 UTC on
   2026-12-18 and says of T-7585: "I found no runs for it yet". That is a statement from the time, not a new confirmation.
-- Demis: asked, not yet answered.
+  Its saved prompt never mentions T-7585. Its record shows 56 read-only tool calls but not which files they opened, and
+  no transcript was found. The sync folder on wsl2, where it ran, was still empty at 14:14 UTC that day.
+- Demis: had seen no profit number from the 32 runs or their smoke runs before 14:19 UTC on 2026-12-18. Basis: memory and a
+  transcript search for T-7585. Demis did know the earlier pilot and comparator results, which Feynman's review quotes, when
+  approving the changes. So the amendment was made knowing those, as its margins already show.
+
+## Relaunch (2026-12-19)
+
+All 32 runs started again at 08:13 UTC by Daniel's report, 8 at a time on one A800, in the new folder
+`results/t7585/runs_psp0`. Elad checked Daniel's list of all 32 rows (arm, width, seed, updates, pool) against this
+prereg, and it matches. The first 8 runs recorded p_sp 0.0, 64 envs, 256 steps and commit 91d1a92. Batched opponents and
+the init pool are recorded only when a run ends. Until then the evidence is the command line, which sets `--batched on`
+and `--init-pool tclean`. Batched on is also what the sealed T-5894 design states (`CONFIRM_DESIGN.md` line 72 at 8f4acea).
