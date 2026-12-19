@@ -9,12 +9,12 @@ Everything here is recomputed from saved files. Nothing was trained or evaluated
 
 | game | design | arm | no-belief baseline | seeds | oracle | evaluation opponents | source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Figgie, width 512 | Concat-Belief | `raw_exog_pool` | `base_cc` | 301 302 303 304 305 306 307 308 | `oracle`, trained | T_clean_rs heuristic table, 1,000 deals per seed | `results/t5894/confirm_optA/<arm>_h512_s<seed>/result.json` |
-| Figgie, width 512 | Valuation-Slots | `slot_pool` | `base_cc` | 301 302 303 304 305 306 307 308 | `oracle`, trained | T_clean_rs heuristic table, 1,000 deals per seed | `results/t5894/confirm_optA/<arm>_h512_s<seed>/result.json` |
-| Figgie, width 512 | Belief-Hypernet | `m2_pool` | `base_cc` | 301 302 303 304 305 306 307 308 | `oracle`, trained | T_clean_rs heuristic table, 1,000 deals per seed | `results/t5894/confirm_optA/<arm>_h512_s<seed>/result.json` |
-| Figgie, width 128 | Concat-Belief | `raw_exog_pool` | `base_cc` | 301 302 303 304 305 306 307 308 | `oracle`, trained | T_clean_rs heuristic table, 1,000 deals per seed | `results/t5894/confirm_optA/<arm>_h128_s<seed>/result.json` |
-| Figgie, width 128 | Valuation-Slots | `slot_pool` | `base_cc` | 301 302 303 304 305 306 307 308 | `oracle`, trained | T_clean_rs heuristic table, 1,000 deals per seed | `results/t5894/confirm_optA/<arm>_h128_s<seed>/result.json` |
-| Figgie, width 128 | Belief-Hypernet | `m2_pool` | `base_cc` | 301 302 303 304 305 306 307 308 | `oracle`, trained | T_clean_rs heuristic table, 1,000 deals per seed | `results/t5894/confirm_optA/<arm>_h128_s<seed>/result.json` |
+| Figgie, width 512, familiar opponents | Concat-Belief | `raw_exog_pool` | `base_cc` | 301 302 303 304 305 306 307 308 | `oracle`, trained | T_clean_rs heuristic table, 1,000 deals per seed | `results/t5894/confirm_optA/<arm>_h512_s<seed>/result.json` |
+| Figgie, width 512, familiar opponents | Valuation-Slots | `slot_pool` | `base_cc` | 301 302 303 304 305 306 307 308 | `oracle`, trained | T_clean_rs heuristic table, 1,000 deals per seed | `results/t5894/confirm_optA/<arm>_h512_s<seed>/result.json` |
+| Figgie, width 512, familiar opponents | Belief-Hypernet | `m2_pool` | `base_cc` | 301 302 303 304 305 306 307 308 | `oracle`, trained | T_clean_rs heuristic table, 1,000 deals per seed | `results/t5894/confirm_optA/<arm>_h512_s<seed>/result.json` |
+| Figgie, width 128, familiar opponents | Concat-Belief | `raw_exog_pool` | `base_cc` | 301 302 303 304 305 306 307 308 | `oracle`, trained | T_clean_rs heuristic table, 1,000 deals per seed | `results/t5894/confirm_optA/<arm>_h128_s<seed>/result.json` |
+| Figgie, width 128, familiar opponents | Valuation-Slots | `slot_pool` | `base_cc` | 301 302 303 304 305 306 307 308 | `oracle`, trained | T_clean_rs heuristic table, 1,000 deals per seed | `results/t5894/confirm_optA/<arm>_h128_s<seed>/result.json` |
+| Figgie, width 128, familiar opponents | Belief-Hypernet | `m2_pool` | `base_cc` | 301 302 303 304 305 306 307 308 | `oracle`, trained | T_clean_rs heuristic table, 1,000 deals per seed | `results/t5894/confirm_optA/<arm>_h128_s<seed>/result.json` |
 | Liar's Dice, 300 updates | Concat-Belief | `rawbel` | `base` | 0 1 2 3 4 | `truth`, trained | the game module's fixed scripted opponent, 20,000 games | `iig-belief@7de56ef:results/liars_s<seed>.json` |
 | Liar's Dice, 300 updates | Valuation-Slots | `vi` | `base` | 0 1 2 3 4 | `truth`, trained | the game module's fixed scripted opponent, 20,000 games | `iig-belief@7de56ef:results/liars_s<seed>.json` |
 | Liar's Dice, 300 updates | Belief-Hypernet | `m2` | `base` | 0 1 2 3 4 | `truth`, trained | the game module's fixed scripted opponent, 20,000 games | `iig-belief@7de56ef:results/liars_s<seed>.json` |
@@ -42,8 +42,8 @@ Everything here is recomputed from saved files. Nothing was trained or evaluated
 
 | game | what the baseline shares with the design |
 | --- | --- |
-| Figgie, width 512 | same cloned start network, width and 1000 updates, hand prior instead of the learned belief |
-| Figgie, width 128 | same cloned start network, width and 1000 updates, hand prior instead of the learned belief |
+| Figgie, width 512, familiar opponents | same cloned start network, width and 1000 updates, hand prior instead of the learned belief |
+| Figgie, width 128, familiar opponents | same cloned start network, width and 1000 updates, hand prior instead of the learned belief |
 | Liar's Dice, 300 updates | same pretrained network and the same extra updates, value inputs fed the card-counting prior |
 | Liar's Dice, 900 updates | same pretrained network and the same extra updates, value inputs fed the card-counting prior |
 | Hanabi 2p, self-play | same seeded recurrent network without the belief inputs, whose added weights start at zero |
@@ -63,12 +63,12 @@ Means over seeds with 95% t intervals. The share is computed within each seed an
 
 | game | design | seeds | gain, raw units | oracle gain, raw units | % of oracle gain |
 | --- | --- | --- | --- | --- | --- |
-| Figgie, width 512 | Concat-Belief | 8 | 4.851 [0.802, 8.900] | 87.441 [80.219, 94.663] | 5.4 [1.0, 9.7] |
-| Figgie, width 512 | Valuation-Slots | 8 | 12.356 [8.839, 15.872] | 87.441 [80.219, 94.663] | 14.1 [10.5, 17.8] |
-| Figgie, width 512 | Belief-Hypernet | 8 | 22.896 [19.730, 26.063] | 87.441 [80.219, 94.663] | 26.1 [23.5, 28.8] |
-| Figgie, width 128 | Concat-Belief | 8 | 0.779 [-1.458, 3.015] | 67.477 [61.839, 73.115] | 1.1 [-2.3, 4.4] |
-| Figgie, width 128 | Valuation-Slots | 8 | 7.513 [5.127, 9.899] | 67.477 [61.839, 73.115] | 11.1 [7.6, 14.6] |
-| Figgie, width 128 | Belief-Hypernet | 8 | 13.485 [9.681, 17.290] | 67.477 [61.839, 73.115] | 20.1 [14.4, 25.8] |
+| Figgie, width 512, familiar opponents | Concat-Belief | 8 | 4.851 [0.802, 8.900] | 87.441 [80.219, 94.663] | 5.4 [1.0, 9.7] |
+| Figgie, width 512, familiar opponents | Valuation-Slots | 8 | 12.356 [8.839, 15.872] | 87.441 [80.219, 94.663] | 14.1 [10.5, 17.8] |
+| Figgie, width 512, familiar opponents | Belief-Hypernet | 8 | 22.896 [19.730, 26.063] | 87.441 [80.219, 94.663] | 26.1 [23.5, 28.8] |
+| Figgie, width 128, familiar opponents | Concat-Belief | 8 | 0.779 [-1.458, 3.015] | 67.477 [61.839, 73.115] | 1.1 [-2.3, 4.4] |
+| Figgie, width 128, familiar opponents | Valuation-Slots | 8 | 7.513 [5.127, 9.899] | 67.477 [61.839, 73.115] | 11.1 [7.6, 14.6] |
+| Figgie, width 128, familiar opponents | Belief-Hypernet | 8 | 13.485 [9.681, 17.290] | 67.477 [61.839, 73.115] | 20.1 [14.4, 25.8] |
 | Liar's Dice, 300 updates | Concat-Belief | 5 | -0.052 [-0.155, 0.052] | 0.481 [0.361, 0.601] | -11.6 [-36.1, 13.0] |
 | Liar's Dice, 300 updates | Valuation-Slots | 5 | -0.050 [-0.152, 0.052] | 0.481 [0.361, 0.601] | -11.4 [-36.0, 13.3] |
 | Liar's Dice, 300 updates | Belief-Hypernet | 5 | 0.036 [-0.172, 0.244] | 0.481 [0.361, 0.601] | 3.0 [-39.2, 45.1] |
@@ -91,6 +91,17 @@ Means over seeds with 95% t intervals. The share is computed within each seed an
 | Hanabi, 2 players | Belief-Hypernet | 5 | 5.204 [4.405, 6.003] |  |  |
 | Hanabi, 3 players | Belief-Hypernet | 5 | 3.213 [2.245, 4.182] |  |  |
 | Hanabi, 4 players | Belief-Hypernet | 5 | 4.026 [3.097, 4.955] |  |  |
+
+## Figgie against new opponents
+
+The Figgie rows above use the familiar opponents of `T_clean_rs`. This is Belief-Hypernet's gain over the same baseline,
+in dollars per game with 95% intervals over 8 seeds, on the two tables with new opponents. Averaged over the widths,
+neither gain can be told apart from zero.
+
+| table | width 128 | width 512 | mean of both widths |
+| --- | --- | --- | --- |
+| `T_eval` | 0.93 [-4.43, 6.29] | 5.78 [1.76, 9.80] | 3.36 [-0.83, 7.54] |
+| `T_heldout` | 1.61 [-0.58, 3.80] | -1.24 [-3.43, 0.96] | 0.18 [-1.31, 1.68] |
 
 ## Names
 

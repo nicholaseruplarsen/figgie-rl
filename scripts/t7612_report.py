@@ -38,6 +38,14 @@ def main():
     notes = [[g.label, g.baseline_note] for g in GAMES]
     vals = [[r["game"].label, r["design"], r["n"], ci(r["raw"], "{:.3f}"),
              ci(r["oracle_raw"], "{:.3f}") if "share" in r else "", ci(r["share"]) if "share" in r else ""] for r in est]
+    F = collections.defaultdict(dict)
+    for r in load("figgie_new_opponents.csv"):
+        F[r["table"], r["width"], r["arm"]][int(r["seed"])] = float(r["score"])
+    new = []
+    for t in ("T_eval", "T_heldout"):
+        g = {w: C.paired_gain(F[t, w, "m2_pool"], F[t, w, "base_cc"], "higher") for w in ("128", "512")}
+        new.append([f"`{t}`"] + [ci(C.t_interval(v.values()), "{:.2f}")
+                                 for v in (g["128"], g["512"], C.mean_by_seed(list(g.values())))])
     board = collections.defaultdict(dict)
     entry = {}
     for r in load("leaderboard.csv"):
@@ -74,6 +82,14 @@ In Figgie, Leduc and Liar's Dice the baseline keeps a card-counting prior, so th
 Means over seeds with 95% t intervals. The share is computed within each seed and then averaged.
 
 {table(["game", "design", "seeds", "gain, raw units", "oracle gain, raw units", "% of oracle gain"], vals)}
+
+## Figgie against new opponents
+
+The Figgie rows above use the familiar opponents of `T_clean_rs`. This is Belief-Hypernet's gain over the same baseline,
+in dollars per game with 95% intervals over 8 seeds, on the two tables with new opponents. Averaged over the widths,
+neither gain can be told apart from zero.
+
+{table(["table", "width 128", "width 512", "mean of both widths"], new)}
 
 ## Names
 

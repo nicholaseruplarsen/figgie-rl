@@ -95,6 +95,12 @@ def main():
             rows += [dict(game=g.key, arm=arm, seed=s, score=repr(v)) for s, v in seed_scores(g, arm, read).items()]
     write("per_seed.csv", rows)
 
+    # Figgie against opponents outside the main table, for the caption's limit on figure 1
+    write("figgie_new_opponents.csv", [
+        dict(table=t, width=w, arm=arm, seed=s, score=repr(read(
+            f"results/t5894/confirm_optA/{arm}_h{w}_s{s}/result.json")["mean"][t]))
+        for t in ("T_eval", "T_heldout") for w in (128, 512) for arm in ("base_cc", "m2_pool") for s in range(301, 309)])
+
     trials = []
     for tuner, d in (("random", a.random), ("protein", a.protein)):
         for core, opt in CELLS:

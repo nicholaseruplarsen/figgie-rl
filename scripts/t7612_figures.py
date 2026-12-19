@@ -116,12 +116,12 @@ def rows_panel(ax, recs, field, label):
 def fig1(est):
     by = {k: sorted((r for r in est if r["game"].group == k), key=lambda r: -r["x"].mean if "x" in r else 0)
           for k in ("trained", "clairvoyant", "none")}
-    fig, axs = plt.subplots(3, 1, figsize=(W, 6.1), gridspec_kw={"height_ratios": [6, 2.3, 2.6]})
-    fig.subplots_adjust(left=0.37, right=0.965, top=0.895, bottom=0.065, hspace=0.62)
+    fig, axs = plt.subplots(3, 1, figsize=(W, 6.8), gridspec_kw={"height_ratios": [7.6, 2.4, 2.6]})
+    fig.subplots_adjust(left=0.37, right=0.965, top=0.905, bottom=0.058, hspace=0.6)
 
     def with_oracle(r):
         g = r["game"]
-        return f"{g.label}\noracle {g.unit.format(r['oracle_raw'].mean).replace('-', MINUS)}"
+        return f"{g.label.replace(', familiar', chr(10) + 'familiar')}\noracle {g.unit.format(r['oracle_raw'].mean).replace('-', MINUS)}"
 
     rows_panel(axs[0], by["trained"], "share", with_oracle)
     rows_panel(axs[1], by["clairvoyant"], "share", with_oracle)
@@ -175,7 +175,7 @@ def fig2(est):
     axs[0, 0].text(37, 47, "oracle's\nfull gain", fontsize=6, color=GREY, ha="right", va="center")
     fig.supxlabel("oracle gain, % of the random-to-oracle range", fontsize=7, y=0.195)
     fig.supylabel("captured gain, same units", fontsize=7, x=0.005)
-    names = {g.key: g.label for g in GAMES}
+    names = {g.key: g.label.replace(", width", "") for g in GAMES}
     items = [f"{n} {names[k]}" for k, n in SHORT.items()]
     for j, (x, part) in enumerate(((0.03, items[:5]), (0.55, items[5:] + ["(open marks: oracle is the exact", " best response, not a network)"]))):
         fig.text(x, 0.17, "\n".join(part), fontsize=6.3, va="top", linespacing=1.35)

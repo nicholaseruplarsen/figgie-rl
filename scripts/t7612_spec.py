@@ -31,10 +31,10 @@ OOD_OPP = "unseen trained partners and 5 scripted partners"
 IIG = "iig-belief@7de56ef:results/"
 
 GAMES = (
-    Game("figgie_h512", "Figgie, width 512", "trained", "higher", "+${:.0f}/game", "base_cc", FIG_NOTE, "oracle",
+    Game("figgie_h512", "Figgie, width 512, familiar opponents", "trained", "higher", "+${:.0f}/game", "base_cc", FIG_NOTE, "oracle",
          -18.7353125, "T_clean_rs heuristic table, 1,000 deals per seed",
          "results/t5894/confirm_optA/<arm>_h512_s<seed>/result.json", FIG),
-    Game("figgie_h128", "Figgie, width 128", "trained", "higher", "+${:.0f}/game", "base_cc", FIG_NOTE, "oracle",
+    Game("figgie_h128", "Figgie, width 128, familiar opponents", "trained", "higher", "+${:.0f}/game", "base_cc", FIG_NOTE, "oracle",
          -18.7353125, "T_clean_rs heuristic table, 1,000 deals per seed",
          "results/t5894/confirm_optA/<arm>_h128_s<seed>/result.json", FIG),
     Game("liars_300", "Liar's Dice, 300 updates", "trained", "higher", "{:+.2f} return", "base", TREE_NOTE, "truth",

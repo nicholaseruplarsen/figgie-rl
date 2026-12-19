@@ -65,3 +65,9 @@ def test_spread_ties_keeps_the_centre_and_single_points():
 def test_spread_ties_never_moves_a_point_past_the_cap():
     v = C.spread_ties([0.025] * 20, 0.12, 0.3)
     assert max(v) == pytest.approx(0.025 * 2 ** 0.3) and min(v) == pytest.approx(0.025 * 2 ** -0.3)
+
+
+def test_mean_by_seed_averages_conditions_and_rejects_unmatched_seeds():
+    assert C.mean_by_seed([{1: 2.0, 2: 4.0}, {1: 4.0, 2: 0.0}]) == {1: 3.0, 2: 2.0}
+    with pytest.raises(ValueError):
+        C.mean_by_seed([{1: 2.0}, {2: 4.0}])

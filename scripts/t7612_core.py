@@ -42,6 +42,13 @@ def oracle_share(arm: dict, base: dict, oracle: dict, better: str) -> dict:
     return {s: 100.0 * g[s] / o[s] for s in g}
 
 
+def mean_by_seed(gains: list[dict]) -> dict:
+    """{seed: mean over conditions}, so conditions that share a seed count as one observation."""
+    if any(set(g) != set(gains[0]) for g in gains):
+        raise ValueError("conditions have different seeds")
+    return {s: sum(g[s] for g in gains) / len(gains) for s in gains[0]}
+
+
 def range_share(gain: dict, oracle: dict, floor: float, better: str) -> dict:
     """{seed: gain as a percent of the distance from random play to the mean oracle score}."""
     span = SIGN[better] * (float(np.mean(list(oracle.values()))) - floor)
