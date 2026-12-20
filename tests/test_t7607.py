@@ -70,9 +70,9 @@ class TestSealedManifest(unittest.TestCase):
 
     def test_part_d_sweeps_and_equalised_length(self):
         sweeps = core.part_d_sweep_specs()
-        self.assertEqual(len(sweeps), 8)
-        self.assertEqual(sum(1 for s in sweeps if s["tuner"] == "protein"), 4)
-        self.assertEqual(sum(1 for s in sweeps if s["tuner"] == "random"), 4)
+        self.assertEqual(len(sweeps), 10)
+        self.assertEqual(sum(1 for s in sweeps if s["tuner"] == "protein"), 5)
+        self.assertEqual(sum(1 for s in sweeps if s["tuner"] == "random"), 5)
         for sw in sweeps:
             self.assertEqual(sw["updates"], 500)
             self.assertEqual(sw["n_trials"], 12)
@@ -107,8 +107,10 @@ class TestStatisticalPrimitives(unittest.TestCase):
         self.assertAlmostEqual(hi0, 1.0 - 0.025 ** 0.25, places=5)
 
     def test_exact_mann_whitney_u(self):
-        res = core.exact_mann_whitney_u([-3.0, -2.5, -2.0, -1.5], [0.0, 1.0, 2.0, 3.0])
-        self.assertAlmostEqual(res["p"], 2.0 / 70.0, places=8)
+        res = core.exact_mann_whitney_u([-3.0, -2.5, -2.0, -1.5, -1.0], [0.0, 1.0, 2.0, 3.0, 4.0])
+        # Complete separation of 5 vs 5 -> exact two-sided p = 2 / C(10,5) = 2/252 < 0.0125 (Holm rank 1)
+        self.assertAlmostEqual(res["p"], 2.0 / 252.0, places=8)
+        self.assertLess(res["p"], 0.0125)
         self.assertAlmostEqual(res["u"], 0.0, places=8)
 
 
@@ -161,21 +163,21 @@ class TestSealedScorers(unittest.TestCase):
     def test_part_d_reproducible_vs_artefact(self):
         sweeps_pull = [
             dict(tuner="protein", train_seed=760721 + i, winner_clip=0.025 + 0.002 * i, heldout_profit=17.0)
-            for i in range(4)
+            for i in range(5)
         ] + [
             dict(tuner="random", train_seed=760721 + i, winner_clip=0.2 * (i + 1), heldout_profit=15.0)
-            for i in range(4)
+            for i in range(5)
         ]
         out_p = core.score_part_d(sweeps_pull)
         self.assertEqual(out_p["verdict"], "reproducible_pull")
-        self.assertEqual(out_p["protein_low_clip"]["k"], 4)
+        self.assertEqual(out_p["protein_low_clip"]["k"], 5)
 
         sweeps_art = [
             dict(tuner="protein", train_seed=760721 + i, winner_clip=0.2 + 0.1 * i, heldout_profit=15.0)
-            for i in range(4)
+            for i in range(5)
         ] + [
             dict(tuner="random", train_seed=760721 + i, winner_clip=0.2 + 0.1 * i, heldout_profit=15.0)
-            for i in range(4)
+            for i in range(5)
         ]
         out_a = core.score_part_d(sweeps_art)
         self.assertEqual(out_a["verdict"], "shared_seed_artefact")
@@ -212,7 +214,7 @@ class TestNumpyComponents(unittest.TestCase):
             init4 = tuner.ask(4)
             self.assertEqual(len(init4), 4)
             first_draws.append(tuple(round(x, 6) for t in init4 for x in t["exponents"]))
-        self.assertEqual(len(set(first_draws)), 4)
+        self.assertEqual(len(set(first_draws)), 5)
 
 
 if __name__ == "__main__":

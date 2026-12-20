@@ -206,3 +206,11 @@ All runs execute CPU-only on `tsinghua-gpu` via Compute (2 concurrent runs, 3 th
 | Grand total (A to D) | 227 | — | 183 h (7.6 d) | 549 |
 
 Every block is resumable per run (completed runs with valid `eval.json` and `final.pt` are skipped on restart). Parts A, C, and B run and are scored before Part D launches.
+
+## Addendum 1 (pre-launch, 2026-12-20, following CRO critique)
+
+Sealed before any production run completes and before Part D launches.
+
+1. Part D sample size increased from 4 vs 4 to 5 vs 5 sweeps (tuner seeds `76071..76075` paired with training seeds `760721..760725`, 120 runs total, +24 runs / +17 h wall). Under Holm-Bonferroni across 4 primary tests ($\alpha = 0.05$), rank 1 requires $p \le 0.0125$, which two-sided exact Mann-Whitney U at 4 vs 4 cannot reach (minimum $p = 2/70 = 0.0286$). At 5 vs 5, minimum two-sided $p = 2/252 = 0.00794 < 0.0125$, clearing Holm rank 1. Part D decision thresholds update symmetrically to at least 4 of 5 PROTEIN sweeps landing at `clip <= 0.05` for `reproducible_pull`, and at most 1 of 5 with median winning clip $> 0.10$ for `shared_seed_artefact`.
+2. Part A retains its exact primary contrast `mean(clip <= 0.025) - mean(clip >= 0.2)` and adds a secondary descriptive peak/curvature readout (argmax clip and peak-minus-default contrast across all 7 clips) so an interior optimum at `clip = 0.05` or `0.1` is explicitly reported.
+

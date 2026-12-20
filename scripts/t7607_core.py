@@ -104,8 +104,8 @@ PART_C_CLIPS = [0.00625, 0.025, 0.2]
 PART_C_SEEDS = [760701, 760702, 760703]
 RMS_STEP_SCALE = math.sqrt((1.0 - 0.9) / (1.0 + 0.9))  # 0.22941573387056177
 
-PART_D_TUNER_SEEDS = [76071, 76072, 76073, 76074]
-PART_D_TRAIN_SEEDS = [760721, 760722, 760723, 760724]
+PART_D_TUNER_SEEDS = [76071, 76072, 76073, 76074, 76075]
+PART_D_TRAIN_SEEDS = [760721, 760722, 760723, 760724, 760725]
 PART_D_TRIALS_PER_SWEEP = 12
 PART_D_BATCH = 2
 PART_D_UPDATES = 500
@@ -766,6 +766,15 @@ def score_part_a(runs: list[dict[str, Any]], p_adj: float | None = None, margin:
             row.append(sum(vals) / len(vals) if vals else float("nan"))
         heatmap.append(dict(lr=lr, means=row))
 
+    valid_curve = [pt for pt in curve if not math.isnan(pt["mean"])]
+    peak_pt = max(valid_curve, key=lambda pt: pt["mean"]) if valid_curve else None
+    default_pt = next((pt for pt in valid_curve if abs(pt["clip"] - 0.2) < 1e-9), None)
+    interior_peak = dict(
+        peak_clip=peak_pt["clip"] if peak_pt else None,
+        peak_mean=peak_pt["mean"] if peak_pt else float("nan"),
+        peak_minus_default=(peak_pt["mean"] - default_pt["mean"]) if (peak_pt and default_pt) else float("nan"),
+    )
+
     return dict(
         part="A",
         primary=primary,
@@ -773,6 +782,7 @@ def score_part_a(runs: list[dict[str, Any]], p_adj: float | None = None, margin:
         margin=margin,
         verdict=verdict,
         secondary_025_vs_02=secondary_025_02,
+        interior_peak=interior_peak,
         curve=curve,
         heatmap=heatmap,
     )
@@ -920,9 +930,9 @@ def score_part_d(sweeps: list[dict[str, Any]], p_adj: float | None = None) -> di
     paired_profit_diffs = [p_by_seed[s] - r_by_seed[s] for s in PART_D_TRAIN_SEEDS if s in p_by_seed and s in r_by_seed]
     heldout_contrast = paired_t_ci(paired_profit_diffs)
 
-    if len(prot) < 4 or len(rand) < 4:
+    if len(prot) < 5 or len(rand) < 5:
         verdict = "unresolved"
-    elif p_use < 0.05 and prot_med_clip <= 0.05 and p_low >= 3:
+    elif p_use < 0.05 and prot_med_clip <= 0.05 and p_low >= 4:
         verdict = "reproducible_pull"
     elif p_low <= 1 and prot_med_clip > 0.10:
         verdict = "shared_seed_artefact"
