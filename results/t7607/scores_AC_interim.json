@@ -195,7 +195,7 @@
         },
         "per_config": [
           {
-            "config_key": "protein_top1_t3",
+            "cfg": "protein_top1_t3",
             "tuner": "protein",
             "tier": "top",
             "e1_score": 18.44,
@@ -214,7 +214,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "protein_top2_t13",
+            "cfg": "protein_top2_t13",
             "tuner": "protein",
             "tier": "top",
             "e1_score": 17.84,
@@ -233,7 +233,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "protein_top3_t6",
+            "cfg": "protein_top3_t6",
             "tuner": "protein",
             "tier": "top",
             "e1_score": 17.73,
@@ -252,7 +252,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "protein_top4_t18",
+            "cfg": "protein_top4_t18",
             "tuner": "protein",
             "tier": "top",
             "e1_score": 17.66,
@@ -271,7 +271,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "protein_mid1_t20",
+            "cfg": "protein_mid1_t20",
             "tuner": "protein",
             "tier": "mid",
             "e1_score": 16.28,
@@ -290,7 +290,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "protein_mid2_t9",
+            "cfg": "protein_mid2_t9",
             "tuner": "protein",
             "tier": "mid",
             "e1_score": 15.82,
@@ -309,7 +309,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "random_top1_t41",
+            "cfg": "random_top1_t41",
             "tuner": "random",
             "tier": "top",
             "e1_score": 16.9,
@@ -328,7 +328,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "random_top2_t27",
+            "cfg": "random_top2_t27",
             "tuner": "random",
             "tier": "top",
             "e1_score": 16.48,
@@ -347,7 +347,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "random_top3_t6",
+            "cfg": "random_top3_t6",
             "tuner": "random",
             "tier": "top",
             "e1_score": 15.92,
@@ -366,7 +366,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "random_top4_t23",
+            "cfg": "random_top4_t23",
             "tuner": "random",
             "tier": "top",
             "e1_score": 15.06,
@@ -385,7 +385,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "random_mid1_t14",
+            "cfg": "random_mid1_t14",
             "tuner": "random",
             "tier": "mid",
             "e1_score": 8.27,
@@ -404,7 +404,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "random_mid2_t32",
+            "cfg": "random_mid2_t32",
             "tuner": "random",
             "tier": "mid",
             "e1_score": 8.11,
@@ -443,7 +443,7 @@
         },
         "per_config": [
           {
-            "config_key": "protein_top1_t3",
+            "cfg": "protein_top1_t3",
             "tuner": "protein",
             "tier": "top",
             "e1_score": 18.44,
@@ -462,7 +462,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "protein_top2_t13",
+            "cfg": "protein_top2_t13",
             "tuner": "protein",
             "tier": "top",
             "e1_score": 17.84,
@@ -481,7 +481,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "protein_top3_t6",
+            "cfg": "protein_top3_t6",
             "tuner": "protein",
             "tier": "top",
             "e1_score": 17.73,
@@ -500,7 +500,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "protein_top4_t18",
+            "cfg": "protein_top4_t18",
             "tuner": "protein",
             "tier": "top",
             "e1_score": 17.66,
@@ -519,7 +519,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "protein_mid1_t20",
+            "cfg": "protein_mid1_t20",
             "tuner": "protein",
             "tier": "mid",
             "e1_score": 16.28,
@@ -538,7 +538,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "protein_mid2_t9",
+            "cfg": "protein_mid2_t9",
             "tuner": "protein",
             "tier": "mid",
             "e1_score": 15.82,
@@ -557,7 +557,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "random_top1_t41",
+            "cfg": "random_top1_t41",
             "tuner": "random",
             "tier": "top",
             "e1_score": 16.9,
@@ -576,7 +576,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "random_top2_t27",
+            "cfg": "random_top2_t27",
             "tuner": "random",
             "tier": "top",
             "e1_score": 16.48,
@@ -595,7 +595,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "random_top3_t6",
+            "cfg": "random_top3_t6",
             "tuner": "random",
             "tier": "top",
             "e1_score": 15.92,
@@ -614,7 +614,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "random_top4_t23",
+            "cfg": "random_top4_t23",
             "tuner": "random",
             "tier": "top",
             "e1_score": 15.06,
@@ -633,7 +633,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "random_mid1_t14",
+            "cfg": "random_mid1_t14",
             "tuner": "random",
             "tier": "mid",
             "e1_score": 8.27,
@@ -652,7 +652,7 @@
             "shrinkage": NaN
           },
           {
-            "config_key": "random_mid2_t32",
+            "cfg": "random_mid2_t32",
             "tuner": "random",
             "tier": "mid",
             "e1_score": 8.11,

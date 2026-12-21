@@ -66,7 +66,7 @@ def load_part_b(data_dir: Path) -> list[dict[str, Any]]:
             continue
         rec = dict(
             run_id=sp["run_id"],
-            config_key=sp["meta"]["config_key"],
+            cfg=sp["meta"]["config_key"],
             tuner=sp["meta"]["tuner"],
             tier=sp["meta"]["tier"],
             seed=sp["seed"],

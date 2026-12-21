@@ -794,7 +794,7 @@ def score_part_b(runs: list[dict[str, Any]], p_adj: float | None = None, margin:
         by_cfg: dict[str, dict[int, float]] = {}
         for r in runs:
             if score_key in r and r[score_key] is not None:
-                by_cfg.setdefault(r["config_key"], {})[int(r["seed"])] = float(r[score_key])
+                by_cfg.setdefault(r["cfg"], {})[int(r["seed"])] = float(r[score_key])
         p_top = [c["cfg_id"] for c in PART_B_CONFIGS if c["tuner"] == "protein" and c["tier"] == "top"]
         r_top = [c["cfg_id"] for c in PART_B_CONFIGS if c["tuner"] == "random" and c["tier"] == "top"]
         diffs = []
@@ -809,7 +809,7 @@ def score_part_b(runs: list[dict[str, Any]], p_adj: float | None = None, margin:
             vals = list(by_cfg.get(cfg["cfg_id"], {}).values())
             st = paired_t_ci(vals)
             shrink = (cfg["e1_score"] - st["mean"]) if not math.isnan(st["mean"]) else float("nan")
-            per_config.append(dict(config_key=cfg["cfg_id"], tuner=cfg["tuner"], tier=cfg["tier"],
+            per_config.append(dict(cfg=cfg["cfg_id"], tuner=cfg["tuner"], tier=cfg["tier"],
                                    e1_score=cfg["e1_score"], e1_steps=cfg["e1_steps"],
                                    clip=cfg["clip"], retest=st, shrinkage=shrink))
         group_shrink = {}
