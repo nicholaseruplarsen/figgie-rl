@@ -31,6 +31,17 @@ The following cell comparisons were chosen after seeing the scores, so they are 
 
 The BC starting checkpoint scores $7.52 per game (95% half-width 2.25 over games, one eval) on the same deals. The low-clip runs score far above it, so they win by learning and not by staying near the starting policy. This eval is exploratory and was added after Part A's primary result.
 
+## Training profit points the other way (exploratory)
+
+This check was added after seeing the training curves. Averaged over the last 100 updates of the 35 primary-row runs, training profit is lower at low clip. The same low-minus-standard contrast as the primary gives -5.20, 95% CI [-6.98, -3.42], n=5.
+
+| clip | 0.00625 | 0.0125 | 0.025 | 0.05 | 0.1 | 0.2 | 0.4 |
+|---|---|---|---|---|---|---|---|
+| training profit, last 100 updates | 47.34 | 48.01 | 50.15 | 51.67 | 53.40 | 54.33 | 53.07 |
+| test-table profit | 20.04 | 19.14 | 18.81 | 17.42 | 15.53 | 13.31 | 15.00 |
+
+The two measures differ in three ways. Training seats are filled from the scripted baselines and, 30% of the time after warm-up, from the run's own past snapshots. The snapshots differ between runs, so each run faces its own opponents. Training play samples actions, and the test plays the most likely action. The data here cannot say which of these causes the reversal. It does mean the Part A discovery is about the fixed test table (FairValue, Bayesian and MarketMaker) under most-likely-action play, and is not shown for other opponents.
+
 ## Part B retest (Block B, final)
 
 At the primary length of 500 updates, the four top PROTEIN configs average $17.98 per game on fresh seeds and deals, and the four top random configs average $12.52. The seed-paired difference is +5.46, 95% CI [+3.60, +7.32], n=3, p=0.0062, Holm p 0.019. That Holm value cannot change with Part D, whose smallest possible p is 0.0079.
