@@ -44,6 +44,7 @@ Seeds 301–308 are also used up as training seeds for a fresh claim about the T
 it does not make the old trained networks independent.
 
 Deals 2,200,000 to 2,299,999 are reserved by T-7607 on its own branch, so T-7766 starts above them.
+Its test block has 1000 deals per seed on T_clean_rs and T_eval, and 4000 on T_heldout.
 
 T-7768 draws its learning curves and its KL state bank on the T-7766 development deals 2,500,000 to 2,510,031. On T_heldout both studies
 play 4000 deals per seed, on the other tables 1000.

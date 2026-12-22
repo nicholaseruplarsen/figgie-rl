@@ -7,3 +7,4 @@ Kept from the seal (153a978, Trackinizer 7557 and 7558) onward. Seeds, configs, 
 3. Clock offset, not a deviation. The clock on tsinghua-gpu runs 7 min 20 s ahead of UTC, so block A's log timestamps do too. In UTC, as measured by the operator, the smoke ran 14:10:40 to 14:17:03 and block A started at 14:22:48, after the smoke had passed.
 4. Rented machines. Blocks B and C ran on rented RTX 4090s ($2.69 and $1.21, including $0.18 for two machines that never started). Block A ran on tsinghua-gpu, free. Every evaluation ran on its own block's machine.
 5. Scored once, at 22:38 UTC on 2026-12-22, after all three blocks were verified.
+6. After scoring, the base branch (T-7766 results and its placebo change) was merged in to clear a conflict in `docs/TEST_BLOCKS.md`. Nothing was rerun. The scored runs are those of commit 153a9783.
