@@ -65,17 +65,23 @@ Runs finished later are reported as a separate, unsealed addition.
 
 The unit is the seed: the mean over shared deals of the paired profit difference, with a 95% t interval.
 
-| id | contrast | yes if | no if |
-|---|---|---|---|
-| P1 | slots_wm - slot_pool | lower end > 0 | upper end < 0 |
-| P2 | slots_wm - slots_wm_shuf | lower end > 0 | upper end < 0 |
+| id | contrast | claim | yes if | no if |
+|---|---|---|---|---|
+| P1 | slots_wm - slot_pool | a gain above $5 | lower end > 5 | upper end < 5 |
+| P2 | slots_wm - slots_wm_shuf | a gain above $5 | lower end > 5 | upper end < 5 |
 
-"The world model helps on unseen opponents" needs both to be yes, so no multiplicity correction is applied. P1 alone could be
-any auxiliary loss, P2 alone could be a harmful placebo. Anything else is "does not help" (one no), "hurts" (two no) or
-unresolved. When unresolved and an upper end is below $5, a gain of $5 or more is reported as excluded. $5 is about 8% of the $61.8
-that knowing the goal suit adds over the base policy on Unseen.
+Why $5 and not 0. The drone result that motivates this study was several-fold, so a large gain is the claim to test. $5 would about
+double what Slots earns on Unseen (5.06), and is about 8% of the $61.8 that knowing the goal suit adds over the base policy there.
+A primary against 0 was drafted first (commit 9bbb3aa). The registry refused it: with my forecast and 4 seeds it would be
+inconclusive with probability 0.93, and no affordable number of seeds changes that. The margin was then changed, with the
+forecasts left as they were. No run existed.
 
-Secondary, with 95% intervals and no correction: the same two contrasts on Matched and Legacy, both for the Hypernet on all
+The sign is still reported, as a secondary reading of the same two intervals. "Helps" needs both lower ends above 0, "hurts" both upper
+ends below 0, and "does not help" one upper end below 0. Both contrasts are needed because P1 alone could be any auxiliary loss, and P2
+alone could be a harmful placebo. No multiplicity correction is applied, since the joint claims need both. If the sign is unresolved, the
+answer is "unresolved", with "a gain of $5 or more is excluded" added when an upper end is below 5.
+
+Other secondary contrasts, with 95% intervals and no correction: the same two contrasts on Matched and Legacy, both for the Hypernet on all
 three tables, and plan minus no plan for three models on all three tables.
 
 Reach. The pilot is the seed-level difference Hypernet minus Slots over seeds 301-308, which compares two independently
@@ -88,7 +94,7 @@ trained networks as here. Its SD is 4.90 (Matched), 5.53 (Legacy) and 2.31 (Unse
 | Legacy | 5.53 | 8.8 | 4.6 | 11.1 | 6.3 |
 | Unseen | 1.93 | 3.1 | 1.6 | 3.9 | 2.2 |
 
-Four seeds can only show a large effect. An unresolved result there is not evidence of no effect.
+Four seeds can only show a large effect. An unresolved sign there is not evidence of no effect.
 
 ## Forecasts
 
@@ -119,4 +125,4 @@ against a "no effect" interval of the pilot's own 90% half-width, and the hit ra
 - The model predicts the future under the current policy, given only the first action. Its Q values are not off-policy safe.
 - One of the three Unseen opponents (AdaptiveMM) is in the training pool.
 
-Evaluator (sha256 of t7768_score.py, t7768_core.py, t7766_core.py and placebo_gate.py joined): 61006dd6bbc438bd18213f5ea1ded2c6d2c35d55f47f7da5ef2b26fb2d44b578
+Evaluator (sha256 of t7768_score.py, t7768_core.py, t7766_core.py and placebo_gate.py joined): dee347480879c2a250ecd1cb9dae587af0d28e8997da1526badd4f5181fd50a5

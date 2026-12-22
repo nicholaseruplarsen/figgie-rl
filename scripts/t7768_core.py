@@ -65,7 +65,7 @@ def manipulation(trains):
 
 
 def joint(p1, p2, manip_ok):
-    """The one-line answer from the two primary intervals."""
+    """The one-line answer from the two primary intervals: against 0 first, then against BIG_GAIN."""
     if not manip_ok:
         return "not a test: the world model was not learned"
     v = P.verdict(p1), P.verdict(p2)
@@ -76,8 +76,9 @@ def joint(p1, p2, manip_ok):
     return f"unresolved, a gain of ${BIG_GAIN:g} or more is excluded" if min(p1[1], p2[1]) < BIG_GAIN else "unresolved"
 
 
-def contrast_row(prof, a, b, table, seeds):
+def contrast_row(prof, a, b, table, seeds, margin=0.0):
+    """verdict: is the effect above the margin (yes), below it (no), or unresolved, by the 95% interval."""
     v = P.contrast(prof, a, b, table, seeds)
     ci = P.t_interval(v, 0.95)
     return dict(a=a, b=b, table=LABEL[table], mean=mean(v), sd=stdev(v), n_seeds=len(v), ci95=ci, ci90=P.t_interval(v, 0.90),
-                seeds=v, verdict=P.verdict(ci), reach80=P.reach(stdev(v), len(v)))
+                seeds=v, margin=margin, verdict=P.verdict(ci, -margin), reach80=P.reach(stdev(v), len(v)))

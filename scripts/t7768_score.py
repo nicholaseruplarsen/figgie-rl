@@ -79,9 +79,9 @@ def summarise(seeds, evals, trains, checks, preds):
     prof = {(e["model"], e["seed"]): e["profit"] for e in evals}
     fam = {m: f for f, ms in C.FAMILY.items() for m in ms}
 
-    def rows(d):
-        return {k: C.contrast_row(prof, *v, seeds[fam[v[0]]]) for k, v in d.items() if seeds[fam[v[0]]]}
-    prim, sec = rows(C.PRIMARY), rows(C.SECONDARY)
+    def rows(d, margin=0.0):
+        return {k: C.contrast_row(prof, *v, seeds[fam[v[0]]], margin) for k, v in d.items() if seeds[fam[v[0]]]}
+    prim, sec = rows(C.PRIMARY, C.BIG_GAIN), rows(C.SECONDARY)
     levels = {}
     for m in C.MODELS:
         if seeds[fam[m]]:

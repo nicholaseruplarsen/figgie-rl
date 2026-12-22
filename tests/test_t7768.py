@@ -258,6 +258,13 @@ def test_scorer_refuses(breakage, word):
     assert any(word in p for p in S.problems(*S.pick(ev, tr, ck)))
 
 
+def test_primary_verdict_is_against_the_margin():
+    prof = {(m, s): {"T_heldout": [v + s % 2] * 4000} for m, v in (("slots_wm", 9), ("slot_pool", 1)) for s in range(301, 305)}
+    row = lambda margin: C.contrast_row({k: {t: [x + 0.1 * (k[1] % 3) * (k[0] == "slots_wm") for x in v] for t, v in d.items()} for k, d in prof.items()},  # noqa: E731
+                                        "slots_wm", "slot_pool", "T_heldout", range(301, 305), margin)["verdict"]
+    assert (row(0.0), row(5.0), row(8.1), row(20.0)) == ("yes", "yes", "unresolved", "no")
+
+
 def test_joint_answer():
     assert C.joint((1, 3), (0.5, 4), True) == "helps" and C.joint((1, 3), (0.5, 4), False).startswith("not a test")
     assert C.joint((-3, -1), (0.5, 4), True) == "does not help" and C.joint((-3, -1), (-4, -1), True) == "hurts"
