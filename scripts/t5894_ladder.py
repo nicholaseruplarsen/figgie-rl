@@ -83,12 +83,13 @@ def cmd_bc(a):
 
 def cmd_bceval(a):
     """The BC init's own profit on every table and the run's deals, so RL gains can be told from BC start (Geoff)."""
+    check_confirm(a)
     import neon_e2b_train_eval as N
     out = Path(a.out) / f"bc_h{a.hidden}{'_' + a.heur_pool if a.heur_pool else ''}_s{a.seed}.json"
     if out.exists():
         print(f"exists {out}")
         return
-    deals = eval_deals(a.block, a.seed, a.eval_deals)
+    deals = eval_deals(a.block, a.seed, a.eval_deals, a.eval_base)
     ev = {t: N.eval_ckpt_on_table(str(bc_path(a.hidden, a.heur_pool)), t, str(ROOT / "checkpoints/ppo_v2.pt"), deals,
                                   a.eval_procs) for t in TABLES}
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -127,6 +128,7 @@ def init_ckpt(arm, hidden, path, heur=None):
 
 
 def cmd_run(a):
+    check_confirm(a)
     import neon_e2b_train_eval as N
     run_dir = Path(a.out) / f"{a.arm}_h{a.hidden}_s{a.seed}"
     if (run_dir / "done").exists():
@@ -150,11 +152,11 @@ def cmd_run(a):
                             device="cuda" if torch.cuda.is_available() else "cpu", batched_opps=batched, heur=a.heur_pool, p_sp=a.p_sp,
                             rs_parent_dir=run_dir, track=TRACK, rs_name=f"t5894-{a.arm}-h{a.hidden}-s{a.seed}", kb_post="tsinghua/figgie-neon/t5894-ladder")
     t_train = time.time() - t0
-    deals = eval_deals(a.block, a.seed, a.eval_deals)
+    deals = eval_deals(a.block, a.seed, a.eval_deals, a.eval_base)
     ev = {t: N.eval_ckpt_on_table(str(run_dir / "final.pt"), t, str(ROOT / "checkpoints/ppo_v2.pt"), deals, a.eval_procs)
           for t in TABLES}
     curve = [json.loads(l) for l in open(run_dir / "train_log.jsonl")]
-    res = dict(arm=a.arm, hidden=a.hidden, seed=a.seed, block=a.block, updates=a.updates, envs=a.envs, steps=a.steps,
+    res = dict(arm=a.arm, hidden=a.hidden, seed=a.seed, block=a.block, study=a.study, updates=a.updates, envs=a.envs, steps=a.steps,
                deals=[deals[0], deals[-1]], profit={t: v.tolist() for t, v in ev.items()},
                mean={t: float(v.mean()) for t, v in ev.items()},
                curve_profit=[r["profit"] for r in curve], curve_sec=[r["sec"] for r in curve],
@@ -171,9 +173,20 @@ def cmd_run(a):
                           train_h=round(t_train / 3600, 2))), flush=True)
 
 
-def eval_deals(block, seed, n):
-    base = EVAL_BASE[block] + 10_000 * (seed % 100)
+def eval_deals(block, seed, n, base=None):
+    base = (EVAL_BASE[block] if base is None else base) + 10_000 * (seed % 100)
     return list(range(base, base + n))
+
+
+def check_confirm(a):
+    """A confirm run needs a block its study reserved and no other study opened (docs/TEST_BLOCKS.md)."""
+    from deal_blocks import REGISTER, confirm_problem, parse
+    if a.block != "confirm":
+        return
+    deals = eval_deals(a.block, a.seed, a.eval_deals, a.eval_base)
+    bad = confirm_problem(parse(REGISTER.read_text()), a.study, deals[0], deals[-1])
+    if bad:
+        raise SystemExit(f"refusing --block confirm: {bad}")
 
 
 def log_eval(run_dir, res):
@@ -317,6 +330,8 @@ def main():
     be.add_argument("--seed", type=int, required=True)
     be.add_argument("--heur-pool", choices=["tclean"], default=None)
     be.add_argument("--block", choices=list(EVAL_BASE), default="pilot")
+    be.add_argument("--study", help="ticket that owns the confirm block in docs/TEST_BLOCKS.md")
+    be.add_argument("--eval-base", type=int, help="first deal of the block minus 10000 (default 500000 or 600000)")
     be.add_argument("--eval-deals", type=int, default=1000)
     be.add_argument("--eval-procs", type=int, default=8)
     be.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
@@ -332,6 +347,8 @@ def main():
     r.add_argument("--eval-procs", type=int, default=8)
     r.add_argument("--batched", choices=["auto", "on", "off"], default="auto")
     r.add_argument("--block", choices=list(EVAL_BASE), default="pilot")
+    r.add_argument("--study", help="ticket that owns the confirm block in docs/TEST_BLOCKS.md")
+    r.add_argument("--eval-base", type=int, help="first deal of the block minus 10000 (default 500000 or 600000)")
     r.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
     r.add_argument("--allow-unpushed", action="store_true", help="smoke tests only")
     r.add_argument("--heur-pool", choices=["tclean", "dr"], default=None, help="heuristic training seats (and BC init)")

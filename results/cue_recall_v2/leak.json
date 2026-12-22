@@ -1,0 +1,36 @@
+{
+ "original": {
+  "games": 2000,
+  "inputs_after_0_identical": true,
+  "every_game_cued_at_0": true,
+  "none_state_identical": {
+   "1": true,
+   "60": true,
+   "120": true,
+   "239": true
+  },
+  "clean": true
+ },
+ "fresh": {
+  "games": 10000,
+  "inputs_after_0_identical": true,
+  "every_game_cued_at_0": true,
+  "none_state_identical": {
+   "1": true,
+   "60": true,
+   "120": true,
+   "239": true
+  },
+  "clean": true
+ },
+ "clean": true,
+ "seconds": 1025.4,
+ "_provenance": {
+  "code_commit": "5cb931d1d3ec2116ef4f821a8926ac3c35f62397",
+  "dirty": null,
+  "source": "CODE_VERSION",
+  "stamped": "2026-12-22T18:23:47+0800",
+  "stamp": "at evaluation",
+  "script": "scripts/cue_recall_v2.py"
+ }
+}
