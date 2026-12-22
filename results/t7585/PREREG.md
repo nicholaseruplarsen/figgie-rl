@@ -230,3 +230,86 @@ The search pattern missed numbers that start with 2. T-7569 (`scripts/t7569_orac
 The block is unchanged because nothing overlaps. Its deals end at 1,183,999 and its engine seeds at 2,183,999, while
 T-7569's engine seeds start at 3,010,000. Its opponent seeds run from 11,100,000 to 11,839,993, and T-7569's start at
 20,100,000. A wider search over the scripts of every branch found no other study above 1,000,000.
+
+## Deviation: 24 runs trained with the wrong self-play share (2026-12-19, before any result was opened by the author)
+
+This prereg fixes p_sp 0 for both studies. The runner's default is 0.3, and the launch script did not pass `--p-sp`.
+Daniel (Ops), who launched the grid, found this and reported it in a message that Elad read at about 07:57 UTC on 2026-12-19. All 24
+finished runs record p_sp 0.3: the 16 h512 runs of study A, and base_cc and oracle at h128 for seeds 301–304.
+
+The original seal (f0e2f5e, 2026-12-17) fixes the value in two places, quoted here:
+
+- Line 21, study A: "Arms (new runs, 16). base_cc and slot_dr, width 512, seeds 301–308, 1000 updates, 64 envs, p_sp 0,
+  batched".
+- Line 45, study B: "sealed T-5894 recipe (64 envs, p_sp 0, `--heur-pool tclean`, pool_quotes_trades encoder)."
+
+The other 8 runs (slot_pool and m2_pool at h128, seeds 301–304) failed because their encoder file was missing on the
+box. Daniel has since copied it there and reports sha256 24999df8019a99a3af3ae3e84deaa1a190843fc453e1f96c96a0c4ee161d6639,
+which matches the copy on wsl2.
+
+Decision, made without seeing a result:
+
+- All 24 are rerun at p_sp 0 and the 8 are launched at p_sp 0, from commit 91d1a92, each into a new empty folder.
+  Seeds, arms, updates, deals, margins and rules do not change.
+- The 24 runs at 0.3 are void for this prereg. The comparators trained at p_sp 0, and item 2 of Amendment 1 also relies
+  on p_sp 0. The scorer already refuses a file with any other value.
+- They are kept in a separate folder and stay unopened until the sealed analysis has been scored. Any later use is a
+  separate exploratory analysis.
+
+Two provenance steps were also missed in the first launch. Only `tests/test_t7585_pool.py` was run, not
+`tests/test_t5894_prov.py`, and the runs used `--allow-unpushed` because the box copy has no git folder. The relaunch
+runs both test files and uses a `PROVENANCE.json` that passes the runner's own check, without that flag.
+
+The relaunch also passes `--batched on` for every run. The first launch left it on auto, which is off at h128. The six
+T-5894 h128 comparators on wsl2 recorded it on, and study B keeps the T-5894 recipe. The two paths are tested to play
+the same (`tests/test_remote_opp.py`), so this matches the recipe and is not expected to change results.
+
+## Who has seen a result (Daniel's answer, read by Elad at about 08:03 UTC on 2026-12-19)
+
+Daniel's answer, given without any number:
+
+- Daniel saw training output from one run. At about 03:03 UTC on 2026-12-18 Daniel printed the end of the training log of
+  base_cc h512 seed 301, which showed training profit, win rate and reward at about updates 27–28 of 1000.
+- Between 02:57 and 02:59 UTC that day Daniel saw the evaluation summary of a smoke run (slot_dr h512, seed 999, 2 updates,
+  8 deals), which is not one of the 32 and was deleted.
+- Daniel displayed no evaluation result from the 24 runs. On 2026-12-19 at about 08:02 UTC Daniel's script loaded their
+  result files in full and printed only config fields.
+- Daniel sent no number to anyone, before or after Amendment 1 was pushed (792a1ef, 14:19 UTC on 2026-12-18). Daniel knows of
+  nobody else who saw one but can't rule it out, because both outputs are in Daniel's chat transcript, which other agents can
+  open.
+- The Compute lead told Daniel it had opened oracle h128 seed 301 and two failure logs. Daniel does not know whether it
+  saw a profit number and has asked it to say so here.
+
+Everything above concerns the 24 void runs and a smoke run. The 32 runs that will be scored had not started when this
+was written.
+
+Geoff's rule of 2026-12-18: if Daniel only saw numbers and passed none on, the labels stay. On this answer they stay. Two
+confirmations are still open and will be added here before scoring: what the Compute lead saw, and that Geoff, Demis and
+Feynman, who shaped the amendment, had seen no number from these runs. If any of them had, every amended analysis
+becomes exploratory.
+
+Further answers, added 2026-12-19:
+
+- Compute lead: saw no training or evaluation profit number from the 24 runs and passed none on. Its one look at the run
+  folders, at 07:53 UTC on 2026-12-19, listed file names, sizes and times, error lines from logs, and the launch script.
+  It opened no result or metrics file, and says "opened" was loose wording. Basis: a keyword search of its transcript.
+- Geoff: saw no T-7585 profit number before Amendment 1. Basis: a search of Geoff's transcript up to 14:19 UTC on 2026-12-18.
+- Feynman: a scheduled reviewer with no chat found to ask. The review that led to Amendment 1 is dated 13:54 UTC on
+  2026-12-18 and says of T-7585: "I found no runs for it yet". That is a statement from the time, not a new confirmation.
+  Its saved prompt never mentions T-7585. Its record shows 56 read-only tool calls but not which files they opened, and
+  no transcript was found. The sync folder on wsl2, where it ran, was still empty at 14:14 UTC that day.
+- Demis: had seen no profit number from the 32 runs or their smoke runs before 14:19 UTC on 2026-12-18. Basis: memory and a
+  transcript search for T-7585. Demis did know the earlier pilot and comparator results, which Feynman's review quotes, when
+  approving the changes. So the amendment was made knowing those, as its margins already show.
+
+## Relaunch (2026-12-19)
+
+All 32 runs started again at 08:13 UTC by Daniel's report, 8 at a time on one A800, in the new folder
+`results/t7585/runs_psp0`. Elad checked Daniel's list of all 32 rows (arm, width, seed, updates, pool) against this
+prereg, and it matches. The first 8 runs recorded p_sp 0.0, 64 envs, 256 steps and commit 91d1a92. Batched opponents and
+the init pool are recorded only when a run ends. Until then the evidence is the command line, which sets `--batched on`
+and `--init-pool tclean`. Batched on is also what the sealed T-5894 design states (`CONFIRM_DESIGN.md` line 72 at 8f4acea).
+
+## Final exposure classification before scoring (2026-12-22)
+
+Feynman exposure remains unconfirmed. Treat all Amendment 1 analyses as exploratory, overriding the generic sealed labels printed by the scorer. The original 600k analysis is development evidence. No rerun outcomes have been inspected by Elad.
