@@ -43,7 +43,12 @@ POOL_ENC = "results/t5894/pool_enc/encoders/pool_quotes_trades.pt"
 FLOW.update({"raw_exog_pool": f"neon_raw_exog:{POOL_ENC}", "raw_bneck16_pool": f"neon_raw_exog:{POOL_ENC}",
              "slot_pool": f"neon_slot:{POOL_ENC}", "m2_pool": f"neon_slot:{POOL_ENC}"})
 BNECK = {"raw_bneck16": [85, 213, 16], "raw_bneck16_tclean": [85, 213, 16], "raw_bneck16_pool": [85, 213, 16]}
-M2_ARMS = ("m2", "m2_tclean", "m2_pool")
+# Unseen-opponent track (scripts/unseen_adapt.py): the domain-randomized encoder, trained on a broad heuristic pool that
+# excludes every T_heldout agent and the whole ValueMM quoter family (PotMM, HandMM, FlowMM, ...), plus FairValue and
+# MarketMaker so T_eval stays unseen too. The chosen Stage A encoder is copied to DR_ENC.
+DR_ENC = "results/unseen_adapt/encoders/dr.pt"
+FLOW.update({"slot_dr": f"neon_slot:{DR_ENC}", "m2_dr": f"neon_slot:{DR_ENC}"})
+M2_ARMS = ("m2", "m2_tclean", "m2_pool", "m2_dr")
 TABLES = ("T_eval", "T_heldout", "T_clean", "T_clean_rs")  # T_clean has no quoter that leaks hands, T_clean_rs is
 # T_clean with the opponents shuffled over seats per deal (same deals), so no fixed seat order to read (Geoff 11-30)
 TRACK = "tsinghua/figgie/t5894-ladder"
@@ -136,7 +141,7 @@ def cmd_run(a):
     os.environ["FIGGIE_RSRUN"] = "1"
     init = run_dir / "init.pt"
     if not init.exists():
-        init_ckpt(a.arm, a.hidden, init, a.heur_pool)
+        init_ckpt(a.arm, a.hidden, init, a.init_pool or a.heur_pool)
     # same dynamics either way (tests/test_remote_opp.py), so take the faster path: batched only pays from h512
     batched = a.batched == "on" or (a.batched == "auto" and a.hidden >= 512)
     t0 = time.time()
@@ -153,7 +158,7 @@ def cmd_run(a):
                deals=[deals[0], deals[-1]], profit={t: v.tolist() for t, v in ev.items()},
                mean={t: float(v.mean()) for t, v in ev.items()},
                curve_profit=[r["profit"] for r in curve], curve_sec=[r["sec"] for r in curve],
-               train_s=t_train, batched_opps=batched, heur_pool=a.heur_pool, p_sp=a.p_sp, eval_s=time.time() - t0 - t_train, resumed=meta.get("resumed"),
+               train_s=t_train, batched_opps=batched, heur_pool=a.heur_pool, init_pool=a.init_pool or a.heur_pool, p_sp=a.p_sp, eval_s=time.time() - t0 - t_train, resumed=meta.get("resumed"),
                provenance=dict(commit=(prov0 or {}).get("commit", "unknown"), eval_sync_commit=commit(),
                                host=socket.gethostname(), gpu=os.environ.get("PHYS_GPU"),
                                job=os.environ.get("T5894_JOB"), torch=torch.__version__))
@@ -329,7 +334,9 @@ def main():
     r.add_argument("--block", choices=list(EVAL_BASE), default="pilot")
     r.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))
     r.add_argument("--allow-unpushed", action="store_true", help="smoke tests only")
-    r.add_argument("--heur-pool", choices=["tclean"], default=None, help="heuristic training seats (and BC init)")
+    r.add_argument("--heur-pool", choices=["tclean", "dr"], default=None, help="heuristic training seats (and BC init)")
+    r.add_argument("--init-pool", choices=["tclean"], default=None,
+                   help="BC init pool when it differs from --heur-pool (T-7585 dr runs start from the tclean BC net)")
     r.add_argument("--p-sp", type=float, default=0.3, help="PFSP self-play seat share (0 = heuristic pool only)")
     fx = sub.add_parser("fixprov")
     fx.add_argument("--out", default=str(ROOT / "results/t5894/ladder"))

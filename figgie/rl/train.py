@@ -36,15 +36,32 @@ BASELINES = [C.RandomAgent, C.FairValue, C.Conservative, C.MarketMaker, C.Bayesi
 # T-5894 (Geoff 2026-11-30): heuristic seats matched to an evaluation table, so a table-specific encoder is not out
 # of distribution in training. Names go through neon_belief.make_opp (PPO_REF = the frozen ppo_v2 policy).
 HEUR_POOLS = {"tclean": ("Bayesian", "fig.AdaptiveMM", "PPO_REF")}   # = neon_belief.TABLES["T_clean"]
+# T-7585 (opponent-pool randomisation): the seat distribution the domain-randomised encoder was fit on
+# (scripts/unseen_adapt.py dr_seats). Each seat is from the T_clean trio with DR_P_TCLEAN, else uniform over DR_POOL.
+# DR_POOL holds no T_heldout-only agent (PotMM, TheHoarder), no ValueMM-family quoter and no T_eval quoter.
+DR_POOL = ("Bayesian", "fig.AdaptiveMM", "PPO_REF", "Conservative", "Random", "fig.Fundamental", "fig.BayesianMM",
+           "fig.Momentum", "fig.Random", "fb.FixedSpread", "fb.Momentum", "fb.Random", "fa.TiltInventory",
+           "fa.Spread", "fa.Seller", "fa.Noisy", "fa.PickOff", "fa.PrayingMantis")
+DR_EXCLUDED = ("fb.PotMM", "fa.TheHoarder", "fb.HandMM", "fb.FlowMM", "fb.ConstVal", "fb.PotValShuffled",
+               "FairValue", "MarketMaker")
+DR_P_TCLEAN = 0.3
+HEUR_POOLS["dr"] = DR_POOL
+
+
+def heur_name(rng, heur):
+    """Pure given rng: the name of one heuristic seat drawn from pool heur. tclean draws exactly as before T-7585."""
+    if heur == "dr":
+        return rng.choice(HEUR_POOLS["tclean"]) if rng.random() < DR_P_TCLEAN else rng.choice(DR_POOL)
+    return rng.choice(HEUR_POOLS[heur])
 
 
 def heur_opp(rng, heur):
-    """One heuristic seat: a BASELINES class (heur None) or a named agent from HEUR_POOLS[heur]."""
+    """One heuristic seat: a BASELINES class (heur None) or a named agent drawn by heur_name."""
     if heur is None:
         cls = rng.choice(BASELINES)
         return cls.name, cls(seed=rng.getrandbits(32))
     from .neon_belief import make_opp
-    name = rng.choice(HEUR_POOLS[heur])
+    name = heur_name(rng, heur)
     return name, make_opp(name, seed=rng.getrandbits(32))
 LIFT_IDS = set(range(249, 253))
 
