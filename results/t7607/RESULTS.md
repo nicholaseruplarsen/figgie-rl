@@ -31,6 +31,38 @@ The following cell comparisons were chosen after seeing the scores, so they are 
 
 The BC starting checkpoint scores $7.52 per game (95% half-width 2.25 over games, one eval) on the same deals. The low-clip runs score far above it, so they win by learning and not by staying near the starting policy. This eval is exploratory and was added after Part A's primary result.
 
+## Part B retest (Block B, final)
+
+At the primary length of 500 updates, the four top PROTEIN configs average $17.98 per game on fresh seeds and deals, and the four top random configs average $12.52. The seed-paired difference is +5.46, 95% CI [+3.60, +7.32], n=3, p=0.0062, Holm p 0.019. That Holm value cannot change with Part D, whose smallest possible p is 0.0079.
+
+The sealed rules conflict here. The discovery clause is met. The artefact clause is also met, because PROTEIN's top-4 shrinkage (-0.06) exceeds its mid-2 shrinkage (-2.33) by 2.27, which is more than the original E1 gap of 1.83 between the two tuners' top fours. The prereg text does not say which clause wins. The scorer committed before any run (b183569) checks discovery first, so the scored verdict is **discovery**, and it should be read with the conflict and the checks below.
+
+| config | clip | E1 score | retest at 500 [95% CI] | retest at 1000 [95% CI] |
+|---|---|---|---|---|
+| PROTEIN top 1 (t3) | 0.028 | 18.44 | 18.27 [17.41, 19.13] | 16.56 [12.96, 20.17] |
+| PROTEIN top 2 (t13) | 0.025 | 17.84 | 14.96 [13.30, 16.63] | 18.70 [16.44, 20.96] |
+| PROTEIN top 3 (t6) | 0.025 | 17.73 | 19.26 [17.70, 20.83] | 17.08 [15.21, 18.96] |
+| PROTEIN top 4 (t18) | 0.025 | 17.66 | 19.42 [18.92, 19.92] | 19.70 [19.55, 19.86] |
+| PROTEIN mid 1 (t20) | 0.025 | 16.28 | 19.69 [18.48, 20.89] | 18.71 [16.57, 20.85] |
+| PROTEIN mid 2 (t9) | 0.025 | 15.82 | 17.08 [15.92, 18.24] | 16.04 [12.44, 19.64] |
+| Random top 1 (t41) | 0.8 | 16.90 | 16.85 [14.83, 18.87] | 18.01 [17.11, 18.91] |
+| Random top 2 (t27) | 0.1 | 16.48 | 3.31 [-15.66, 22.28] | 14.57 [12.40, 16.74] |
+| Random top 3 (t6) | 0.2 | 15.92 | 14.82 [10.79, 18.85] | 18.24 [16.66, 19.81] |
+| Random top 4 (t23) | 0.2 | 15.06 | 15.10 [12.56, 17.63] | 13.81 [7.40, 20.22] |
+| Random mid 1 (t14) | 0.2 | 8.27 | 2.06 [-13.03, 17.15] | 6.88 [-13.17, 26.93] |
+| Random mid 2 (t32) | 0.2 | 8.11 | 7.58 [1.12, 14.05] | 8.86 [5.69, 12.04] |
+
+The preregistered secondary check at 1000 updates gives +1.86 [-0.09, +3.81], p=0.055, so the advantage is not established at the longer length. All four random top configs were trained for 1000 updates in E1, while three of the four PROTEIN top configs were trained for 500. The primary length therefore suits PROTEIN's configs better.
+
+The following checks were chosen after seeing the scores, so they are exploratory and unadjusted.
+
+- The size of the 500-update gap depends heavily on random top 2, which scored 6.33, -5.37 and 8.98 on the three seeds. Without it the gap is +2.39 [-1.15, +5.93].
+- Random's top four gain +3.64 [+0.25, +7.03] from 500 to 1000 updates. PROTEIN's top four gain +0.03 [-0.35, +0.42].
+- With each config scored at the retest length closest to its E1 length, the gap is +2.76 [+0.27, +5.24].
+- PROTEIN's top four do not beat its own mid two: -0.41 [-1.51, +0.70] at 500 updates and +0.64 [-0.88, +2.16] at 1000. All six share a clip near 0.025, so PROTEIN's ranking within that region did not repeat.
+
+Together these support the low-clip region PROTEIN found, mostly as faster learning at 500 updates, and give no support for its winner over its other low-clip trials. Part B compares whole configs that differ in more than clip, so only Part A isolates clip.
+
 ## Part C momentum (Block C plus 9 shared A1 runs, final)
 
 The intersection-union test compares log KL ratios at clip 0.00625 and 0.025:
@@ -56,14 +88,15 @@ The following reading is exploratory and not sealed. At low clip the policy move
 
 ## Pending
 
-- Part B retest.
 - Part D tuner replication.
 - The final Holm correction across all 4 parts.
 
-Figures: figs/fig1_partA_clip_curve_heatmap.png and figs/fig3_partC_momentum_mechanism.png.
+Figures: figs/fig1_partA_clip_curve_heatmap.png, figs/fig2_partB_sweep_vs_retest.png and figs/fig3_partC_momentum_mechanism.png.
 
 ## Run record
 
 On 2026-12-22 at 13:44Z the operator running Part B (Vera) printed the runner log during a progress check and saw the final profit of the first 4 finished Part B runs (protein_top1_t3 seeds 760711, 760712 and 760713, and protein_top2_t13 seed 760711). The prereg allows no interim looks. The values were not passed to the study author or anyone else, and nothing was changed because of them. The remaining Part B runs, seeds and scoring rules stay as sealed. Later progress checks only count files and START/END lines.
 
 Part D keeps its sealed order: it launches after Part B is scored. Compute offered room to run it early, and that was declined so that no prereg deviation is needed. If the 10 sweeps are split over several processes, that changes only wall time, because each sweep has its own tuner, seeds and output folder, and the tuner's cost input is a fixed step count and not measured time.
+
+Part B finished at about 19:46Z on 2026-12-22 with 36 of 36 runs complete. Two runs that had just started were set aside and retrained from scratch when the pool was widened to 15. The runs were paused several times for server load, which affects logged wall times only. The pool wrapper is kept as b_wide_wrapper.py. It is a record, and it also imports a process-listing helper that exists only on the server.
