@@ -141,6 +141,7 @@ def train_arm_seed(
     batched_opps: bool = False,
     rs_name: str | None = None,
     heur: str | None = None,
+    on_update=None,         # T-7766: called as on_update(net, update, row) at update 0 and after every update
 ) -> dict:
     run_dir.mkdir(parents=True, exist_ok=True)
     final_pt = run_dir / "final.pt"
@@ -158,7 +159,7 @@ def train_arm_seed(
     if isinstance(flow_spec, str):
         net.config["feat"] = flow_spec
     net = net.to(dev)
-    opt = torch.optim.Adam(net.parameters(), lr=lr, eps=1e-5)
+    opt = torch.optim.Adam([p for p in net.parameters() if p.requires_grad], lr=lr, eps=1e-5)
     pool = PFSPPool(p_sp=p_sp, net_config=net.config, heur=heur)
 
     first = 0
@@ -218,6 +219,8 @@ def train_arm_seed(
     start = torch.ones(B, device=dev)
     logf = open(run_dir / "train_log.jsonl", "a")
     last_row = {}
+    if on_update is not None and first == 0:
+        on_update(net, 0, None)
 
     for upd in range(first + 1, updates + 1):
         t0 = time.time()
@@ -309,7 +312,10 @@ def train_arm_seed(
             pool=len(pool.members),
             reward=round(Rs.mean().item(), 5),
             **{k: round(v / n, 4) for k, v in stats.items()},
+            ev=round(1.0 - (ret - Vs).var().item() / max(ret.var().item(), 1e-12), 4),    # critic explained variance
         )
+        if on_update is not None:
+            on_update(net, upd, last_row)
         logf.write(json.dumps(last_row) + "\n")
         logf.flush()
         if rs is not None:
