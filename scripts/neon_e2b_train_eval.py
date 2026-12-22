@@ -142,6 +142,7 @@ def train_arm_seed(
     rs_name: str | None = None,
     heur: str | None = None,
     on_update=None,         # T-7766: called as on_update(net, update, row) at update 0 and after every update
+    aux=None,               # T-7768: figgie.rl.world_model.AuxLoss, an extra loss on the unrolled policy state
 ) -> dict:
     run_dir.mkdir(parents=True, exist_ok=True)
     final_pt = run_dir / "final.pt"
@@ -229,6 +230,7 @@ def train_arm_seed(
         As = torch.zeros(T, B, dtype=torch.long, device=dev)
         LPs, Vs, Rs = (torch.zeros(T, B, device=dev) for _ in range(3))
         Ds = torch.zeros(T, B, device=dev)
+        Zs = torch.zeros(T, B, net.hidden, device=dev) if aux is not None else None
         Hs = {}
         infos = []
         venv.sync(pool)
@@ -242,6 +244,8 @@ def train_arm_seed(
                 if t % chunk == 0:
                     Hs[t] = h
                 logits, v, h = net.step(X, h, M)
+                if aux is not None:
+                    Zs[t] = net.last_z
                 dist = torch.distributions.Categorical(logits=logits)
                 a = dist.sample()
                 Xs[t], Ms[t], As[t], LPs[t], Vs[t] = X, M, a, dist.log_prob(a), v
@@ -264,9 +268,12 @@ def train_arm_seed(
             adv[t] = last
         ret = adv + Vs
 
+        if aux is not None:
+            aux.prepare(net, upd, Xs, Zs, As, Rs, Ds)
         net.train()
         chunks = list(range(0, T, chunk))
         stats = dict(pg=0.0, vf=0.0, ent=0.0, kl=0.0, clipfrac=0.0, n=0)
+        gnorms = []
         for _ in range(ppo_epochs):
             random.shuffle(chunks)
             for k, c0 in enumerate(chunks):
@@ -281,6 +288,11 @@ def train_arm_seed(
                 vf = 0.5 * (v - ret[sl]).pow(2).mean()
                 ent = dist.entropy().mean()
                 loss = pg + vf_coef * vf - ent_coef * ent
+                if aux is not None:
+                    ax, ax_stats = aux.loss(net, sl)
+                    loss = loss + aux.coef * ax
+                    for name, val in dict(wm=ax.item(), **ax_stats).items():
+                        stats[name] = stats.get(name, 0.0) + val
                 (loss / accum).backward()
                 stats["pg"] += pg.item()
                 stats["vf"] += vf.item()
@@ -291,7 +303,11 @@ def train_arm_seed(
                     stats["kl"] += ((lr_.exp() - 1) - lr_).mean().item()
                     stats["clipfrac"] += ((ratio - 1).abs() > clip).float().mean().item()
                 if (k + 1) % accum == 0 or k == len(chunks) - 1:
-                    torch.nn.utils.clip_grad_norm_(net.parameters(), max_grad_norm)
+                    # the world model's own weights are clipped apart, so the policy keeps its full clipping budget
+                    gn = torch.nn.utils.clip_grad_norm_([p for name, p in net.named_parameters() if not name.startswith("wm.")], max_grad_norm)
+                    if aux is not None:
+                        gnorms.append(gn.item())
+                        torch.nn.utils.clip_grad_norm_(net.wm.parameters(), max_grad_norm)
                     opt.step()
                     opt.zero_grad()
 
@@ -314,6 +330,8 @@ def train_arm_seed(
             **{k: round(v / n, 4) for k, v in stats.items()},
             ev=round(1.0 - (ret - Vs).var().item() / max(ret.var().item(), 1e-12), 4),    # critic explained variance
         )
+        if aux is not None:
+            last_row["gnorm"] = round(float(np.mean(gnorms)), 4)        # policy gradient norm before clipping, aux loss included
         if on_update is not None:
             on_update(net, upd, last_row)
         logf.write(json.dumps(last_row) + "\n")
