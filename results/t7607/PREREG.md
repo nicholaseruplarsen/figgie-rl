@@ -214,3 +214,12 @@ Sealed before any production run completes and before Part D launches.
 1. Part D sample size increased from 4 vs 4 to 5 vs 5 sweeps (tuner seeds `76071..76075` paired with training seeds `760721..760725`, 120 runs total, +24 runs / +17 h wall). Under Holm-Bonferroni across 4 primary tests ($\alpha = 0.05$), rank 1 requires $p \le 0.0125$, which two-sided exact Mann-Whitney U at 4 vs 4 cannot reach (minimum $p = 2/70 = 0.0286$). At 5 vs 5, minimum two-sided $p = 2/252 = 0.00794 < 0.0125$, clearing Holm rank 1. Part D decision thresholds update symmetrically to at least 4 of 5 PROTEIN sweeps landing at `clip <= 0.05` for `reproducible_pull`, and at most 1 of 5 with median winning clip $> 0.10$ for `shared_seed_artefact`.
 2. Part A retains its exact primary contrast `mean(clip <= 0.025) - mean(clip >= 0.2)` and adds a secondary descriptive peak/curvature readout (argmax clip and peak-minus-default contrast across all 7 clips) so an interior optimum at `clip = 0.05` or `0.1` is explicitly reported.
 
+
+## Addendum 2 (2026-12-22, operational, before the wider pool starts and before Part D launches)
+
+Part B has started and none of its results have been synced or scored. The operator accidentally saw 4 Part B profits (see the run record in RESULTS.md), and they played no part in this change. The reason for it is that Compute raised the core limit on `tsinghua-gpu`.
+
+1. The 2-concurrent-runs setting under the compute plan is replaced for the remaining work. Part B may run up to 15 runs at once, and Part D may run its 10 sweeps as up to 10 processes with one sweep each, within the limit Compute sets.
+2. The wider Part B pool uses a wrapper outside the repository that calls `execute_run` from commit b183569. The runner and its 2-worker guard stay unchanged. The wrapper is copied into the study record afterwards.
+3. Specs, training and evaluation seeds, deal blocks, updates, `procs`, `threads`, scoring rules and the order (Part D launches only after Part B is scored) stay as sealed. Each sweep still runs its own trials in batches of 2, so its proposals see the same history as before.
+4. Concurrency should not affect scores. Each run has its own seeds and folder, the environment workers are read in a fixed order, evaluation maps fixed game seeds, the tuner's cost is a fixed step count, and elapsed time is only logged. This comes from reading the code and was not tested by a repeat run.
