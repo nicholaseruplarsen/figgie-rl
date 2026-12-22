@@ -33,7 +33,7 @@ look. Training and recording deals are listed because they must not be reused as
 | 1110000 | 1183999 | T_clean_rs, T_heldout | 301-308 | T-7585 | not opened | reserved |
 | 2010000 | 2080999 | T_clean_rs, T_eval, T_heldout | 1-8 | T-7569 | 2026-12-16 | development |
 | 2110000 | 2110199 | T_clean_rs, T_eval, T_heldout | 1 | T-7569 pilot | 2026-12-16 | development |
-| 2410000 | 2489999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7766 (4000 deals on T_heldout) | not opened | reserved |
+| 2410000 | 2489999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7766 | not opened | reserved |
 | 2500000 | 2539999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7766 | 2026-12-22 (training curves, KL bank, placebo gate, smoke) | development |
 
 T-7585 covers its main analysis and C1, the FairValue comparison sealed in `results/t7585/C1_PREREG.md`.
@@ -42,3 +42,4 @@ Seeds 301–308 are also used up as training seeds for a fresh claim about the T
 it does not make the old trained networks independent.
 
 Deals 2,200,000 to 2,299,999 are reserved by T-7607 on its own branch, so T-7766 starts above them.
+Its test block has 1000 deals per seed on T_clean_rs and T_eval, and 4000 on T_heldout.

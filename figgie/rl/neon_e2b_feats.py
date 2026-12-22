@@ -157,20 +157,29 @@ class SlotTemperFeaturizer(_TwoBeliefFeaturizer):
         return temper_to_prior(p_t, np.exp(self._log_p_hand.numpy().astype(np.float64)))
 
 
+PERMS = list(itertools.permutations(range(4)))
+
+
+def placebo_perm(hands0, me):
+    """One of the 24 suit permutations from a hash of all four dealt hands and the seat (pure). Hashing only the player's
+    own hand failed the T-7766 gate: about 1000 such keys exist, so the draws did not average out over games, and the
+    policy, which sees its own hand, could have learned to undo the permutation (results/t7766/AMENDMENT_1.md)."""
+    key = repr(("t7766-placebo-2", tuple(tuple(int(c) for c in h) for h in hands0), int(me))).encode()
+    return PERMS[int.from_bytes(hashlib.sha256(key).digest()[:8], "big") % 24]
+
+
 class SlotShuffledBeliefFeaturizer(_TwoBeliefFeaturizer):
     """Goal-blind placebo: the head's belief is p_t with its suits permuted by one uniform draw per game (all 24
     permutations). Entropy, and so the gate, is unchanged, but which suit the belief names says nothing about the goal.
-    The draw hashes the dealt hand and seat order, so the same deal gives the same draw."""
+    The draw depends on hands the policy never sees. The same deal and seat give the same draw."""
 
     def __init__(self, obs, r: float = 2.0, path: str | None = None):
         super().__init__(obs, r, path)
-        key = repr(("t7766-placebo", tuple(obs.initial_hand), obs.me)).encode()
-        self.perm = PERMS[int.from_bytes(hashlib.sha256(key).digest()[:8], "big") % 24]
+        self.perm = placebo_perm(obs.game.hands0, obs.me)
 
     def head_belief(self, p_t):
         return tuple(p_t[i] for i in self.perm)
 
 
-PERMS = list(itertools.permutations(range(4)))
 TWO_BELIEF_DIM = FLOW_DIM + len(SLOT_IDX)
 RAW_EXOG_DIM = FLOW_DIM + ENC_H

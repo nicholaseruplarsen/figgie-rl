@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 import t7766_core as C  # noqa: E402
-from figgie.rl.neon_e2b_feats import PERMS, SLOT_IDX, temper_to_prior  # noqa: E402
+from figgie.rl.neon_e2b_feats import PERMS, placebo_perm, SLOT_IDX, temper_to_prior  # noqa: E402
 from figgie.rl.policy import ActorCritic, FrozenSlotsGatedHypernet, entropy_gate, load_net, save  # noqa: E402
 
 A, EXTRA = 257, list(range(85, 101))
@@ -196,6 +196,21 @@ def test_placebo_permutes_suits_keeps_entropy_and_is_goal_blind(encoder):
         hits.append(x[85 + int(game.goal)])
     assert seen == set(PERMS)
     assert abs(np.mean(hits) - 0.25) < 4 * np.std(hits) / math.sqrt(len(hits))
+
+
+def test_placebo_draw_is_uniform_over_deals_and_hidden_from_the_policy():
+    from collections import Counter, defaultdict
+    from figgie.engine import Game
+    n, own, keys, by_hand = 40_000, 0, Counter(), defaultdict(set)
+    for g in range(n):
+        game, me = Game(None, 5_000_000 + g), g % 4
+        perm = placebo_perm(game.hands0, me)
+        own += perm[game.goal] == game.goal
+        keys[(repr(game.hands0), me)] += 1
+        by_hand[(tuple(game.hands0[me]), me)].add(perm)
+    assert abs(own / n - 0.25) < 4 * math.sqrt(0.1875 / n)          # the goal's own suit keeps its belief 1 time in 4
+    assert len(keys) > 0.9 * n                                      # nearly every deal has its own draw
+    assert max(len(v) for v in by_hand.values()) == 24              # the player's own hand does not fix the draw
 
 
 # ---------------------------------------------------------------- diagnostics and scoring

@@ -28,6 +28,7 @@ from t5894_prov import provenance, provenance_problem, tree_hash  # noqa: E402
 
 REF = str(ROOT / "checkpoints/ppo_v2.pt")
 MANIFEST = ROOT / "results/t7766/manifest.json"
+GATE_DEALS = (2_520_250, 750)      # AMENDMENT_1: fresh deals after the first gate's 250. Replaces C.GOALBLIND_DEALS
 
 
 def sha(p):
@@ -237,7 +238,7 @@ def cmd_goalblind(a):
     os.chdir(ROOT)
     torch.set_num_threads(1)
     net = load_net(base_path(a.bases, "slot_pool", a.seed))
-    lo, n = C.SMOKE_BASE if a.smoke else C.GOALBLIND_DEALS[0] + 1000 * (a.seed % 100 - 1), 3 if a.smoke else C.GOALBLIND_DEALS[1]
+    lo, n = C.SMOKE_BASE if a.smoke else GATE_DEALS[0] + 1000 * (a.seed % 100 - 1), 3 if a.smoke else GATE_DEALS[1]
     kinds, res = {k: C.ARMS[a_][0] for k, a_ in (("placebo", "gated_placebo"), ("temper", "gated_temper"))}, {}
     for table in C.DEALS:
         state, rows = {}, []
