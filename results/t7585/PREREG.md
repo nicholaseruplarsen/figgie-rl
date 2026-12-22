@@ -309,3 +309,7 @@ All 32 runs started again at 08:13 UTC by Daniel's report, 8 at a time on one A8
 prereg, and it matches. The first 8 runs recorded p_sp 0.0, 64 envs, 256 steps and commit 91d1a92. Batched opponents and
 the init pool are recorded only when a run ends. Until then the evidence is the command line, which sets `--batched on`
 and `--init-pool tclean`. Batched on is also what the sealed T-5894 design states (`CONFIRM_DESIGN.md` line 72 at 8f4acea).
+
+## Final exposure classification before scoring (2026-12-22)
+
+Feynman exposure remains unconfirmed. Treat all Amendment 1 analyses as exploratory, overriding the generic sealed labels printed by the scorer. The original 600k analysis is development evidence. No rerun outcomes have been inspected by Elad.
