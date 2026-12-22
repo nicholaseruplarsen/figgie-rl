@@ -163,10 +163,11 @@ def _plot_all(scores: dict[str, Any], runs_c: list[dict[str, Any]], sweeps_d: li
         ax2.set_xlabel("PPO clip coefficient")
         ax2.set_ylabel("Learning rate")
         ax2.set_title("Clip x Learning-rate heatmap ($/game)")
+        ax2.grid(False)
         for i in range(mat.shape[0]):
             for j in range(mat.shape[1]):
                 if not math.isnan(mat[i, j]):
-                    ax2.text(j, i, f"{mat[i, j]:.1f}", ha="center", va="center", color="white", fontsize=8.5, fontweight="bold")
+                    ax2.text(j, i, f"{mat[i, j]:.1f}", ha="center", va="center", color="black" if im.norm(mat[i, j]) > 0.6 else "white", fontsize=8.5, fontweight="bold")
         fig.colorbar(im, ax=ax2, label="$/game", fraction=0.046, pad=0.04)
         fig.tight_layout()
         p1 = fig_dir / "fig1_partA_clip_curve_heatmap.png"

@@ -1,6 +1,6 @@
 # T-7607 results (in progress)
 
-Scored by the sealed rules in PREREG.md (commits 734a88b and b183569, pushed before any run). Data: Blocks A1 and C on tsinghua-gpu, 53 runs, 0 failures, finished 2026-12-21T10:14Z.
+Scored by the sealed rules in PREREG.md (commits 734a88b and b183569, pushed before any run). Data: Blocks A1 and C (53 runs, finished 2026-12-21T10:14Z) and Block A2 (42 runs, finished 2026-12-22T07:30Z) on tsinghua-gpu, 0 failures.
 
 ## Part A primary contrast (Block A1, final)
 
@@ -13,7 +13,23 @@ It comes to +$5.18 per game, 95% CI [+3.97, +6.39], with p = 0.00029. The provis
 | mean $/game (n=5) | 20.04 | 19.14 | 18.81 | 17.42 | 15.53 | 13.31 | 15.00 |
 | 95% CI | 19.64-20.45 | 18.66-19.62 | 18.13-19.50 | 16.00-18.84 | 14.04-17.02 | 10.87-15.74 | 14.36-15.65 |
 
-The peak sits at the lowest clip tested, below the old 0.025 floor, so the response has no interior peak. The heatmap rows for lr 3.5e-5 and 3.5e-4 wait on Block A2. That row will test whether low clip only acts as a step-size cut.
+The peak sits at the lowest clip tested, below the old 0.025 floor, so the response has no interior peak.
+
+## Part A heatmap (Block A2, secondary, final)
+
+Cells are mean $/game. The lr 1.09e-4 row has 5 seeds and the other two have 3. The last column is the same low-minus-standard contrast as the primary, computed within each row, with an unadjusted paired 95% interval.
+
+| lr | 0.00625 | 0.0125 | 0.025 | 0.05 | 0.1 | 0.2 | 0.4 | low minus standard |
+|---|---|---|---|---|---|---|---|---|
+| 3.5e-5 | 18.56 | 19.07 | 18.46 | 16.99 | 16.91 | 16.71 | 16.15 | +2.27 [+1.37, +3.16] |
+| 1.09e-4 | 20.04 | 19.14 | 18.81 | 17.42 | 15.53 | 13.31 | 15.00 | +5.18 [+3.97, +6.39] |
+| 3.5e-4 | 16.47 | 16.96 | 16.89 | 14.83 | 12.93 | 8.76 | 10.75 | +7.01 [-1.86, +15.89] |
+
+Low clip has the higher mean at every learning rate, but the interval at 3.5e-4 includes zero. The difference between the lowest and highest lr rows (-4.75, 95% CI [-12.91, +3.42], n=3) is unresolved, so the data do not establish that the benefit grows with learning rate.
+
+The following cell comparisons were chosen after seeing the scores, so they are exploratory (3 shared seeds, unadjusted). At clip 0.2, cutting lr from 1.09e-4 to 3.5e-5 gains +4.52 [+1.14, +7.90]. That cell still trails clip 0.00625 at lr 1.09e-4 by 3.44 [1.32, 5.56]. Low clip therefore looks like a partial substitute for a smaller step size, not only that. The grid has just three learning rates, so a standard clip with an untested lower or intermediate lr could close more of the gap.
+
+The BC starting checkpoint scores $7.52 per game (95% half-width 2.25 over games, one eval) on the same deals. The low-clip runs score far above it, so they win by learning and not by staying near the starting policy. This eval is exploratory and was added after Part A's primary result.
 
 ## Part C momentum (Block C plus 9 shared A1 runs, final)
 
@@ -40,10 +56,8 @@ The following reading is exploratory and not sealed. At low clip the policy move
 
 ## Pending
 
-- Block A2 (heatmap rows).
 - Part B retest.
 - Part D tuner replication.
-- An exploratory BC-init eval on the same deals.
 - The final Holm correction across all 4 parts.
 
-Figures: figs/fig1_partA_clip_curve_heatmap.png (heatmap partial) and figs/fig3_partC_momentum_mechanism.png.
+Figures: figs/fig1_partA_clip_curve_heatmap.png and figs/fig3_partC_momentum_mechanism.png.
