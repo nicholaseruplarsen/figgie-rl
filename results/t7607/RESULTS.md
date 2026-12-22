@@ -61,3 +61,9 @@ The following reading is exploratory and not sealed. At low clip the policy move
 - The final Holm correction across all 4 parts.
 
 Figures: figs/fig1_partA_clip_curve_heatmap.png and figs/fig3_partC_momentum_mechanism.png.
+
+## Run record
+
+On 2026-12-22 at 13:44Z the operator running Part B (Vera) printed the runner log during a progress check and saw the final profit of the first 4 finished Part B runs (protein_top1_t3 seeds 760711, 760712 and 760713, and protein_top2_t13 seed 760711). The prereg allows no interim looks. The values were not passed to the study author or anyone else, and nothing was changed because of them. The remaining Part B runs, seeds and scoring rules stay as sealed. Later progress checks only count files and START/END lines.
+
+Part D keeps its sealed order: it launches after Part B is scored. Compute offered room to run it early, and that was declined so that no prereg deviation is needed. If the 10 sweeps are split over several processes, that changes only wall time, because each sweep has its own tuner, seeds and output folder, and the tuner's cost input is a fixed step count and not measured time.
