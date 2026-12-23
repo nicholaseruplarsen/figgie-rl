@@ -1,4 +1,4 @@
-% Poster v5. Build: python3 make_charts.py && tectonic poster.tex
+% Poster v6. Build: python3 make_charts.py && tectonic poster.tex
 % Every number is traced in NUMBERS.md and checked by trace_numbers.py.
 \documentclass{article}
 % ---------------------------------------------------------------- page size, change it only here (mm)
@@ -46,7 +46,7 @@
 \raggedright\frenchspacing\size{36}{46}%
 % ---------------------------------------------------------------- header
 \begin{minipage}[t]{650mm}\vspace{0pt}\raggedright
-{\size{96}{104}\bfseries\color{Ink}From Belief Estimation to Action\\ in Imperfect-Information Games\par}
+{\size{88}{96}\bfseries\color{Ink}From Belief Estimation to Action\\ in Imperfect-Information Games\par}
 \vspace{7mm}
 {\size{36}{46}\color{Soft}Nicholas Erup Larsen (2026400695) and Adriaan Van der Berg (2026403362)\\
 Machine Learning (80245013), Tsinghua University\par}
@@ -54,9 +54,9 @@ Machine Learning (80245013), Tsinghua University\par}
 \begin{minipage}[t]{95mm}\vspace{0pt}\raggedleft\includegraphics[width=92mm]{tsinghua-logo.pdf}\end{minipage}
 
 \vfill
-\colorbox{Accent}{\begin{minipage}{\linewidth}\vspace{10mm}\hspace*{12mm}%
-\begin{minipage}{745mm}\size{66}{78}\bfseries\color{white}%
-How a belief enters the policy decides how much money it makes.\\ Against new opponents, the best design’s gain mostly disappears.\end{minipage}\vspace{11mm}\end{minipage}}
+\colorbox{Accent}{\begin{minipage}{\linewidth}\vspace{6mm}\hspace*{12mm}%
+\begin{minipage}{745mm}\size{60}{70}\bfseries\color{white}%
+How a belief enters the policy decides how much money it makes.\\ Against new opponents, the best design’s gain mostly disappears.\end{minipage}\vspace{6mm}\end{minipage}}
 
 \vfill
 % ---------------------------------------------------------------- game and interfaces
@@ -87,36 +87,60 @@ Other players’ trades hint at the goal suit. Can an agent turn those hints int
 \end{minipage}
 
 \vfill
-% ---------------------------------------------------------------- main result
-\head{Against familiar opponents, the route matters}
+% ---------------------------------------------------------------- benchmark, two columns
+\begin{minipage}[t]{374mm}\vspace{0pt}\raggedright
+\head{Familiar opponents: route matters}
 \vspace{4mm}
-{\body Extra profit per game over the card-counting agent of Yang (2026), averaged over two network sizes. ± is a 95\% interval over eight training seeds, each compared on the same 1,000 deals.\par}
-\vspace{7mm}
+{\size{32}{40}Extra profit per game over the card-counting agent of Yang (2026), averaged over two network sizes. ± is a 95\% interval over eight training seeds, each compared on the same 1,000 deals.\par}
+\vspace{8mm}
 \begin{tikzpicture}\input{chart_familiar.tex}\end{tikzpicture}
 
-\vspace{6mm}
-{\body An agent shown the goal suit gains +\$77.46 ± 5.40. The Belief Hypernetwork earns 23.5\% ± 3.1\% of that.\par}
-
-\vfill
-% ---------------------------------------------------------------- new opponents
-\head{Against new opponents, the best gain mostly disappears}
-\vspace{4mm}
-{\body The same agents, on two tables where two of the three opponents were never trained against. {\bfseries\color{Accent}The Belief Hypernetwork’s gains here are not distinguishable from zero.} On Table A, the other three designs still gain.\par}
 \vspace{7mm}
+{\size{32}{40}An agent shown the goal suit gains +\$77.46 ± 5.40. The Belief Hypernetwork earns 23.5\% ± 3.1\% of that.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{374mm}\vspace{0pt}\raggedright
+\head{New opponents: best gain fades}
+\vspace{4mm}
+{\size{32}{40}Two new tables, where two of the three opponents were never trained against. {\bfseries\color{Accent}The Hypernetwork’s gains vanish into noise.}\par}
+\vspace{6mm}
 \begin{tikzpicture}\input{chart_new.tex}\end{tikzpicture}
 
-\vspace{6mm}
-{\body The goal suit is still worth finding. On Table B, a fixed trading rule earns \$58.05 ± 1.30 more when told the suit than from its hand alone, but at most \$1.15 ± 0.40 more with our learned beliefs. Here ± is over eight sets of 1,000 deals.\par}
+\vspace{5mm}
+{\size{32}{40}A fixed rule on Table B earns \$58.05 ± 1.30 more when told the suit, at most \$1.15 ± 0.40 more with our learned beliefs. Here ± is over eight sets of 1,000 deals.\par}
+\end{minipage}
+
+\vfill
+% ---------------------------------------------------------------- follow-ups
+\begin{minipage}[t]{374mm}\vspace{0pt}\raggedright
+\head{A small PPO clip range helps}
+\vspace{4mm}
+{\size{32}{40}257 search trials pointed to a small clip. A preregistered test (5 seeds per value, 4,000 fresh deals) found +\$5.18 per game [3.97, 6.39] for low over standard clip. Training profit pointed the other way.\par}
+\vspace{5mm}
+\includegraphics[width=342mm]{../final/figures/fig_hyperparam_constellation.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{374mm}\vspace{0pt}\raggedright
+\head{Who trades matters too}
+\vspace{4mm}
+{\size{32}{40}The same belief is worth more to a learned policy than to the fixed Fair Value trader (4,000 fresh deals, 8 seeds).\par}
+\vspace{5mm}
+\includegraphics[width=374mm]{../final/figures/fig_fairvalue_vs_slot_ppo.pdf}
+
+\vspace{7mm}
+{\size{32}{40}{\bfseries Not yet a fix.} A gated head on Valuation Slots gains \$4.28 [0.82, 7.75] against the matched pool but loses \$6.94 [3.51, 10.38] against legacy opponents. A world model passed its learning check in only 1 of 12 runs, so it was not tested.\par}
+\vspace{4mm}
+{\size{32}{40}{\bfseries Longer training.} At 3,000 updates (2 seeds) no policy had saturated. The goal-suit oracle still gained on all three tables.\par}
+% TODO(2026-12-24): slot for 6,000 updates, clip x architecture and FCP results.
+\end{minipage}
 
 \vfill
 % ---------------------------------------------------------------- takeaway and limits
-\colorbox{Panel}{\begin{minipage}{\linewidth}\vspace{11mm}\hspace*{12mm}%
+\colorbox{Panel}{\begin{minipage}{\linewidth}\vspace{6mm}\hspace*{12mm}%
 \begin{minipage}[t]{385mm}\vspace{0pt}\head{Takeaway}\vspace{6mm}
-{\size{46}{56}\raggedright\color{Ink}Against familiar opponents, turning a belief into card values pays, and letting it steer the action pays most. We need beliefs that can read strangers.\par}
+{\size{38}{46}\raggedright\color{Ink}Against familiar opponents, turning a belief into card values pays, and letting it steer the action pays most. We need beliefs that can read strangers.\par}
 \end{minipage}\hfill
 \begin{minipage}[t]{325mm}\vspace{0pt}\head{Limits}\vspace{6mm}
-\raggedright\body No table was fully new. We looked at results once, after four of eight seeds. The new-opponent comparisons were not planned in advance.
-\end{minipage}\hspace*{10mm}\vspace{11mm}\end{minipage}}
+\raggedright\size{32}{40}\color{Ink}No table was fully new. We looked at results once, after four of eight seeds. The new-opponent comparisons were not planned in advance.
+\end{minipage}\hspace*{10mm}\vspace{7mm}\end{minipage}}
 \par\kern0pt\end{minipage}\end{lrbox}%
 \vbox to 0pt{\vskip-\topskip\vskip\fpeval{32*\Scale}mm
   \hbox to 0pt{\hskip\fpeval{(\PaperW-769*\Scale)/2}mm\scalebox{\Scale}{\usebox{\Poster}}\hss}\vss}
