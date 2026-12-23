@@ -1,0 +1,62 @@
+{
+ "h512_s301_T_clean_rs": {
+  "n": 20,
+  "match": 20
+ },
+ "h512_s301_T_eval": {
+  "n": 20,
+  "match": 20
+ },
+ "h512_s301_T_heldout": {
+  "n": 20,
+  "match": 20
+ },
+ "h512_s303_T_clean_rs": {
+  "n": 20,
+  "match": 20
+ },
+ "h512_s303_T_eval": {
+  "n": 20,
+  "match": 20
+ },
+ "h512_s303_T_heldout": {
+  "n": 20,
+  "match": 20
+ },
+ "h512_s305_T_clean_rs": {
+  "n": 20,
+  "match": 20
+ },
+ "h512_s305_T_eval": {
+  "n": 20,
+  "match": 20
+ },
+ "h512_s305_T_heldout": {
+  "n": 20,
+  "match": 20
+ },
+ "h512_s307_T_clean_rs": {
+  "n": 20,
+  "match": 20
+ },
+ "h512_s307_T_eval": {
+  "n": 20,
+  "match": 20
+ },
+ "h512_s307_T_heldout": {
+  "n": 20,
+  "match": 20
+ },
+ "h128_s307_T_clean_rs": {
+  "n": 20,
+  "match": 20
+ },
+ "h128_s307_T_eval": {
+  "n": 20,
+  "match": 20
+ },
+ "h128_s307_T_heldout": {
+  "n": 20,
+  "match": 20
+ }
+}

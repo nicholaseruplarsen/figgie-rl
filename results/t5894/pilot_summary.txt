@@ -1,0 +1,207 @@
+arm|width|table  mean  per-seed
+oracle_placebo|128|T_eval      +9.91  ['+5.1', '+14.7']
+oracle_placebo|128|T_heldout   -0.74  ['-2.3', '+0.8']
+oracle_placebo|128|T_clean     +1.30  ['-7.5', '+10.1']
+oracle_placebo|256|T_eval      +6.11  ['+1.5', '+10.7']
+oracle_placebo|256|T_heldout   -3.25  ['-1.4', '-5.1']
+oracle_placebo|256|T_clean     -0.01  ['-2.5', '+2.5']
+oracle_placebo|512|T_eval      +8.52  ['+8.7', '+8.4']
+oracle_placebo|512|T_heldout   -1.93  ['-1.5', '-2.3']
+oracle_placebo|512|T_clean     +2.45  ['+1.2', '+3.7']
+oracle_placebo|1024|T_eval     +6.84  ['+9.5', '+4.2']
+oracle_placebo|1024|T_heldout   +1.35  ['+3.8', '-1.1']
+oracle_placebo|1024|T_clean    +6.54  ['+7.5', '+5.6']
+base_cc|128|T_eval             +6.55  ['+5.6', '+7.5']
+base_cc|128|T_heldout          -2.77  ['-1.5', '-4.0']
+base_cc|128|T_clean            +0.20  ['-0.1', '+0.5']
+base_cc|256|T_eval            +11.58  ['+10.5', '+12.7']
+base_cc|256|T_heldout          -1.05  ['-0.5', '-1.6']
+base_cc|256|T_clean            +3.61  ['+3.7', '+3.5']
+base_cc|512|T_eval             +7.42  ['+7.1', '+7.8']
+base_cc|512|T_heldout          -2.86  ['-2.9', '-2.9']
+base_cc|512|T_clean            +4.50  ['+2.0', '+7.0']
+base_cc|1024|T_eval            +7.85  ['+7.6', '+8.1']
+base_cc|1024|T_heldout         +0.39  ['+0.8', '-0.0']
+base_cc|1024|T_clean           +3.98  ['+2.1', '+5.9']
+raw_exog|128|T_eval            +9.86  ['+7.3', '+12.4']
+raw_exog|128|T_heldout         -1.75  ['-2.4', '-1.1']
+raw_exog|128|T_clean           +4.27  ['+1.3', '+7.2']
+raw_exog|256|T_eval            +7.35  ['+5.6', '+9.1']
+raw_exog|256|T_heldout         -3.71  ['-2.5', '-5.0']
+raw_exog|256|T_clean           +0.03  ['-2.8', '+2.9']
+raw_exog|512|T_eval            +5.01  ['+6.1', '+3.9']
+raw_exog|512|T_heldout         -1.91  ['-2.6', '-1.2']
+raw_exog|512|T_clean           +4.96  ['+3.9', '+6.0']
+raw_exog|1024|T_eval           +7.09  ['+7.4', '+6.8']
+raw_exog|1024|T_heldout        +1.75  ['+2.8', '+0.7']
+raw_exog|1024|T_clean          +6.78  ['+6.4', '+7.2']
+raw_bneck16|128|T_eval         +8.34  ['+10.0', '+6.7']
+raw_bneck16|128|T_heldout      -1.49  ['+0.2', '-3.2']
+raw_bneck16|128|T_clean        +4.81  ['+4.4', '+5.2']
+raw_bneck16|256|T_eval         +9.98  ['+7.5', '+12.5']
+raw_bneck16|256|T_heldout      -3.19  ['-2.1', '-4.3']
+raw_bneck16|256|T_clean        +6.60  ['+0.6', '+12.5']
+raw_bneck16|512|T_eval         +6.13  ['+4.2', '+8.1']
+raw_bneck16|512|T_heldout      -2.59  ['-1.7', '-3.4']
+raw_bneck16|512|T_clean        +1.45  ['-0.2', '+3.1']
+raw_bneck16|1024|T_eval       +10.33  ['+9.4', '+11.2']
+raw_bneck16|1024|T_heldout     +0.06  ['+2.6', '-2.5']
+raw_bneck16|1024|T_clean       +6.51  ['+7.6', '+5.4']
+slot_exog|128|T_eval          +26.51  ['+29.5', '+23.5']
+slot_exog|128|T_heldout        -2.06  ['-3.1', '-1.0']
+slot_exog|128|T_clean          +3.16  ['+3.7', '+2.6']
+slot_exog|256|T_eval          +30.02  ['+29.1', '+30.9']
+slot_exog|256|T_heldout        -3.40  ['-4.8', '-2.0']
+slot_exog|256|T_clean          +7.48  ['+7.9', '+7.1']
+slot_exog|512|T_eval          +33.53  ['+30.2', '+36.8']
+slot_exog|512|T_heldout        -2.91  ['-2.2', '-3.7']
+slot_exog|512|T_clean          +6.95  ['+3.8', '+10.2']
+slot_exog|1024|T_eval         +28.31  ['+25.4', '+31.2']
+slot_exog|1024|T_heldout       -1.54  ['-2.2', '-0.8']
+slot_exog|1024|T_clean         +3.26  ['+6.0', '+0.5']
+m2|128|T_eval                 +28.70  ['+32.0', '+25.4']
+m2|128|T_heldout               -4.09  ['-2.9', '-5.2']
+m2|128|T_clean                 -0.41  ['-0.4', '-0.4']
+m2|256|T_eval                 +29.40  ['+28.0', '+30.9']
+m2|256|T_heldout               -3.49  ['-3.2', '-3.8']
+m2|256|T_clean                 +5.00  ['+4.3', '+5.7']
+m2|512|T_eval                 +27.68  ['+28.2', '+27.2']
+m2|512|T_heldout               -2.45  ['-1.7', '-3.2']
+m2|512|T_clean                 +5.43  ['+6.8', '+4.1']
+m2|1024|T_eval                +28.53  ['+26.7', '+30.4']
+m2|1024|T_heldout              -1.85  ['-0.8', '-2.9']
+m2|1024|T_clean                -1.65  ['+1.2', '-4.5']
+oracle|128|T_eval             +59.45  ['+58.7', '+60.2']
+oracle|128|T_heldout          +22.96  ['+17.8', '+28.1']
+oracle|128|T_clean            +53.53  ['+56.5', '+50.6']
+oracle|256|T_eval             +62.23  ['+62.4', '+62.1']
+oracle|256|T_heldout          +18.83  ['+19.7', '+18.0']
+oracle|256|T_clean            +55.44  ['+58.5', '+52.4']
+oracle|512|T_eval             +69.31  ['+70.3', '+68.4']
+oracle|512|T_heldout          +34.27  ['+35.8', '+32.8']
+oracle|512|T_clean            +71.28  ['+73.7', '+68.8']
+oracle|1024|T_eval            +74.92  ['+72.0', '+77.8']
+oracle|1024|T_heldout         +35.35  ['+34.3', '+36.4']
+oracle|1024|T_clean           +66.14  ['+62.7', '+69.6']
+
+contrast|width|table  mean  ±t95(seeds)  sd_seed  deal-boot±  seeds for ±5
+m2-base_cc|128|T_eval               +22.15 ± 54.32    6.05  ['4.1', '4.3']  9
+m2-base_cc|128|T_heldout             -1.32 ±  1.46    0.16  ['2.8', '2.7']  2
+m2-base_cc|128|T_clean               -0.60 ±  3.01    0.33  ['4.4', '4.3']  2
+m2-base_cc|256|T_eval               +17.82 ±  4.27    0.48  ['4.1', '4.4']  2
+m2-base_cc|256|T_heldout             -2.44 ±  3.64    0.41  ['2.8', '2.8']  2
+m2-base_cc|256|T_clean               +1.38 ±  9.41    1.05  ['4.4', '4.4']  3
+m2-base_cc|512|T_eval               +20.26 ± 10.81    1.20  ['4.1', '4.1']  3
+m2-base_cc|512|T_heldout             +0.42 ±  9.35    1.04  ['2.6', '2.5']  3
+m2-base_cc|512|T_clean               +0.93 ± 48.89    5.44  ['4.3', '4.4']  8
+m2-base_cc|1024|T_eval              +20.68 ± 20.06    2.23  ['4.1', '4.1']  4
+m2-base_cc|1024|T_heldout            -2.25 ±  8.23    0.92  ['2.7', '3.0']  3
+m2-base_cc|1024|T_clean              -5.64 ± 60.84    6.77  ['4.4', '4.3']  10
+m2-slot_exog|128|T_eval              +2.19 ±  3.50    0.39  ['3.5', '3.6']  2
+m2-slot_exog|128|T_heldout           -2.03 ± 27.57    3.07  ['2.9', '2.7']  4
+m2-slot_exog|128|T_clean             -3.56 ±  6.68    0.74  ['4.1', '3.5']  3
+m2-slot_exog|256|T_eval              -0.62 ±  6.66    0.74  ['3.6', '3.5']  3
+m2-slot_exog|256|T_heldout           -0.09 ± 20.90    2.33  ['2.7', '2.5']  4
+m2-slot_exog|256|T_clean             -2.49 ± 13.38    1.49  ['3.9', '4.0']  3
+m2-slot_exog|512|T_eval              -5.85 ± 48.17    5.36  ['3.7', '3.3']  7
+m2-slot_exog|512|T_heldout           +0.46 ±  0.12    0.01  ['2.5', '2.4']  2
+m2-slot_exog|512|T_clean             -1.52 ± 57.92    6.45  ['3.6', '3.7']  9
+m2-slot_exog|1024|T_eval             +0.22 ± 13.43    1.49  ['3.6', '3.5']  3
+m2-slot_exog|1024|T_heldout          -0.31 ± 22.53    2.51  ['2.5', '2.5']  4
+m2-slot_exog|1024|T_clean            -4.91 ±  1.98    0.22  ['3.6', '3.9']  2
+slot_exog-raw_exog|128|T_eval       +16.66 ± 70.69    7.87  ['4.5', '4.2']  12
+slot_exog-raw_exog|128|T_heldout     -0.30 ±  4.67    0.52  ['3.4', '2.9']  2
+slot_exog-raw_exog|128|T_clean       -1.11 ± 44.18    4.92  ['4.5', '4.2']  7
+slot_exog-raw_exog|256|T_eval       +22.67 ± 10.37    1.15  ['4.3', '4.2']  3
+slot_exog-raw_exog|256|T_heldout     +0.31 ± 33.07    3.68  ['2.5', '2.5']  5
+slot_exog-raw_exog|256|T_clean       +7.46 ± 41.21    4.59  ['4.0', '4.6']  6
+slot_exog-raw_exog|512|T_eval       +28.52 ± 55.80    6.21  ['4.2', '4.0']  9
+slot_exog-raw_exog|512|T_heldout     -1.00 ± 18.42    2.05  ['2.7', '2.3']  4
+slot_exog-raw_exog|512|T_clean       +1.99 ± 27.46    3.06  ['4.1', '4.0']  4
+slot_exog-raw_exog|1024|T_eval      +21.23 ± 40.20    4.47  ['3.9', '4.2']  6
+slot_exog-raw_exog|1024|T_heldout    -3.29 ± 21.81    2.43  ['2.7', '2.7']  4
+slot_exog-raw_exog|1024|T_clean      -3.52 ± 40.04    4.46  ['4.0', '4.1']  6
+slot_exog-base_cc|128|T_eval        +19.96 ± 50.82    5.66  ['4.5', '4.0']  8
+slot_exog-base_cc|128|T_heldout      +0.71 ± 29.03    3.23  ['3.0', '2.7']  5
+slot_exog-base_cc|128|T_clean        +2.96 ±  9.69    1.08  ['4.6', '4.1']  3
+slot_exog-base_cc|256|T_eval        +18.44 ±  2.38    0.27  ['4.2', '4.4']  2
+slot_exog-base_cc|256|T_heldout      -2.35 ± 24.54    2.73  ['2.3', '2.8']  4
+slot_exog-base_cc|256|T_clean        +3.87 ±  3.97    0.44  ['4.2', '4.8']  2
+slot_exog-base_cc|512|T_eval        +26.11 ± 37.36    4.16  ['4.3', '4.2']  6
+slot_exog-base_cc|512|T_heldout      -0.05 ±  9.46    1.05  ['2.5', '2.4']  3
+slot_exog-base_cc|512|T_clean        +2.45 ±  9.03    1.00  ['4.5', '4.1']  3
+slot_exog-base_cc|1024|T_eval       +20.46 ± 33.49    3.73  ['4.1', '4.2']  5
+slot_exog-base_cc|1024|T_heldout     -1.94 ± 14.30    1.59  ['2.7', '2.7']  3
+slot_exog-base_cc|1024|T_clean       -0.72 ± 58.86    6.55  ['4.4', '4.2']  10
+raw_exog-base_cc|128|T_eval          +3.30 ± 19.87    2.21  ['3.5', '3.1']  4
+raw_exog-base_cc|128|T_heldout       +1.01 ± 24.36    2.71  ['2.5', '2.5']  4
+raw_exog-base_cc|128|T_clean         +4.07 ± 34.49    3.84  ['4.1', '3.9']  5
+raw_exog-base_cc|256|T_eval          -4.23 ±  7.99    0.89  ['3.3', '2.7']  3
+raw_exog-base_cc|256|T_heldout       -2.65 ±  8.53    0.95  ['2.2', '2.2']  3
+raw_exog-base_cc|256|T_clean         -3.58 ± 37.24    4.14  ['4.0', '3.6']  6
+raw_exog-base_cc|512|T_eval          -2.41 ± 18.44    2.05  ['3.1', '3.1']  4
+raw_exog-base_cc|512|T_heldout       +0.95 ±  8.96    1.00  ['1.9', '1.9']  3
+raw_exog-base_cc|512|T_clean         +0.46 ± 18.44    2.05  ['3.5', '3.6']  4
+raw_exog-base_cc|1024|T_eval         -0.76 ±  6.71    0.75  ['3.0', '3.2']  3
+raw_exog-base_cc|1024|T_heldout      +1.36 ±  7.51    0.84  ['2.2', '2.6']  3
+raw_exog-base_cc|1024|T_clean        +2.80 ± 18.82    2.10  ['3.9', '3.8']  4
+oracle-base_cc|128|T_eval           +52.90 ±  2.29    0.25  ['4.0', '4.2']  2
+oracle-base_cc|128|T_heldout        +25.72 ± 81.48    9.07  ['2.5', '3.1']  16
+oracle-base_cc|128|T_clean          +53.33 ± 40.59    4.52  ['4.3', '4.5']  6
+oracle-base_cc|256|T_eval           +50.64 ± 16.16    1.80  ['4.1', '4.1']  3
+oracle-base_cc|256|T_heldout        +19.89 ±  3.45    0.38  ['2.4', '2.8']  2
+oracle-base_cc|256|T_clean          +51.83 ± 38.08    4.24  ['4.6', '4.4']  6
+oracle-base_cc|512|T_eval           +61.89 ± 16.71    1.86  ['4.3', '4.2']  3
+oracle-base_cc|512|T_heldout        +37.14 ± 18.87    2.10  ['3.0', '3.0']  4
+oracle-base_cc|512|T_clean          +66.78 ± 62.96    7.01  ['4.7', '4.3']  11
+oracle-base_cc|1024|T_eval          +67.07 ± 33.90    3.77  ['4.0', '4.1']  5
+oracle-base_cc|1024|T_heldout       +34.95 ± 18.74    2.09  ['3.0', '3.2']  4
+oracle-base_cc|1024|T_clean         +62.15 ± 19.37    2.16  ['4.0', '4.1']  4
+base_cc-oracle_placebo|128|T_eval    -3.36 ± 48.73    5.42  ['2.4', '2.6']  8
+base_cc-oracle_placebo|128|T_heldout   -2.03 ± 35.52    3.95  ['2.0', '2.4']  5
+base_cc-oracle_placebo|128|T_clean   -1.10 ±108.31   12.06  ['4.0', '3.8']  25
+base_cc-oracle_placebo|256|T_eval    +5.47 ± 44.25    4.92  ['3.0', '2.8']  7
+base_cc-oracle_placebo|256|T_heldout   +2.20 ± 15.98    1.78  ['2.0', '2.4']  3
+base_cc-oracle_placebo|256|T_clean   +3.63 ± 32.47    3.61  ['3.4', '3.6']  5
+base_cc-oracle_placebo|512|T_eval    -1.09 ±  6.46    0.72  ['2.8', '3.0']  3
+base_cc-oracle_placebo|512|T_heldout   -0.93 ±  4.76    0.53  ['1.9', '1.9']  2
+base_cc-oracle_placebo|512|T_clean   +2.06 ± 15.57    1.73  ['3.7', '3.6']  3
+base_cc-oracle_placebo|1024|T_eval   +1.01 ± 37.10    4.13  ['2.9', '2.9']  6
+base_cc-oracle_placebo|1024|T_heldout   -0.96 ± 26.24    2.92  ['2.1', '2.3']  4
+base_cc-oracle_placebo|1024|T_clean   -2.56 ± 36.39    4.05  ['3.7', '3.8']  6
+oracle-oracle_placebo|128|T_eval    +49.54 ± 51.02    5.68  ['3.9', '4.0']  8
+oracle-oracle_placebo|128|T_heldout  +23.70 ± 45.96    5.12  ['2.8', '3.0']  7
+oracle-oracle_placebo|128|T_clean   +52.23 ±148.90   16.57  ['4.7', '4.3']  45
+oracle-oracle_placebo|256|T_eval    +56.11 ± 60.41    6.72  ['4.0', '4.0']  10
+oracle-oracle_placebo|256|T_heldout  +22.09 ± 12.53    1.39  ['2.4', '3.0']  3
+oracle-oracle_placebo|256|T_clean   +55.45 ± 70.56    7.85  ['4.1', '4.6']  12
+oracle-oracle_placebo|512|T_eval    +60.80 ± 10.25    1.14  ['4.2', '4.0']  3
+oracle-oracle_placebo|512|T_heldout  +36.20 ± 14.10    1.57  ['3.0', '3.1']  3
+oracle-oracle_placebo|512|T_clean   +68.83 ± 47.39    5.28  ['4.5', '4.2']  7
+oracle-oracle_placebo|1024|T_eval   +68.08 ± 71.01    7.90  ['4.2', '4.0']  13
+oracle-oracle_placebo|1024|T_heldout  +33.99 ± 44.98    5.01  ['3.2', '2.9']  7
+oracle-oracle_placebo|1024|T_clean  +59.60 ± 55.76    6.21  ['4.3', '4.1']  9
+slot_exog-raw_bneck16|128|T_eval    +18.17 ± 17.14    1.91  ['4.4', '4.3']  3
+slot_exog-raw_bneck16|128|T_heldout   -0.56 ± 34.19    3.81  ['2.9', '2.8']  5
+slot_exog-raw_bneck16|128|T_clean    -1.65 ± 11.58    1.29  ['4.4', '4.2']  3
+slot_exog-raw_bneck16|256|T_eval    +20.04 ± 19.64    2.19  ['4.3', '4.1']  4
+slot_exog-raw_bneck16|256|T_heldout   -0.20 ± 31.62    3.52  ['2.5', '2.5']  5
+slot_exog-raw_bneck16|256|T_clean    +0.89 ± 80.62    8.97  ['4.4', '4.6']  15
+slot_exog-raw_bneck16|512|T_eval    +27.41 ± 17.08    1.90  ['4.5', '4.5']  3
+slot_exog-raw_bneck16|512|T_heldout   -0.32 ±  1.23    0.14  ['2.6', '2.7']  2
+slot_exog-raw_bneck16|512|T_clean    +5.51 ± 20.24    2.25  ['4.3', '4.5']  4
+slot_exog-raw_bneck16|1024|T_eval   +17.98 ± 25.33    2.82  ['4.2', '4.3']  4
+slot_exog-raw_bneck16|1024|T_heldout   -1.60 ± 41.58    4.63  ['2.7', '2.6']  6
+slot_exog-raw_bneck16|1024|T_clean   -3.25 ± 20.76    2.31  ['4.3', '4.7']  4
+raw_bneck16-base_cc|128|T_eval       +1.79 ± 33.68    3.75  ['2.5', '3.0']  5
+raw_bneck16-base_cc|128|T_heldout    +1.27 ±  5.16    0.57  ['2.0', '2.0']  3
+raw_bneck16-base_cc|128|T_clean      +4.61 ±  1.89    0.21  ['3.4', '3.4']  2
+raw_bneck16-base_cc|256|T_eval       -1.60 ± 17.26    1.92  ['2.1', '2.9']  3
+raw_bneck16-base_cc|256|T_heldout    -2.14 ±  7.08    0.79  ['1.8', '2.3']  3
+raw_bneck16-base_cc|256|T_clean      +2.98 ± 76.65    8.53  ['3.0', '3.5']  14
+raw_bneck16-base_cc|512|T_eval       -1.30 ± 20.28    2.26  ['3.0', '3.7']  4
+raw_bneck16-base_cc|512|T_heldout    +0.27 ± 10.69    1.19  ['2.0', '2.2']  3
+raw_bneck16-base_cc|512|T_clean      -3.05 ± 11.21    1.25  ['3.6', '4.0']  3
+raw_bneck16-base_cc|1024|T_eval      +2.48 ±  8.16    0.91  ['2.9', '3.0']  3
+raw_bneck16-base_cc|1024|T_heldout   -0.33 ± 27.28    3.04  ['2.2', '2.6']  4
+raw_bneck16-base_cc|1024|T_clean     +2.52 ± 38.10    4.24  ['3.7', '3.9']  6

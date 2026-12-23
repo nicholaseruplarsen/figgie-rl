@@ -1,0 +1,113 @@
+{
+ "label": "bc_h128",
+ "snapshot": "/home/nicholas/compute-jobs/geoff-e9429233/work/checkpoints/t5894/bc_h128_tclean.pt",
+ "p_seat": 0.5,
+ "block": 770000,
+ "games": 2000,
+ "all": {
+  "tclean_quotes_trades": {
+   "delta_bits_t239": 0.1807,
+   "ece_t239": 0.199,
+   "acc_t239": 61.15
+  },
+  "pool_quotes_trades": {
+   "delta_bits_t239": 0.6283,
+   "ece_t239": 0.0704,
+   "acc_t239": 66.2
+  },
+  "pool_placebo": {
+   "delta_bits_t239": -0.0147,
+   "ece_t239": 0.0222,
+   "acc_t239": 38.5
+  }
+ },
+ "by_k": {
+  "0": {
+   "tclean_quotes_trades": {
+    "delta_bits_t239": 0.2396,
+    "ece_t239": 0.1837,
+    "acc_t239": 63.838
+   },
+   "pool_quotes_trades": {
+    "delta_bits_t239": 0.7044,
+    "ece_t239": 0.0731,
+    "acc_t239": 65.683
+   },
+   "pool_placebo": {
+    "delta_bits_t239": -0.0091,
+    "ece_t239": 0.0688,
+    "acc_t239": 34.686
+   }
+  },
+  "1": {
+   "tclean_quotes_trades": {
+    "delta_bits_t239": 0.1138,
+    "ece_t239": 0.2212,
+    "acc_t239": 59.784
+   },
+   "pool_quotes_trades": {
+    "delta_bits_t239": 0.5957,
+    "ece_t239": 0.0899,
+    "acc_t239": 65.047
+   },
+   "pool_placebo": {
+    "delta_bits_t239": -0.0126,
+    "ece_t239": 0.0247,
+    "acc_t239": 38.057
+   }
+  },
+  "2": {
+   "tclean_quotes_trades": {
+    "delta_bits_t239": 0.2145,
+    "ece_t239": 0.1986,
+    "acc_t239": 60.719
+   },
+   "pool_quotes_trades": {
+    "delta_bits_t239": 0.6244,
+    "ece_t239": 0.066,
+    "acc_t239": 66.844
+   },
+   "pool_placebo": {
+    "delta_bits_t239": -0.0196,
+    "ece_t239": 0.0229,
+    "acc_t239": 39.281
+   }
+  },
+  "3": {
+   "tclean_quotes_trades": {
+    "delta_bits_t239": 0.2151,
+    "ece_t239": 0.1663,
+    "acc_t239": 63.713
+   },
+   "pool_quotes_trades": {
+    "delta_bits_t239": 0.6552,
+    "ece_t239": 0.0432,
+    "acc_t239": 68.354
+   },
+   "pool_placebo": {
+    "delta_bits_t239": -0.0123,
+    "ece_t239": 0.0589,
+    "acc_t239": 41.772
+   }
+  }
+ },
+ "n_by_k": {
+  "0": 271,
+  "1": 741,
+  "2": 751,
+  "3": 237
+ },
+ "wall_s": 144,
+ "provenance": {
+  "repo": "figgie-rl",
+  "remote": "private",
+  "remote_url": "git@github.com:nicholaseruplarsen/figgie-rl-neon.git",
+  "branch": "nick/t5894-m2-ladder",
+  "commit": "39f5cca9c17941044b6110404c7946a4f40d954c",
+  "dirty": false,
+  "on_remote": true,
+  "tree_hash": "c5ab39b15305e611300fe8f197566bc381ad81aac3f54bb81adf2b789b6a9cf0",
+  "synced": "2026-11-30T12:28:41Z",
+  "host_target": "compute-01"
+ }
+}

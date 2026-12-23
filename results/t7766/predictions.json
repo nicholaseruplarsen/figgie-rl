@@ -1,0 +1,111 @@
+{
+ "level": 0.9,
+ "units": "$ per game, mean over 8 seeds of the paired per-seed difference",
+ "predictions": {
+  "P1": {
+   "lo": -0.4,
+   "median": 5,
+   "hi": 10.4,
+   "ref_half": 3.28,
+   "pilot_ci90": 6.56
+  },
+  "P2": {
+   "lo": -6.1,
+   "median": -1.2,
+   "hi": 3.7,
+   "ref_half": 3.7,
+   "pilot_ci90": 7.4
+  },
+  "P3": {
+   "lo": -2.4,
+   "median": -0.3,
+   "hi": 1.8,
+   "ref_half": 1.55,
+   "pilot_ci90": 3.1
+  },
+  "gate_Matched": {
+   "lo": -5,
+   "median": 0,
+   "hi": 5,
+   "ref_half": 3.28,
+   "pilot_ci90": 6.56
+  },
+  "gate_Legacy": {
+   "lo": -3.8,
+   "median": 0.7,
+   "hi": 5.2,
+   "ref_half": 3.7,
+   "pilot_ci90": 7.4
+  },
+  "gate_Unseen": {
+   "lo": -1.7,
+   "median": 0.3,
+   "hi": 2.3,
+   "ref_half": 1.55,
+   "pilot_ci90": 3.1
+  },
+  "temper_Matched": {
+   "lo": -4.5,
+   "median": 0,
+   "hi": 4.5,
+   "ref_half": 3.28,
+   "pilot_ci90": 6.56
+  },
+  "temper_Legacy": {
+   "lo": -4.0,
+   "median": 0.2,
+   "hi": 4.4,
+   "ref_half": 3.7,
+   "pilot_ci90": 7.4
+  },
+  "temper_Unseen": {
+   "lo": -1.8,
+   "median": 0.1,
+   "hi": 2.0,
+   "ref_half": 1.55,
+   "pilot_ci90": 3.1
+  },
+  "belief_Matched": {
+   "lo": -2,
+   "median": 3,
+   "hi": 8,
+   "ref_half": 3.28,
+   "pilot_ci90": 6.56
+  },
+  "belief_Legacy": {
+   "lo": -4.7,
+   "median": 0,
+   "hi": 4.7,
+   "ref_half": 3.7,
+   "pilot_ci90": 7.4
+  },
+  "belief_Unseen": {
+   "lo": -2,
+   "median": 0,
+   "hi": 2,
+   "ref_half": 1.55,
+   "pilot_ci90": 3.1
+  },
+  "vs_hypernet_Matched": {
+   "lo": -12,
+   "median": -5,
+   "hi": 2,
+   "ref_half": 3.28,
+   "pilot_ci90": 6.56
+  },
+  "vs_hypernet_Legacy": {
+   "lo": -3.5,
+   "median": 3,
+   "hi": 9.5,
+   "ref_half": 3.7,
+   "pilot_ci90": 7.4
+  },
+  "vs_hypernet_Unseen": {
+   "lo": -1.8,
+   "median": 1,
+   "hi": 3.8,
+   "ref_half": 1.55,
+   "pilot_ci90": 3.1
+  }
+ }
+}

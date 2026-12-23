@@ -1,0 +1,7 @@
+{
+ "note": "Fields the saved comparators never recorded, with where the value comes from. Used only when a field is in neither result.json nor the run config.",
+ "conf": {"fields": {"init_pool": "tclean"},
+  "source": "8f4acea scripts/t5894_ladder.py line 139, init_ckpt(a.arm, a.hidden, init, a.heur_pool). The BC init pool was the training pool, and heur_pool is recorded as tclean. --init-pool did not exist before f0e2f5e."},
+ "stageB": {"fields": {"init_pool": "tclean"},
+  "source": "e705ff8 scripts/t5894_ladder.py line 144, the same call. heur_pool is recorded as tclean."}
+}

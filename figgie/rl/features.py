@@ -199,11 +199,26 @@ KINDS = {"oracle": OracleFeaturizer, "oracle_placebo": OraclePlaceboFeaturizer,
 
 def make_featurizer(flow):
     """flow: False (69 dims), True (85, trade flow), "recall" (89, flow + early goal cue), or a causal-test kind:
-    "oracle"/"oracle_placebo" (89), "aux"/"aux_placebo" (85 + label channel), "enc:<path>" (85 + ENC_H)."""
+    "oracle"/"oracle_placebo" (89), "aux"/"aux_placebo" (85 + label channel), "enc:<path>" (85 + ENC_H),
+    or Neon-E2b kinds: "neon_raw_exog:<path>" (213), "neon_slot:<path>" (85), "neon_slot_shaped:<path>" (85)."""
     if flow == "recall":
         return RecallFeaturizer
     if isinstance(flow, str) and flow.startswith("enc:"):
         return functools.partial(EncoderFeaturizer, path=flow[4:])
+    if isinstance(flow, str) and flow.startswith("neon_raw_exog:"):
+        from .neon_e2b_feats import RawExogFeaturizer
+        return functools.partial(RawExogFeaturizer, path=flow[len("neon_raw_exog:"):])
+    if isinstance(flow, str) and flow.startswith("neon_slot_shaped:"):
+        from .neon_e2b_feats import SlotExogShapedFeaturizer
+        return functools.partial(SlotExogShapedFeaturizer, path=flow[len("neon_slot_shaped:"):])
+    if isinstance(flow, str) and flow.startswith("neon_slot:"):
+        from .neon_e2b_feats import SlotExogFeaturizer
+        return functools.partial(SlotExogFeaturizer, path=flow[len("neon_slot:"):])
+    for kind, cls in (("neon_slot_temper:", "SlotTemperFeaturizer"),
+                      ("neon_slot_shufbelief:", "SlotShuffledBeliefFeaturizer")):          # T-7766, 101 dims
+        if isinstance(flow, str) and flow.startswith(kind):
+            from . import neon_e2b_feats
+            return functools.partial(getattr(neon_e2b_feats, cls), path=flow[len(kind):])
     if flow in KINDS:
         return KINDS[flow]
     return FlowFeaturizer if flow else Featurizer
@@ -213,6 +228,10 @@ def obs_dim(flow):
     """Input width of the network for a feature kind (the aux label channel is not an input)."""
     if flow in ("recall", "oracle", "oracle_placebo"):
         return FLOW_DIM + 4
-    if isinstance(flow, str) and flow.startswith("enc:"):
+    if isinstance(flow, str) and (flow.startswith("enc:") or flow.startswith("neon_raw_exog:")):
         return FLOW_DIM + ENC_H
+    if isinstance(flow, str) and (flow.startswith("neon_slot:") or flow.startswith("neon_slot_shaped:")):
+        return FLOW_DIM
+    if isinstance(flow, str) and (flow.startswith("neon_slot_temper:") or flow.startswith("neon_slot_shufbelief:")):
+        return FLOW_DIM + 16
     return FLOW_DIM if flow else OBS_DIM

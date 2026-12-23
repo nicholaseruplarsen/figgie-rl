@@ -1,0 +1,174 @@
+{
+ "level": 0.9,
+ "units": "$ per game, seed mean of the paired difference",
+ "predictions": {
+  "slots_free_Matched": {
+   "lo": -7.37,
+   "median": -1,
+   "hi": 5.37,
+   "ref_half": 5.77,
+   "pilot_ci90": 11.53,
+   "planned_se": 2.45
+  },
+  "slots_free_Legacy": {
+   "lo": -6.71,
+   "median": 0,
+   "hi": 6.71,
+   "ref_half": 6.51,
+   "pilot_ci90": 13.01,
+   "planned_se": 2.765
+  },
+  "P1": {
+   "lo": -2.63,
+   "median": 0.3,
+   "hi": 3.23,
+   "ref_half": 2.27,
+   "pilot_ci90": 4.54,
+   "planned_se": 0.965
+  },
+  "slots_shuf_Matched": {
+   "lo": -5.37,
+   "median": 1,
+   "hi": 7.37,
+   "ref_half": 5.77,
+   "pilot_ci90": 11.53,
+   "planned_se": 2.45
+  },
+  "slots_shuf_Legacy": {
+   "lo": -6.21,
+   "median": 0.5,
+   "hi": 7.21,
+   "ref_half": 6.51,
+   "pilot_ci90": 13.01,
+   "planned_se": 2.765
+  },
+  "P2": {
+   "lo": -2.43,
+   "median": 0.5,
+   "hi": 3.43,
+   "ref_half": 2.27,
+   "pilot_ci90": 4.54,
+   "planned_se": 0.965
+  },
+  "slots_plan_Matched": {
+   "lo": -11.47,
+   "median": -3,
+   "hi": 5.47,
+   "ref_half": 2.88,
+   "pilot_ci90": 5.77,
+   "planned_se": 1.225
+  },
+  "slots_plan_Legacy": {
+   "lo": -8.46,
+   "median": -1.5,
+   "hi": 5.46,
+   "ref_half": 3.25,
+   "pilot_ci90": 6.51,
+   "planned_se": 1.383
+  },
+  "slots_plan_Unseen": {
+   "lo": -4.69,
+   "median": -0.5,
+   "hi": 3.69,
+   "ref_half": 1.14,
+   "pilot_ci90": 2.27,
+   "planned_se": 0.482
+  },
+  "slots_planshuf_Matched": {
+   "lo": -12.47,
+   "median": -4,
+   "hi": 4.47,
+   "ref_half": 2.88,
+   "pilot_ci90": 5.77,
+   "planned_se": 1.225
+  },
+  "slots_planshuf_Legacy": {
+   "lo": -8.96,
+   "median": -2,
+   "hi": 4.96,
+   "ref_half": 3.25,
+   "pilot_ci90": 6.51,
+   "planned_se": 1.383
+  },
+  "slots_planshuf_Unseen": {
+   "lo": -5.19,
+   "median": -1,
+   "hi": 3.19,
+   "ref_half": 1.14,
+   "pilot_ci90": 2.27,
+   "planned_se": 0.482
+  },
+  "hyper_free_Matched": {
+   "lo": -7.87,
+   "median": -1.5,
+   "hi": 4.87,
+   "ref_half": 5.77,
+   "pilot_ci90": 11.53,
+   "planned_se": 2.45
+  },
+  "hyper_free_Legacy": {
+   "lo": -6.71,
+   "median": 0,
+   "hi": 6.71,
+   "ref_half": 6.51,
+   "pilot_ci90": 13.01,
+   "planned_se": 2.765
+  },
+  "hyper_free_Unseen": {
+   "lo": -2.63,
+   "median": 0.3,
+   "hi": 3.23,
+   "ref_half": 2.27,
+   "pilot_ci90": 4.54,
+   "planned_se": 0.965
+  },
+  "hyper_shuf_Matched": {
+   "lo": -5.37,
+   "median": 1,
+   "hi": 7.37,
+   "ref_half": 5.77,
+   "pilot_ci90": 11.53,
+   "planned_se": 2.45
+  },
+  "hyper_shuf_Legacy": {
+   "lo": -6.21,
+   "median": 0.5,
+   "hi": 7.21,
+   "ref_half": 6.51,
+   "pilot_ci90": 13.01,
+   "planned_se": 2.765
+  },
+  "hyper_shuf_Unseen": {
+   "lo": -2.43,
+   "median": 0.5,
+   "hi": 3.43,
+   "ref_half": 2.27,
+   "pilot_ci90": 4.54,
+   "planned_se": 0.965
+  },
+  "hyper_plan_Matched": {
+   "lo": -12.47,
+   "median": -4,
+   "hi": 4.47,
+   "ref_half": 2.88,
+   "pilot_ci90": 5.77,
+   "planned_se": 1.225
+  },
+  "hyper_plan_Legacy": {
+   "lo": -8.46,
+   "median": -1.5,
+   "hi": 5.46,
+   "ref_half": 3.25,
+   "pilot_ci90": 6.51,
+   "planned_se": 1.383
+  },
+  "hyper_plan_Unseen": {
+   "lo": -4.69,
+   "median": -0.5,
+   "hi": 3.69,
+   "ref_half": 1.14,
+   "pilot_ci90": 2.27,
+   "planned_se": 0.482
+  }
+ }
+}

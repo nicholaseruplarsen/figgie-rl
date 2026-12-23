@@ -1,0 +1,4 @@
+{"step": 1000, "t": 0.001, "eval/T_eval_profit": 5.334666666666666}
+{"step": 1000, "t": 0.001, "eval/T_heldout_profit": 0.119}
+{"step": 1000, "t": 0.002, "eval/T_clean_profit": 32.49}
+{"step": 1000, "t": 0.002, "eval/T_clean_rs_profit": 31.463}

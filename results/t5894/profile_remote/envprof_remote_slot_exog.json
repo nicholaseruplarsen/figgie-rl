@@ -1,0 +1,118 @@
+{
+ "arm": "slot_exog",
+ "hidden": 128,
+ "remote": true,
+ "steps": 3000,
+ "episodes": 12,
+ "wall_s": 2.925812244415283,
+ "ms_per_step": 0.9752707481384277,
+ "buckets_s": {
+  "policy_agent_act": 0.0,
+  "exog_encoder_step": 1.252530509,
+  "flow_featurizer_call": 1.0551998130000002,
+  "gru_forward": 0.719936973,
+  "legal_mask": 0.30669054900000003
+ },
+ "top_cumulative": [
+  [
+   2.79,
+   "t5894_envprof.py:73:step"
+  ],
+  [
+   2.687,
+   "env.py:113:_advance"
+  ],
+  [
+   2.071,
+   "neon_e2b_feats.py:80:__call__"
+  ],
+  [
+   1.558,
+   "env.py:106:step_begin"
+  ],
+  [
+   1.39,
+   "env.py:64:_observe"
+  ],
+  [
+   1.295,
+   "~:0:<method 'send' of 'generator' objects>"
+  ],
+  [
+   1.295,
+   "env.py:69:_run"
+  ],
+  [
+   1.253,
+   "neon_e2b_feats.py:45:_step_encoder"
+  ],
+  [
+   1.229,
+   "t5894_envprof.py:65:serve"
+  ],
+  [
+   1.139,
+   "env.py:110:opp_reply"
+  ],
+  [
+   0.856,
+   "module.py:1732:_wrapped_call_impl"
+  ],
+  [
+   0.84,
+   "module.py:1740:_call_impl"
+  ],
+  [
+   0.72,
+   "rnn.py:1331:forward"
+  ],
+  [
+   0.601,
+   "features.py:82:__call__"
+  ],
+  [
+   0.526,
+   "~:0:<built-in method torch.gru>"
+  ],
+  [
+   0.454,
+   "features.py:37:__call__"
+  ],
+  [
+   0.307,
+   "actions.py:46:legal_mask"
+  ],
+  [
+   0.094,
+   "cs224r.py:120:update"
+  ],
+  [
+   0.085,
+   "engine.py:106:best_ask"
+  ],
+  [
+   0.084,
+   "linear.py:124:forward"
+  ],
+  [
+   0.083,
+   "~:0:<built-in method builtins.sum>"
+  ],
+  [
+   0.08,
+   "rnn.py:387:_update_flat_weights"
+  ],
+  [
+   0.072,
+   "rnn.py:347:_weights_have_changed"
+  ],
+  [
+   0.069,
+   "fromnumeric.py:3328:prod"
+  ],
+  [
+   0.062,
+   "~:0:<built-in method torch._C._nn.linear>"
+  ]
+ ]
+}

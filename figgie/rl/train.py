@@ -33,6 +33,36 @@ from .features import FLOW_DIM, OBS_DIM, RECALL_DIM, make_featurizer, obs_dim
 from .policy import ActorCritic, PolicyAgent, load_net, save
 
 BASELINES = [C.RandomAgent, C.FairValue, C.Conservative, C.MarketMaker, C.Bayesian]
+# T-5894 (Geoff 2026-11-30): heuristic seats matched to an evaluation table, so a table-specific encoder is not out
+# of distribution in training. Names go through neon_belief.make_opp (PPO_REF = the frozen ppo_v2 policy).
+HEUR_POOLS = {"tclean": ("Bayesian", "fig.AdaptiveMM", "PPO_REF")}   # = neon_belief.TABLES["T_clean"]
+# T-7585 (opponent-pool randomisation): the seat distribution the domain-randomised encoder was fit on
+# (scripts/unseen_adapt.py dr_seats). Each seat is from the T_clean trio with DR_P_TCLEAN, else uniform over DR_POOL.
+# DR_POOL holds no T_heldout-only agent (PotMM, TheHoarder), no ValueMM-family quoter and no T_eval quoter.
+DR_POOL = ("Bayesian", "fig.AdaptiveMM", "PPO_REF", "Conservative", "Random", "fig.Fundamental", "fig.BayesianMM",
+           "fig.Momentum", "fig.Random", "fb.FixedSpread", "fb.Momentum", "fb.Random", "fa.TiltInventory",
+           "fa.Spread", "fa.Seller", "fa.Noisy", "fa.PickOff", "fa.PrayingMantis")
+DR_EXCLUDED = ("fb.PotMM", "fa.TheHoarder", "fb.HandMM", "fb.FlowMM", "fb.ConstVal", "fb.PotValShuffled",
+               "FairValue", "MarketMaker")
+DR_P_TCLEAN = 0.3
+HEUR_POOLS["dr"] = DR_POOL
+
+
+def heur_name(rng, heur):
+    """Pure given rng: the name of one heuristic seat drawn from pool heur. tclean draws exactly as before T-7585."""
+    if heur == "dr":
+        return rng.choice(HEUR_POOLS["tclean"]) if rng.random() < DR_P_TCLEAN else rng.choice(DR_POOL)
+    return rng.choice(HEUR_POOLS[heur])
+
+
+def heur_opp(rng, heur):
+    """One heuristic seat: a BASELINES class (heur None) or a named agent drawn by heur_name."""
+    if heur is None:
+        cls = rng.choice(BASELINES)
+        return cls.name, cls(seed=rng.getrandbits(32))
+    from .neon_belief import make_opp
+    name = heur_name(rng, heur)
+    return name, make_opp(name, seed=rng.getrandbits(32))
 LIFT_IDS = set(range(249, 253))
 
 
@@ -61,7 +91,7 @@ def bc(args):
     eps = []
     for e in range(args.episodes):
         rec = Recorder(C.Bayesian(seed=rng.getrandbits(32)), args.flow)
-        opps = [rng.choice(BASELINES)(seed=rng.getrandbits(32)) for _ in range(3)]
+        opps = [heur_opp(rng, getattr(args, "heur", None))[1] for _ in range(3)]
         play([rec] + opps, seed=rng.getrandbits(48))
         eps.append((np.stack(rec.X), np.stack(rec.M), np.array(rec.A)))
     torch.manual_seed(args.seed)
@@ -103,7 +133,7 @@ def bc(args):
 
 
 def new_net(args):
-    return ActorCritic(args.arch, obs_dim=obs_dim(feat_kind(args)), window=args.window)
+    return ActorCritic(args.arch, obs_dim=obs_dim(feat_kind(args)), window=args.window, hidden=getattr(args, "hidden", 128))
 
 
 def feat_kind(args):
@@ -122,7 +152,7 @@ def net_feat(kind):
 def pad_input(net, d):
     """A flow-feature net (BC init) widened to d inputs with zero weights on the new ones (the recall cue)."""
     w = net.enc[0].weight.data
-    if w.shape[1] == d:
+    if net.config.get("obs_dim", w.shape[1]) == d:
         return net
     cfg = dict(net.config, obs_dim=d)
     new = ActorCritic(**cfg)
@@ -133,9 +163,18 @@ def pad_input(net, d):
 
 
 # ---------------------------------------------------------------- PFSP
+def opp_flow(cfg):
+    """The featurizer kind PolicyAgent picks for a net with this config."""
+    d = cfg.get("obs_dim", OBS_DIM)
+    return cfg.get("feat") or ("recall" if d == RECALL_DIM else d == FLOW_DIM)
+
+
 class Pool:
-    def __init__(self, size=16, q=2.0, p_sp=0.3, ema=0.1, net_config=None):
+    def __init__(self, size=16, q=2.0, p_sp=0.3, ema=0.1, net_config=None, remote=False, opp_det=False, heur=None):
         self.size, self.q, self.p_sp, self.ema = size, q, p_sp, ema
+        self.heur = heur                # None: BASELINES; else a HEUR_POOLS key (T-5894 matched pool)
+        self.remote = remote            # T-5894: pool opponents' nets run batched in the learner (env.RemoteOpp)
+        self.opp_det = opp_det          # argmax pool opponents (parity tests)
         self.net_config = net_config or dict(arch="gru")
         self.members = []   # [id, state_dict, winrate]
         self.next_id = 0
@@ -153,15 +192,21 @@ class Pool:
                 if self.members and rng.random() < self.p_sp:
                     w = [(1 - m[2]) ** self.q + 1e-6 for m in self.members]
                     m = rng.choices(self.members, weights=w)[0]
+                    if self.remote:
+                        from .env import RemoteOpp
+                        rng.getrandbits(31)     # the draw PolicyAgent's seed takes, so deals match the local path
+                        opps.append(RemoteOpp(m[0], opp_flow(self.net_config)))
+                        ids.append(("pool", m[0]))
+                        continue
                     net = ActorCritic(**self.net_config)
                     net.load_state_dict(m[1])
                     net.eval()
-                    opps.append(PolicyAgent(net, deterministic=False, seed=rng.getrandbits(31)))
+                    opps.append(PolicyAgent(net, deterministic=self.opp_det, seed=rng.getrandbits(31)))
                     ids.append(("pool", m[0]))
                 else:
-                    cls = rng.choice(BASELINES)
-                    opps.append(cls(seed=rng.getrandbits(32)))
-                    ids.append(("heur", cls.name))
+                    name, opp = heur_opp(rng, self.heur)
+                    opps.append(opp)
+                    ids.append(("heur", name))
             return ids, opps
         return sample
 
@@ -208,12 +253,14 @@ def ppo(args):
     aux_head = torch.nn.Linear(net.hidden, 4).to(dev) if aux else None
     params = list(net.parameters()) + (list(aux_head.parameters()) if aux else [])
     if args.opt == "adam":                      # the recipe so far (PPO-v2 and the memory runs)
-        opt = torch.optim.Adam(params, lr=args.lr, eps=1e-5)
+        opt = torch.optim.Adam(params, lr=args.lr, betas=(args.adam_beta1, 0.999), eps=1e-5)
+    elif args.opt == "adamw" and not args.iig_path:
+        opt = torch.optim.AdamW(params, lr=args.lr, betas=(args.adam_beta1, 0.999), eps=1e-5, weight_decay=0.0)
     else:                                       # shared tsinghua-rl iig/tune factory (E1/E2 arms)
         if args.iig_path:
             sys.path.insert(0, args.iig_path)
         from iig.tune.optim import make_optimizer
-        opt, split = make_optimizer(net, args.opt, args.lr, eps=1e-5)
+        opt, split = make_optimizer(net, args.opt, args.lr, betas=(args.adam_beta1, 0.999), eps=1e-5)
         print(json.dumps(dict(optimizer=args.opt, split=[(r["name"], r["group"]) for r in split])), flush=True)
     pool = Pool(p_sp=args.p_sp, net_config=net.config)
     resumed = False
@@ -234,6 +281,7 @@ def ppo(args):
     Xc, Mc = venv.reset()
     h = net.init_state(B, dev)
     start = torch.ones(B, device=dev)
+    save_at = {int(x) for x in args.save_at.split(",") if x.strip()} if getattr(args, "save_at", "") else set()
     os.makedirs(args.out, exist_ok=True)
     logf = open(os.path.join(args.out, "train_log.jsonl"), "a")
     if first:                                  # the ledger records every resume and where it resumed
@@ -285,7 +333,16 @@ def ppo(args):
             adv[t] = last
         ret = adv + Vs
         net.train()
-        chunks = list(range(0, T, args.chunk))
+        ordered_chunks = list(range(0, T, args.chunk))
+        chunks = list(ordered_chunks)
+        old_lp_chunks = None
+        if getattr(args, "log_post_update", False):
+            with torch.no_grad():
+                old_lp_chunks = []
+                for c0 in ordered_chunks:
+                    sl = slice(c0, c0 + args.chunk)
+                    lg, _, _ = net.unroll(Xs[sl], Hs[c0], Ms[sl], Ds[sl])
+                    old_lp_chunks.append(F.log_softmax(lg, dim=-1))
         stats = dict(pg=0.0, vf=0.0, ent=0.0, kl=0.0, clipfrac=0.0, n=0, **(dict(aux=0.0, aux_acc=0.0) if aux else {}))
         for _ in range(args.epochs):
             random.shuffle(chunks)
@@ -317,6 +374,30 @@ def ppo(args):
                     torch.nn.utils.clip_grad_norm_(params, args.max_grad_norm)
                     opt.step()
                     opt.zero_grad()
+        post_stats = {}
+        if old_lp_chunks is not None:
+            with torch.no_grad():
+                kls, devs = [], []
+                for c0, old_lp_all in zip(ordered_chunks, old_lp_chunks):
+                    sl = slice(c0, c0 + args.chunk)
+                    lg, _, _ = net.unroll(Xs[sl], Hs[c0], Ms[sl], Ds[sl])
+                    new_lp_all = F.log_softmax(lg, dim=-1)
+                    old_p = old_lp_all.exp()
+                    z = torch.zeros_like(old_p)
+                    kl_diff = torch.where(old_p > 0, old_lp_all, z) - torch.where(old_p > 0, new_lp_all, z)
+                    kl_step = (old_p * kl_diff).sum(-1)
+                    kls.append(kl_step.reshape(-1))
+                    new_lp_a = new_lp_all.gather(-1, As[sl].unsqueeze(-1)).squeeze(-1)
+                    devs.append(((new_lp_a - LPs[sl]).exp() - 1.0).abs().reshape(-1))
+                all_kl = torch.cat(kls)
+                all_dev = torch.cat(devs)
+                post_stats = dict(
+                    post_kl=round(all_kl.mean().item(), 6),
+                    post_max_ratio_dev=round(all_dev.max().item(), 6),
+                    post_p99_ratio_dev=round(torch.quantile(all_dev, 0.99).item(), 6),
+                    post_mean_ratio_dev=round(all_dev.mean().item(), 6),
+                    post_overshoot_frac=round((all_dev > args.clip).float().mean().item(), 6),
+                )
         if upd > args.warmup and upd % args.snap_every == 0:
             pool.add(net)
         n = max(stats.pop("n"), 1)
@@ -324,7 +405,8 @@ def ppo(args):
                    profit=float(np.mean([i["profit"] for i in infos])) if infos else None,
                    win=float(np.mean([i["win"] for i in infos])) if infos else None,
                    lifts=float(np.mean([i["lifts"] for i in infos])) if infos else None,
-                   pool=len(pool.members), reward=round(Rs.mean().item(), 5), **{k: round(v / n, 4) for k, v in stats.items()})
+                   pool=len(pool.members), reward=round(Rs.mean().item(), 5),
+                   **{k: round(v / n, 4) for k, v in stats.items()}, **post_stats)
         print(json.dumps(row), flush=True)
         logf.write(json.dumps(row) + "\n")
         rs.log(*runlog.metrics(row, "train", "update"))
@@ -334,6 +416,8 @@ def ppo(args):
             save(net, latest + ".tmp", update=upd, opt=opt.state_dict(), pool=[list(m) for m in pool.members],
                  pool_next_id=pool.next_id, aux_head=aux_head.state_dict() if aux else None)
             os.replace(latest + ".tmp", latest)
+        if upd in save_at:
+            save(net, os.path.join(args.out, f"ckpt_u{upd}.pt"), update=upd)
     save(net, os.path.join(args.out, "final.pt"))
     rs.finish(summary=dict(final_update=upd, ckpt_path=os.path.join(args.out, "final.pt")))
     venv.close()
@@ -352,6 +436,7 @@ def main():
     p.add_argument("--encoder", help="causal test, arm B: frozen encoder from scripts/train_encoder.py (with --flow)")
     p.add_argument("--aux-coef", type=float, default=0.1, help="weight of the aux goal-suit loss (--feat aux)")
     p.add_argument("--window", type=int, default=128, help="transformer context in ticks")
+    p.add_argument("--hidden", type=int, default=128, help="encoder/GRU width (T-5894 ladder)")
     p.add_argument("--device", default="cpu")
     p.add_argument("--resume", action="store_true", help="continue from OUT/latest.pt if present")
     p.add_argument("--start-update", type=int, default=0, help="update number of a latest.pt saved without one")
@@ -376,6 +461,9 @@ def main():
     p.add_argument("--vf", type=float, default=0.5)
     p.add_argument("--opt", choices=["adam", "adamw", "muon"], default="adam",
                    help="adam: the old recipe; adamw/muon: tsinghua-rl iig/tune make_optimizer")
+    p.add_argument("--adam-beta1", type=float, default=0.9, help="Adam/AdamW beta1 (0.0 turns momentum off)")
+    p.add_argument("--log-post-update", action="store_true", help="log exact post-update KL and ratio deviations")
+    p.add_argument("--save-at", default="", help="comma-separated update numbers to save ckpt_uN.pt")
     p.add_argument("--iig-path", default=os.environ.get("IIG_PATH"), help="dir holding tsinghua-rl's iig/ package")
     p.add_argument("--max-grad-norm", type=float, default=0.5, help="PPO gradient clip (shared iig/tune core space)")
     p.add_argument("--beta", type=float, default=0.5)

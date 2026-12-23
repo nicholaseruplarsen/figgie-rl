@@ -1,0 +1,24 @@
+{
+  "arm": "raw_bneck16_pool",
+  "seed": 301,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 11714.9,
+  "final_pt": "/root/sky_workdir/out/confirm_tclean/raw_bneck16_pool_h512_s301/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 12.61,
+    "episodes": 64,
+    "profit": 8.031,
+    "win": 0.1094,
+    "lifts": 5.531,
+    "pool": 16,
+    "reward": 0.00299,
+    "pg": -0.0044,
+    "vf": 0.3922,
+    "ent": 3.1762,
+    "kl": 0.0033,
+    "clipfrac": 0.0301
+  }
+}

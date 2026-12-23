@@ -1,0 +1,24 @@
+{
+  "arm": "slot_pool",
+  "seed": 307,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 6790.6,
+  "final_pt": "/root/sky_workdir/out/confirm_tclean/slot_pool_h128_s307/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 6.17,
+    "episodes": 64,
+    "profit": 6.953,
+    "win": 0.125,
+    "lifts": 3.719,
+    "pool": 16,
+    "reward": 0.00407,
+    "pg": -0.0017,
+    "vf": 0.372,
+    "ent": 3.3824,
+    "kl": 0.0012,
+    "clipfrac": 0.0066
+  }
+}

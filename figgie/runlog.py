@@ -29,9 +29,16 @@ def start(out, config, prefix_run=""):
         seed = cfg.get("seed") if isinstance(cfg.get("seed"), int) else None
         name = os.environ.get("FIGGIE_RUN_NAME") or (prefix_run + Path(out).name)
         preds = [p for p in os.environ.get("FIGGIE_PREDICTIONS", "").split(",") if p]
-        run = rsrun.init("tsinghua/figgie/" + os.environ.get("FIGGIE_TRACK", "adhoc"), name, config=cfg,
+        exp_prefix = os.environ.get("FIGGIE_EXPERIMENT_PREFIX", "tsinghua/figgie/")
+        if not exp_prefix.endswith("/"):
+            exp_prefix += "/"
+        tags = {}
+        if os.environ.get("FIGGIE_TITLE"):
+            tags["rs.title"] = os.environ["FIGGIE_TITLE"]
+        run = rsrun.init(exp_prefix + os.environ.get("FIGGIE_TRACK", "adhoc"), name, config=cfg,
                          predictions=preds, seed=seed, out=Path(out) / "rsrun",
-                         repo=os.environ.get("FIGGIE_REPO", str(REPO)), ticket=os.environ.get("COMPUTE_JOB"))
+                         repo=os.environ.get("FIGGIE_REPO", str(REPO)), ticket=os.environ.get("COMPUTE_JOB"),
+                         tags=tags or None, kind=os.environ.get("FIGGIE_KIND"))
         c = run.meta["code"]
         url = (c.get("remote_url") or "").removesuffix(".git").replace("git@github.com:", "https://github.com/")
         run.meta["links"] = {"commit_url": f"{url}/commit/{c['commit']}" if url else None,

@@ -1,0 +1,54 @@
+{
+ "schema": "rsrun/1",
+ "run_id": "b1942c5b2f4249d1",
+ "project": "tsinghua/figgie/t5894-ladder",
+ "name": "t5894-raw_exog-h256-s202-eval",
+ "started": "2026-11-25T21:20:32+00:00",
+ "status": "finished",
+ "backfill": true,
+ "ticket": "T-5894",
+ "experiment": null,
+ "kind": null,
+ "code": {
+  "repo": "figgie-rl",
+  "remote": "private",
+  "remote_url": "git@github.com:nicholaseruplarsen/figgie-rl-neon.git",
+  "branch": "nick/t5894-m2-ladder",
+  "commit": "64128438eb43",
+  "dirty": false,
+  "on_remote": true
+ },
+ "env": {
+  "python": "3.10.12",
+  "platform": "Linux-5.15.0-88-generic-x86_64-with-glibc2.35",
+  "machine": "bm-140b9zk"
+ },
+ "data": {},
+ "evaluator": null,
+ "seed": 202,
+ "predictions": [],
+ "config": {
+  "arm": "raw_exog",
+  "hidden": 256,
+  "seed": 202,
+  "block": "pilot",
+  "updates": 1000,
+  "deals": [
+   520000,
+   520999
+  ],
+  "commit": "64128438eb43"
+ },
+ "summary": {
+  "eval/T_eval_profit": 9.097,
+  "eval/T_heldout_profit": -4.952333333333334,
+  "eval/T_clean_profit": 2.876
+ },
+ "artifacts": [],
+ "links": {},
+ "tags": {
+  "rs.title": "T-5894 eval raw_exog h256 s202"
+ },
+ "ended": "2026-11-25T21:20:32+00:00",
+ "wall_s": 0.0
+}

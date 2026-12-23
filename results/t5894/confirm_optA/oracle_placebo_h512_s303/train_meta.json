@@ -1,0 +1,24 @@
+{
+  "arm": "oracle_placebo",
+  "seed": 303,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 14600.5,
+  "final_pt": "/root/sky_workdir/out/confirm_tclean/oracle_placebo_h512_s303/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 18.88,
+    "episodes": 64,
+    "profit": 2.828,
+    "win": 0.0469,
+    "lifts": 2.453,
+    "pool": 16,
+    "reward": 0.00407,
+    "pg": -0.0042,
+    "vf": 0.1129,
+    "ent": 3.0007,
+    "kl": 0.0039,
+    "clipfrac": 0.0537
+  }
+}

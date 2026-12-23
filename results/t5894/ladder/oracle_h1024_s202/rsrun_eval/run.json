@@ -1,0 +1,57 @@
+{
+ "schema": "rsrun/1",
+ "run_id": "2c34f9f2dde747fb",
+ "project": "tsinghua/figgie/t5894-ladder",
+ "name": "t5894-oracle-h1024-s202-eval",
+ "started": "2026-11-24T15:50:58+00:00",
+ "status": "finished",
+ "backfill": false,
+ "ticket": "T-5894",
+ "experiment": null,
+ "kind": null,
+ "code": {
+  "repo": "figgie-rl",
+  "remote": "private",
+  "remote_url": "git@github.com:nicholaseruplarsen/figgie-rl-neon.git",
+  "branch": "nick/t5894-m2-ladder",
+  "commit": "4055f9e8427f5484b0aa998898b5ce550e4571a2",
+  "dirty": false,
+  "on_remote": true,
+  "tree_hash": "938e3e4fadf44c8b84f8da984719daae5da8301e9e44048df427a9e7fabe9d87",
+  "synced": "2026-11-24T14:03:19Z"
+ },
+ "env": {
+  "python": "3.10.12",
+  "platform": "Linux-5.15.0-88-generic-x86_64-with-glibc2.35",
+  "machine": "bm-140b9zk"
+ },
+ "data": {},
+ "evaluator": null,
+ "seed": 202,
+ "predictions": [],
+ "config": {
+  "arm": "oracle",
+  "hidden": 1024,
+  "seed": 202,
+  "block": "pilot",
+  "updates": 1000,
+  "deals": [
+   520000,
+   520999
+  ],
+  "commit": "4055f9e8427f5484b0aa998898b5ce550e4571a2"
+ },
+ "summary": {
+  "eval/T_eval_profit": 77.839,
+  "eval/T_heldout_profit": 36.392333333333326,
+  "eval/T_clean_profit": 69.557
+ },
+ "artifacts": [],
+ "links": {},
+ "tags": {
+  "rs.title": "T-5894 eval oracle h1024 s202",
+  "t5894.provenance_note": "trained at 4055f9e, stamped 5bdd4c2 because the code was re-synced mid-run. 5bdd4c2 only adds the raw_bneck16 bottleneck path and does not touch this arm."
+ },
+ "ended": "2026-11-24T15:50:58+00:00",
+ "wall_s": 0.0
+}

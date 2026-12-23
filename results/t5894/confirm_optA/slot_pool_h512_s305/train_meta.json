@@ -1,0 +1,24 @@
+{
+  "arm": "slot_pool",
+  "seed": 305,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 10460.5,
+  "final_pt": "/root/sky_workdir/out/confirm_tclean/slot_pool_h512_s305/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 10.95,
+    "episodes": 64,
+    "profit": 15.391,
+    "win": 0.25,
+    "lifts": 5.891,
+    "pool": 16,
+    "reward": 0.00589,
+    "pg": -0.0044,
+    "vf": 0.5203,
+    "ent": 3.2988,
+    "kl": 0.0046,
+    "clipfrac": 0.0659
+  }
+}

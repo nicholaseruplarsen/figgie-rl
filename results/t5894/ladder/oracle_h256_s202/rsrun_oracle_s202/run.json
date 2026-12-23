@@ -1,0 +1,62 @@
+{
+ "schema": "rsrun/1",
+ "run_id": "00ffbe0367064750",
+ "project": "tsinghua/figgie/t5894-ladder",
+ "name": "t5894-oracle-h256-s202",
+ "started": "2026-11-24T15:51:10+00:00",
+ "status": "finished",
+ "backfill": false,
+ "ticket": null,
+ "experiment": null,
+ "kind": null,
+ "code": {
+  "repo": "figgie-rl",
+  "remote": "private",
+  "remote_url": "git@github.com:nicholaseruplarsen/figgie-rl-neon.git",
+  "branch": "nick/t5894-m2-ladder",
+  "commit": "5bdd4c20e1f29e5087200c0eef8495a9c75bb350",
+  "dirty": false,
+  "on_remote": true,
+  "tree_hash": "938e3e4fadf44c8b84f8da984719daae5da8301e9e44048df427a9e7fabe9d87",
+  "synced": "2026-11-24T14:03:19Z"
+ },
+ "env": {
+  "python": "3.10.12",
+  "platform": "Linux-5.15.0-88-generic-x86_64-with-glibc2.35",
+  "machine": "bm-140b9zk"
+ },
+ "data": {},
+ "evaluator": null,
+ "seed": 202,
+ "predictions": [],
+ "config": {
+  "arm": "oracle",
+  "seed": 202,
+  "flow": "oracle",
+  "obs_dim": 89,
+  "hidden": 256,
+  "updates": 1000,
+  "envs": 64,
+  "steps": 256,
+  "lr": 0.00025,
+  "beta": 0.5,
+  "lift_alpha": 0.1,
+  "p_sp": 0.3,
+  "resumed": false
+ },
+ "summary": {
+  "final_update": 1000,
+  "train_profit": 96.797,
+  "resumed": 0,
+  "ckpt_path": "/workspace/groups/grp39/work/nick-t5894/results/t5894/ladder/oracle_h256_s202/final.pt"
+ },
+ "artifacts": [],
+ "links": {
+  "post": "tsinghua/figgie-neon/t5894-ladder"
+ },
+ "tags": {
+  "rs.title": "t5894-oracle-h256-s202 (seed 202)"
+ },
+ "ended": "2026-11-24T16:52:24+00:00",
+ "wall_s": 3673.6
+}
