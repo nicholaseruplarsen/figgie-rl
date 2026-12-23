@@ -77,3 +77,10 @@ not proven, is that the host gave far less CPU than the 61 cores it reported (tr
 load 67). The second box therefore runs the whole job (all 48 cells), first times the real evaluator on
 development deals at 8 and 48 processes, and exits if 48 give under 4 times the 8-process rate or the implied
 evaluation takes over 4.5 h.
+
+Deviation 3 (18:20Z): the second box failed its CPU check (8 processes 11.5 deals/s, 48 processes 13.5, no cgroup
+throttling) and exited before any training or evaluation. No score has been seen. The work is split across two
+smaller boxes with no shared cell. Box a resumes fcp s304 and dr s301; box b resumes fcp s308 and fcp s301. Each box
+evaluates its two resumed runs and every second one of the other 44 cells (box a the even positions, box b the odd).
+The CPU check now times a fixed window after loading and requires 10 deals/s. The sealed scorer runs unchanged on
+wsl2 over the 48 result files (aggregation only). Cells not done by 06:00Z Dec 24 are reported missing.
