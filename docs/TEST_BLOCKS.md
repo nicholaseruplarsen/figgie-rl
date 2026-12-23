@@ -38,6 +38,7 @@ look. Training and recording deals are listed because they must not be reused as
 | 2500000 | 2539999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7766 | 2026-12-22 (training curves, KL bank, placebo gate, smoke) | development |
 | 2610000 | 2689999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7768 | not opened | reserved |
 | 2700000 | 2739999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7768 | 2026-12-22 (world-model accuracy check, smoke) | development |
+| 2810000 | 2889999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7799 | not opened | reserved |
 
 T-7585 covers its main analysis and C1, the FairValue comparison sealed in `results/t7585/C1_PREREG.md`.
 

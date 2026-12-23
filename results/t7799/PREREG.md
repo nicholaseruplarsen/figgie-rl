@@ -1,0 +1,47 @@
+# T-7799: does training PPO against diverse opponents fix the Unseen gap? (sealed 2026-12-23, before any new run)
+
+## Question
+
+The paper's frozen-encoder agents lose their edge on Unseen opponents. T-7585 showed that training Valuation Slots on
+the randomised heuristic pool lowered Unseen profit by 2.31 [1.52, 3.10] (90%, exploratory, a different deal block).
+This study adds historical policy checkpoints to that pool and covers the Belief Hypernetwork.
+
+## Cells
+
+h512, seeds 301-308, 1000 updates, 64 envs, DR belief encoder (`results/unseen_adapt/encoders/dr.pt`), BC init from the
+matched-pool net. Arms: slot_dr (Valuation Slots), m2_dr (Belief Hypernetwork).
+
+| cond | training seats | slot_dr | m2_dr |
+|---|---|---|---|
+| matched | T_clean trio | existing, unseen_adapt Stage B | existing, unseen_adapt Stage B |
+| dr | `--heur-pool dr`, p_sp 0 | existing, T-7585 | **new** |
+| fcp | `--heur-pool dr`, p_sp 0.3 (prioritised own past snapshots) | existing, T-7585 void runs | **new** |
+
+The T-7585 void runs were set aside only because their self-play share broke that study's seal. Their profits were never
+opened or scored by this study's author (only config fields were read before this seal). The 16 new runs use the same
+commit, 91d1a92, and the same command apart from seed, p_sp and output folder:
+
+    python scripts/t5894_ladder.py run --arm m2_dr --hidden 512 --seed S --updates 1000 --heur-pool dr \
+      --init-pool tclean --p-sp {0|0.3} --batched on --block pilot --eval-deals 50 --out RUNS/{dr|fcp}
+
+No held-out agent (PotMM, TheHoarder) is in the pool (`tests/test_t7585_pool.py`). The snapshots are the learner's own
+past networks. AdaptiveMM sits in every pool and in Unseen, so Unseen is two-thirds unseen.
+
+## Analysis
+
+Score once, when all 48 checkpoints are evaluated, on deals 2,810,000 + 10,000 (seed - 301): 1000 Matched (T_clean_rs),
+1000 Legacy (T_eval), 4000 Unseen (T_heldout). The unit is the seed: mean paired profit difference over shared deals,
+95% t interval over 8 seeds. Code: `scripts/fcp_core.py`, `scripts/fcp_eval.py`, `scripts/fcp_score.py`.
+
+Primary: fcp minus matched on Unseen, for each arm. "Fixes the gap" for an arm needs that interval wholly above 0.
+An interval wholly below 0 is reported as harm. Anything else is unresolved. No multiplicity correction: two primaries,
+each reported by itself. All other contrasts are secondary.
+
+Forecasts (median and 90% interval, scored by Winkler at 0.1 and median error) are in `predictions.json`.
+
+## Caveats, fixed in advance
+
+1. "FCP" here is prioritised own-history snapshots (PFSP), not an independently trained partner population as in
+   Strouse et al.
+2. The reused runs trained on an A800 (torch 2.5.1). The new m2_dr runs train on a rented box, so m2 contrasts against
+   matched mix in any host effect. m2 fcp minus dr compares two new runs and is free of it.

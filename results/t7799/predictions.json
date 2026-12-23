@@ -1,0 +1,12 @@
+{
+ "fcp_vs_matched_slot|Unseen": [-1.5, -3.5, 1.0],
+ "fcp_vs_matched_m2|Unseen": [-1.5, -4.5, 1.5],
+ "fcp_vs_matched_slot|Legacy": [-1.5, -4.0, 1.0],
+ "fcp_vs_matched_m2|Legacy": [-1.0, -4.5, 2.5],
+ "fcp_vs_matched_slot|Matched": [-3.0, -5.5, -0.5],
+ "fcp_vs_matched_m2|Matched": [-6.0, -11.0, -1.0],
+ "dr_vs_matched_slot|Unseen": [-2.3, -3.8, -0.8],
+ "dr_vs_matched_m2|Unseen": [-2.0, -5.0, 1.0],
+ "fcp_vs_dr_slot|Unseen": [0.5, -1.0, 2.0],
+ "fcp_vs_dr_m2|Unseen": [0.5, -1.5, 2.5]
+}
