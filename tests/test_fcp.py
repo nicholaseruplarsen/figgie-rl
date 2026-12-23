@@ -37,3 +37,9 @@ def test_block_is_reserved_for_this_study():
     for s in C.SEEDS:
         d = C.deals(s, "T_heldout")
         assert B.confirm_problem(rows, "T-7799", d[0], d[-1]) is None
+
+
+def test_shards_cover_every_checkpoint_once():
+    parts = [C.cells(f"{i}/5") for i in range(5)]
+    assert sorted(c for p in parts for c in p) == sorted(C.cells())
+    assert len(C.cells()) == 48

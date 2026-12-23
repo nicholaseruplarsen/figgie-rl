@@ -20,6 +20,12 @@ def deals(seed, table):
     return range(lo, lo + DEALS[table])
 
 
+def cells(shard="0/1"):
+    """The (cond, arm, seed) checkpoints one evaluator process takes: every n-th, starting at i."""
+    i, n = map(int, shard.split("/"))
+    return [(c, a, s) for c in CONDS for a in ARMS for s in SEEDS][i::n]
+
+
 def recipe_problems(res, arm, cond, seed):
     """Why a run's result.json is not the sealed training recipe for this cell (pure)."""
     want = dict(arm=arm, seed=seed, hidden=512, updates=1000, envs=64, steps=256, **POOL[cond])
