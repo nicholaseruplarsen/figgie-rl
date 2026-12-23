@@ -92,3 +92,7 @@ box C resumes fcp m2 s304 and evaluates it, matched m2 s301 and slot s301 under 
 box D evaluates matched m2 s302-308 and fcp m2 s302, s303, s305-307 (12 cells);
 tsinghua-gpu resumes fcp m2 s301, s308 and dr m2 s301 and evaluates the other 31 cells, after a parity check.
 The core guard is 14, the CPU check keeps 10 deals/s. Cells not done by 06:00Z Dec 24 are reported missing.
+
+Deviation 5 (20:25Z): stopping boxes a and b freed money for a third box. Box E (eval only) takes 14 of the 31 cells
+planned for tsinghua-gpu: m2 dr s302-308 and slot dr s302-308. tsinghua-gpu keeps the other 14 finished cells (slot
+matched s302-308, slot fcp s302-308) and the 3 resumes. No score has been seen.
