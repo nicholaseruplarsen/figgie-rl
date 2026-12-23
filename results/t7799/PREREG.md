@@ -58,3 +58,16 @@ scorer and test block are unchanged. Two things differ from an uninterrupted run
 opponent server restart from their seeds at the resumed update, and the later updates run on a different host.
 `fcp_eval.py` gained `--ready` so finished checkpoints can be evaluated while the four train. The scoring math
 is unchanged.
+
+## Deviation 2 (2026-12-23 17:35Z, recorded before any evaluation result exists and before any score is seen)
+
+The follow-up box (2b056d01) is too slow to finish: its 48 evaluation processes starve the four resumed
+trainings (82-200 s per update against 13 s) and no evaluation cell had landed after 45 minutes. It keeps
+running for its evaluations. A second box will take the four resumes again from the newest synced `latest.pt`,
+with 16 cores reserved for them.
+
+- Which copy counts: the four resumed runs from the second box. Whatever 2b056d01 produces for those four
+  (checkpoints or evaluations) is discarded unread.
+- Order: the second box takes the 44 other cells from the end of the list, opposite to 2b056d01, then each
+  resumed run's cell as its training finishes. If a cell is evaluated twice, the first result to reach wsl2 counts.
+- A cell or seed that is never evaluated is reported as missing, not dropped. The sealed scorer refuses fewer than 48.
