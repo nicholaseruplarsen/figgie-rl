@@ -36,7 +36,7 @@ def t_sf2(t, df):
     th = math.atan(t / math.sqrt(df))
     c, odd = math.cos(th), df % 2
     term, total = c if odd else 1.0, 0.0
-    for k in range(2 - odd, df, 2):          # k = 1, 3, .. for odd df and 0, 2, .. for even df
+    for k in range(odd, df, 2):              # k = 1, 3, .. for odd df and 0, 2, .. for even df
         total += term
         term *= c * c * (k + 1) / (k + 2)
     inside = 2 / math.pi * (th + math.sin(th) * total) if odd else math.sin(th) * total
