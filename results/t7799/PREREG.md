@@ -71,3 +71,9 @@ with 16 cores reserved for them.
 - Order: the second box takes the 44 other cells from the end of the list, opposite to 2b056d01, then each
   resumed run's cell as its training finishes. If a cell is evaluated twice, the first result to reach wsl2 counts.
 - A cell or seed that is never evaluated is reported as missing, not dropped. The sealed scorer refuses fewer than 48.
+
+Addendum (17:55Z): 2b056d01 is stopped, with zero evaluation cells landed and no score seen. The likely reason,
+not proven, is that the host gave far less CPU than the 61 cores it reported (training 13 → 185 s per update at
+load 67). The second box therefore runs the whole job (all 48 cells), first times the real evaluator on
+development deals at 8 and 48 processes, and exits if 48 give under 4 times the 8-process rate or the implied
+evaluation takes over 4.5 h.
