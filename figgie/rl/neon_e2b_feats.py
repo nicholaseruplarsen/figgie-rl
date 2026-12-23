@@ -13,6 +13,9 @@ Isolates three mechanisms cleanly during live PPO training from identical BC ini
 """
 from __future__ import annotations
 
+import hashlib
+import itertools
+
 import numpy as np
 import torch
 
@@ -80,6 +83,11 @@ class SlotExogFeaturizer(_ExogBaseFeaturizer):
     def __call__(self, obs) -> np.ndarray:
         x85 = super().__call__(obs)
         _, p_t = self._step_encoder(x85)
+        self._fill_slots(x85, p_t, obs)
+        return x85
+
+    def _fill_slots(self, x85, p_t, obs):
+        """Write the 16 belief slots for goal posterior p_t into x85, in place."""
         c = self.counts
         hand = obs.hand
         x85[45:49] = np.array(p_t, dtype=np.float32)
@@ -92,7 +100,6 @@ class SlotExogFeaturizer(_ExogBaseFeaturizer):
         for s in range(4):
             a = obs.best_ask(s, True)
             x85[65 + s] = max(0.0, buy[s] - a[0]) / 10.0 if a is not None else 0.0
-        return x85
 
     def potential(self, obs):
         if not self.aligned_shaping:
@@ -114,4 +121,65 @@ class SlotExogShapedFeaturizer(SlotExogFeaturizer):
     aligned_shaping = True
 
 
+SLOT_IDX = list(range(45, 57)) + list(range(65, 69))
+
+
+def temper_to_prior(p, prior):
+    """Prior-preserving likelihood tempering (pure): log p' = log prior + (log p - log prior) / T(u) + const, with
+    1/T(u) = 1 - u^2 and u = H(p)/log 4. A confident posterior is kept and a uniform one becomes the prior."""
+    p, prior = (np.clip(np.asarray(v, dtype=np.float64), 1e-12, 1.0) for v in (p, prior))
+    p, prior = p / p.sum(), prior / prior.sum()
+    u = min(1.0, float(-(p * np.log(p)).sum() / np.log(4.0)))
+    inv_t = 1.0 - u * u
+    logit = np.log(prior) + inv_t * (np.log(p) - np.log(prior))
+    q = np.exp(logit - logit.max())
+    return tuple(float(v) for v in q / q.sum())
+
+
+class _TwoBeliefFeaturizer(SlotExogFeaturizer):
+    """101 dims: the 85 of SlotExogFeaturizer unchanged (the frozen base reads these), then the same 16 slots filled from
+    head_belief(p_t), which only the residual head reads (T-7766)."""
+
+    def head_belief(self, p_t):
+        raise NotImplementedError
+
+    def __call__(self, obs) -> np.ndarray:
+        x85 = super().__call__(obs)
+        x2 = x85.copy()
+        self._fill_slots(x2, self.head_belief(self.cur_p), obs)
+        return np.concatenate([x85, x2[SLOT_IDX]]).astype(np.float32)
+
+
+class SlotTemperFeaturizer(_TwoBeliefFeaturizer):
+    """The head's belief is the encoder posterior tempered towards the exact hand posterior."""
+
+    def head_belief(self, p_t):
+        return temper_to_prior(p_t, np.exp(self._log_p_hand.numpy().astype(np.float64)))
+
+
+PERMS = list(itertools.permutations(range(4)))
+
+
+def placebo_perm(hands0, me):
+    """One of the 24 suit permutations from a hash of all four dealt hands and the seat (pure). Hashing only the player's
+    own hand failed the T-7766 gate: about 1000 such keys exist, so the draws did not average out over games, and the
+    policy, which sees its own hand, could have learned to undo the permutation (results/t7766/AMENDMENT_1.md)."""
+    key = repr(("t7766-placebo-2", tuple(tuple(int(c) for c in h) for h in hands0), int(me))).encode()
+    return PERMS[int.from_bytes(hashlib.sha256(key).digest()[:8], "big") % 24]
+
+
+class SlotShuffledBeliefFeaturizer(_TwoBeliefFeaturizer):
+    """Goal-blind placebo: the head's belief is p_t with its suits permuted by one uniform draw per game (all 24
+    permutations). Entropy, and so the gate, is unchanged, but which suit the belief names says nothing about the goal.
+    The draw depends on hands the policy never sees. The same deal and seat give the same draw."""
+
+    def __init__(self, obs, r: float = 2.0, path: str | None = None):
+        super().__init__(obs, r, path)
+        self.perm = placebo_perm(obs.game.hands0, obs.me)
+
+    def head_belief(self, p_t):
+        return tuple(p_t[i] for i in self.perm)
+
+
+TWO_BELIEF_DIM = FLOW_DIM + len(SLOT_IDX)
 RAW_EXOG_DIM = FLOW_DIM + ENC_H
