@@ -5,12 +5,12 @@ import math
 
 ARCHS = ("base_cc", "slot_pool", "m2_pool")          # Yang (2026) PPO, Valuation Slots, Belief Hypernetwork
 CLIPS = (0.2, 0.0125)                                # (standard, low)
-SEEDS = (501, 502, 503, 504)
+SEEDS = (501, 502, 503, 504, 505, 506)
 HIDDEN, UPDATES, ENVS, STEPS = 512, 1000, 64, 256
 TABLES = {"T_clean_rs": "Matched", "T_eval": "Legacy", "T_heldout": "Unseen"}
-EVAL_FIRST, EVAL_DEALS = 2_800_000, 4000             # docs/TEST_BLOCKS.md: 2800000..2839999
+EVAL_FIRST, EVAL_DEALS = 3_000_000, 4000             # docs/TEST_BLOCKS.md: 3000000..3059999
 SMOKE_FIRST = 2_900_000                              # development deals, never reported
-T975 = {1: 12.706, 2: 4.303, 3: 3.182}
+T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571}
 
 
 def grid(seeds=SEEDS):
@@ -32,19 +32,19 @@ def mean(v):
 
 
 def t_sf2(t, df):
-    """Two-sided Student t p-value, closed forms for df 1 to 3."""
+    """Two-sided Student t p-value, the finite series for integer df (Abramowitz and Stegun 26.7.3 and 26.7.4)."""
     th = math.atan(t / math.sqrt(df))
-    if df == 1:
-        cdf2 = 2 * th / math.pi
-    elif df == 2:
-        cdf2 = math.sin(th)
-    else:
-        cdf2 = 2 / math.pi * (th + math.sin(th) * math.cos(th))
-    return 1 - cdf2
+    c, odd = math.cos(th), df % 2
+    term, total = c if odd else 1.0, 0.0
+    for k in range(2 - odd, df, 2):          # k = 1, 3, .. for odd df and 0, 2, .. for even df
+        total += term
+        term *= c * c * (k + 1) / (k + 2)
+    inside = 2 / math.pi * (th + math.sin(th) * total) if odd else math.sin(th) * total
+    return 1 - inside
 
 
 def t_interval(v):
-    """Mean, 95% half-width and two-sided p over seeds (n = 2..4)."""
+    """Mean, 95% half-width and two-sided p over seeds (n = 2..6)."""
     n, m = len(v), mean(v)
     se = math.sqrt(sum((x - m) ** 2 for x in v) / (n - 1) / n)
     p = (0.0 if m else 1.0) if se == 0 else t_sf2(abs(m) / se, n - 1)

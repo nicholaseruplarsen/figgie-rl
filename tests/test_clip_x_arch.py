@@ -11,10 +11,10 @@ def fake(effect):
 
 
 def test_grid_and_deals():
-    assert len(C.grid()) == 24 == len({C.run_name(*k) for k in C.grid()})
+    assert len(C.grid()) == 36 == len({C.run_name(*k) for k in C.grid()})
     blocks = [C.eval_deals(s) for s in C.SEEDS]
-    assert blocks[0][0] == 2_800_000 and blocks[-1][-1] == 2_833_999
-    assert len({d for b in blocks for d in b}) == 4 * C.EVAL_DEALS
+    assert blocks[0][0] == 3_000_000 and blocks[-1][-1] == 3_053_999
+    assert len({d for b in blocks for d in b}) == 6 * C.EVAL_DEALS
 
 
 def test_paired_effect_is_low_minus_standard():
@@ -29,6 +29,8 @@ def test_no_effect_is_unresolved():
 
 def test_t_and_holm():
     assert abs(C.t_sf2(3.182, 3) - 0.05) < 1e-3 and abs(C.t_sf2(4.303, 2) - 0.05) < 1e-3
+    assert abs(C.t_sf2(12.706, 1) - 0.05) < 1e-3 and abs(C.t_sf2(2.571, 5) - 0.05) < 1e-3
+    assert abs(C.t_sf2(2.776, 4) - 0.05) < 1e-3
     assert [round(p, 9) for p in C.holm([0.01, 0.04, 0.03])] == [0.03, 0.06, 0.06]
 
 

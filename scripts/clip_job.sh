@@ -1,5 +1,5 @@
 #!/bin/bash
-# One box's share of the grid, from the synced workdir. SEEDS="501 502" bash scripts/clip_job.sh (OUT defaults to out).
+# One box's share of the grid, from the synced workdir. SEEDS="501 502 505" bash scripts/clip_job.sh (OUT defaults to out).
 # SMOKE=1: the core tests, every cell tiny end to end, and 3 full-size updates to time. Rerunning resumes. Each run's
 # eval follows its training, J runs at a time with P env workers each.
 set -euo pipefail
@@ -10,9 +10,9 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 FIGGIE_RSRUN=1
 J="${J:-12}"
 if [ -z "${P:-}" ]; then P=$(( $(nproc) / J )); [ "$P" -lt 1 ] && P=1; [ "$P" -gt 6 ] && P=6; fi
 R="python scripts/clip_run.py"
+python -c "import sys; sys.path.insert(0,'tests'); import test_clip_x_arch as t; [getattr(t,n)() for n in dir(t) if n.startswith('test_')]; print('core tests pass')"
 if [ "${SMOKE:-0}" = 1 ]; then
   S="$OUT/smoke"
-  python -c "import sys; sys.path.insert(0,'tests'); import test_clip_x_arch as t; [getattr(t,n)() for n in dir(t) if n.startswith('test_')]; print('core tests pass')"
   for a in base_cc slot_pool m2_pool; do
     for c in 0.2 0.0125; do
       $R train --arch $a --clip $c --seed 501 --out "$S" --smoke --procs $P

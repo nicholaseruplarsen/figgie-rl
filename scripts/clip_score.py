@@ -1,4 +1,4 @@
-"""Score the sealed contrasts once, after all 24 evaluations exist. Refuses to overwrite.
+"""Score the sealed contrasts once, after all 36 evaluations exist. Refuses to overwrite.
 
   python scripts/clip_score.py --runs DIR [DIR ...] --out results/clip_x_arch
 """
