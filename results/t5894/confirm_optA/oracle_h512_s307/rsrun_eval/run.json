@@ -1,0 +1,58 @@
+{
+ "schema": "rsrun/1",
+ "run_id": "a05d9e7989514182",
+ "project": "tsinghua/figgie/t5894-ladder",
+ "name": "t5894-oracle-h512-s307-eval",
+ "started": "2026-12-03T20:22:30+00:00",
+ "status": "finished",
+ "backfill": false,
+ "ticket": "T-5894",
+ "experiment": null,
+ "kind": null,
+ "code": {
+  "repo": "figgie-rl",
+  "remote": "private",
+  "remote_url": "git@github.com:nicholaseruplarsen/figgie-rl-neon.git",
+  "branch": "nick/t5894-m2-ladder",
+  "commit": "8f4acea906c30c7c6f9fb8e6f7f66399649680c7",
+  "dirty": false,
+  "on_remote": true,
+  "tree_hash": "2a7064746df53c8d2a93e664822e157759b612cf590370a5b423fb14aef1d8e7",
+  "synced": "2026-12-03T14:53:14Z",
+  "host_target": "compute-01"
+ },
+ "env": {
+  "python": "3.11.5",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.31",
+  "machine": "c5528cfa58d6"
+ },
+ "data": {},
+ "evaluator": null,
+ "seed": 307,
+ "predictions": [],
+ "config": {
+  "arm": "oracle",
+  "hidden": 512,
+  "seed": 307,
+  "block": "confirm",
+  "updates": 1000,
+  "deals": [
+   670000,
+   670999
+  ],
+  "commit": "8f4acea906c30c7c6f9fb8e6f7f66399649680c7"
+ },
+ "summary": {
+  "eval/T_eval_profit": 75.725,
+  "eval/T_heldout_profit": 77.211,
+  "eval/T_clean_profit": 101.047,
+  "eval/T_clean_rs_profit": 97.236
+ },
+ "artifacts": [],
+ "links": {},
+ "tags": {
+  "rs.title": "T-5894 eval oracle h512 s307"
+ },
+ "ended": "2026-12-03T20:22:30+00:00",
+ "wall_s": 0.0
+}

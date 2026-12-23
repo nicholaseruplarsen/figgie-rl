@@ -1,0 +1,54 @@
+{
+ "schema": "rsrun/1",
+ "run_id": "e650414637f54c32",
+ "project": "tsinghua/figgie/t5894-ladder",
+ "name": "t5894-base_cc-h512-s201-eval",
+ "started": "2026-11-25T21:20:32+00:00",
+ "status": "finished",
+ "backfill": true,
+ "ticket": "T-5894",
+ "experiment": null,
+ "kind": null,
+ "code": {
+  "repo": "figgie-rl",
+  "remote": "private",
+  "remote_url": "git@github.com:nicholaseruplarsen/figgie-rl-neon.git",
+  "branch": "nick/t5894-m2-ladder",
+  "commit": "64128438eb43",
+  "dirty": false,
+  "on_remote": true
+ },
+ "env": {
+  "python": "3.10.12",
+  "platform": "Linux-5.15.0-88-generic-x86_64-with-glibc2.35",
+  "machine": "bm-140b9zk"
+ },
+ "data": {},
+ "evaluator": null,
+ "seed": 201,
+ "predictions": [],
+ "config": {
+  "arm": "base_cc",
+  "hidden": 512,
+  "seed": 201,
+  "block": "pilot",
+  "updates": 1000,
+  "deals": [
+   510000,
+   510999
+  ],
+  "commit": "64128438eb43"
+ },
+ "summary": {
+  "eval/T_eval_profit": 7.061666666666666,
+  "eval/T_heldout_profit": -2.8573333333333335,
+  "eval/T_clean_profit": 2.013
+ },
+ "artifacts": [],
+ "links": {},
+ "tags": {
+  "rs.title": "T-5894 eval base_cc h512 s201"
+ },
+ "ended": "2026-11-25T21:20:32+00:00",
+ "wall_s": 0.0
+}

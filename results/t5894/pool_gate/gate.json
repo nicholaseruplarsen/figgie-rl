@@ -1,0 +1,69 @@
+{
+ "passed": false,
+ "rule": "delta_bits_t239 >= 0.5 and ece_t239 <= 0.12, canary pass",
+ "canary": {
+  "true_goal_mi": 2.0,
+  "hand_shuffled_label_mi": -0.1162
+ },
+ "canary_pass": true,
+ "delta_bits_over_hand": {
+  "120": 0.2791,
+  "239": 0.2463
+ },
+ "enc": {
+  "0": {
+   "acc": 39.5,
+   "ce_bits": 1.8966,
+   "mi_bits": 0.1034,
+   "ece": 0.023
+  },
+  "120": {
+   "acc": 59.65,
+   "ce_bits": 1.6138,
+   "mi_bits": 0.3862,
+   "ece": 0.167
+  },
+  "239": {
+   "acc": 62.0,
+   "ce_bits": 1.6466,
+   "mi_bits": 0.3534,
+   "ece": 0.1927
+  }
+ },
+ "hand": {
+  "120": {
+   "acc": 37.05,
+   "ce_bits": 1.8929,
+   "mi_bits": 0.1071,
+   "ece": 0.0224
+  },
+  "239": {
+   "acc": 37.05,
+   "ce_bits": 1.8929,
+   "mi_bits": 0.1071,
+   "ece": 0.0224
+  }
+ },
+ "seat_mix": {
+  "PFSP": 1801,
+  "Bayesian": 1426,
+  "fig.AdaptiveMM": 1410,
+  "PPO_REF": 1363
+ },
+ "games": 2000,
+ "snapshot": "/home/nicholas/compute-jobs/geoff-71c4094a/work/checkpoints/t5894/bc_h128_tclean.pt",
+ "encoder": "results/t5894/tclean_diag/encoders/tclean_quotes_trades.pt",
+ "wall_s": 60,
+ "provenance": {
+  "repo": "figgie-rl",
+  "remote": "private",
+  "remote_url": "git@github.com:nicholaseruplarsen/figgie-rl-neon.git",
+  "branch": "nick/t5894-m2-ladder",
+  "commit": "23c787189a1e6afd5ee1a1e0bdbc8627ed58a05e",
+  "dirty": false,
+  "on_remote": true,
+  "tree_hash": "b764137881f69c50c0010ae949544c19ac4c9ec94aa770106ae0c403f8f2bd1e",
+  "synced": "2026-11-30T11:51:44Z",
+  "host_target": "compute-01"
+ }
+}

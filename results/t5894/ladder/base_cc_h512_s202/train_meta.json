@@ -1,0 +1,24 @@
+{
+  "arm": "base_cc",
+  "seed": 202,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 3979.7,
+  "final_pt": "/workspace/groups/grp39/work/nick-t5894/results/t5894/ladder/base_cc_h512_s202/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 4.57,
+    "episodes": 64,
+    "profit": 74.25,
+    "win": 0.5312,
+    "lifts": 8.562,
+    "pool": 16,
+    "reward": 0.01917,
+    "pg": -0.0055,
+    "vf": 0.9934,
+    "ent": 3.7426,
+    "kl": 0.0032,
+    "clipfrac": 0.0334
+  }
+}

@@ -1,0 +1,64 @@
+{
+ "schema": "rsrun/1",
+ "run_id": "3fd725d579f049c2",
+ "project": "tsinghua/figgie/t5894-ladder",
+ "name": "t5894-raw_bneck16_pool-h512-s303",
+ "started": "2026-12-03T18:48:01+00:00",
+ "status": "finished",
+ "backfill": false,
+ "ticket": null,
+ "experiment": null,
+ "kind": null,
+ "code": {
+  "repo": "figgie-rl",
+  "remote": "private",
+  "remote_url": "git@github.com:nicholaseruplarsen/figgie-rl-neon.git",
+  "branch": "nick/t5894-m2-ladder",
+  "commit": "8f4acea906c30c7c6f9fb8e6f7f66399649680c7",
+  "dirty": false,
+  "on_remote": true,
+  "tree_hash": "2a7064746df53c8d2a93e664822e157759b612cf590370a5b423fb14aef1d8e7",
+  "synced": "2026-12-03T14:53:14Z",
+  "host_target": "compute-01"
+ },
+ "env": {
+  "python": "3.11.5",
+  "platform": "Linux-5.15.0-185-generic-x86_64-with-glibc2.31",
+  "machine": "054f9debca54"
+ },
+ "data": {},
+ "evaluator": null,
+ "seed": 303,
+ "predictions": [],
+ "config": {
+  "arm": "raw_bneck16_pool",
+  "seed": 303,
+  "flow": "neon_raw_exog:results/t5894/pool_enc/encoders/pool_quotes_trades.pt",
+  "obs_dim": 213,
+  "hidden": 512,
+  "updates": 1000,
+  "envs": 64,
+  "steps": 256,
+  "lr": 0.00025,
+  "beta": 0.5,
+  "lift_alpha": 0.1,
+  "p_sp": 0.0,
+  "resumed": false,
+  "heur_pool": "tclean"
+ },
+ "summary": {
+  "final_update": 1000,
+  "train_profit": 15.078,
+  "resumed": 0,
+  "ckpt_path": "/root/sky_workdir/out/confirm_tclean/raw_bneck16_pool_h512_s303/final.pt"
+ },
+ "artifacts": [],
+ "links": {
+  "post": "tsinghua/figgie-neon/t5894-ladder"
+ },
+ "tags": {
+  "rs.title": "t5894-raw_bneck16_pool-h512-s303 (seed 303)"
+ },
+ "ended": "2026-12-04T00:00:15+00:00",
+ "wall_s": 18734.0
+}

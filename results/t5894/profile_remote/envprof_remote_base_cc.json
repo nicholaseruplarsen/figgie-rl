@@ -1,0 +1,118 @@
+{
+ "arm": "base_cc",
+ "hidden": 128,
+ "remote": true,
+ "steps": 3000,
+ "episodes": 12,
+ "wall_s": 1.1815392971038818,
+ "ms_per_step": 0.39384643236796063,
+ "buckets_s": {
+  "policy_agent_act": 0.0,
+  "exog_encoder_step": 0.0,
+  "flow_featurizer_call": 0.9180926309999999,
+  "gru_forward": 0.0,
+  "legal_mask": 0.259539793
+ },
+ "top_cumulative": [
+  [
+   1.103,
+   "t5894_envprof.py:73:step"
+  ],
+  [
+   1.039,
+   "env.py:113:_advance"
+  ],
+  [
+   0.618,
+   "env.py:106:step_begin"
+  ],
+  [
+   0.567,
+   "~:0:<method 'send' of 'generator' objects>"
+  ],
+  [
+   0.566,
+   "env.py:69:_run"
+  ],
+  [
+   0.52,
+   "features.py:82:__call__"
+  ],
+  [
+   0.482,
+   "t5894_envprof.py:65:serve"
+  ],
+  [
+   0.468,
+   "env.py:64:_observe"
+  ],
+  [
+   0.428,
+   "env.py:110:opp_reply"
+  ],
+  [
+   0.398,
+   "features.py:37:__call__"
+  ],
+  [
+   0.26,
+   "actions.py:46:legal_mask"
+  ],
+  [
+   0.085,
+   "cs224r.py:120:update"
+  ],
+  [
+   0.075,
+   "~:0:<built-in method builtins.sum>"
+  ],
+  [
+   0.058,
+   "engine.py:106:best_ask"
+  ],
+  [
+   0.058,
+   "cs224r.py:129:<genexpr>"
+  ],
+  [
+   0.053,
+   "cs224r.py:149:act"
+  ],
+  [
+   0.052,
+   "cs224r.py:28:act"
+  ],
+  [
+   0.049,
+   "numeric.py:137:ones"
+  ],
+  [
+   0.048,
+   "actions.py:73:legal_indices"
+  ],
+  [
+   0.042,
+   "engine.py:147:best_ask"
+  ],
+  [
+   0.042,
+   "fromnumeric.py:3328:prod"
+  ],
+  [
+   0.041,
+   "features.py:32:potential"
+  ],
+  [
+   0.036,
+   "fromnumeric.py:69:_wrapreduction"
+  ],
+  [
+   0.036,
+   "numeric.py:646:flatnonzero"
+  ],
+  [
+   0.035,
+   "~:0:<built-in method numpy.array>"
+  ]
+ ]
+}

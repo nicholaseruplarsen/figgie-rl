@@ -1,0 +1,24 @@
+{
+  "arm": "base_cc",
+  "seed": 303,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 6291.7,
+  "final_pt": "/workspace/groups/grp39/t5894/g6/out/confirm_tclean/base_cc_h128_s303/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 6.63,
+    "episodes": 64,
+    "profit": 5.906,
+    "win": 0.125,
+    "lifts": 3.719,
+    "pool": 16,
+    "reward": 0.00149,
+    "pg": -0.0015,
+    "vf": 0.1674,
+    "ent": 3.1848,
+    "kl": 0.0009,
+    "clipfrac": 0.0008
+  }
+}

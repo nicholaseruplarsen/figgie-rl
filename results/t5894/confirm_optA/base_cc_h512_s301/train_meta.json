@@ -1,0 +1,24 @@
+{
+  "arm": "base_cc",
+  "seed": 301,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 8725.2,
+  "final_pt": "/root/sky_workdir/out/confirm_tclean/base_cc_h512_s301/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 9.19,
+    "episodes": 64,
+    "profit": 2.703,
+    "win": 0.0625,
+    "lifts": 3.547,
+    "pool": 16,
+    "reward": 0.00057,
+    "pg": -0.0043,
+    "vf": 0.1937,
+    "ent": 2.8967,
+    "kl": 0.0036,
+    "clipfrac": 0.0393
+  }
+}

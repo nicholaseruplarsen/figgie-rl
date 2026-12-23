@@ -1,0 +1,63 @@
+{
+ "label": "k0_table",
+ "snapshot": "/home/nicholas/compute-jobs/geoff-69819492/work/checkpoints/t5894/bc_h128_tclean.pt",
+ "p_seat": 0.0,
+ "compose": "table",
+ "block": 790000,
+ "games": 2000,
+ "all": {
+  "tclean_quotes_trades": {
+   "delta_bits_t239": 0.2572,
+   "ece_t239": 0.1903,
+   "acc_t239": 62.75
+  },
+  "pool_quotes_trades": {
+   "delta_bits_t239": 0.765,
+   "ece_t239": 0.0274,
+   "acc_t239": 69.2
+  },
+  "pool_placebo": {
+   "delta_bits_t239": -0.0059,
+   "ece_t239": 0.0171,
+   "acc_t239": 37.3
+  }
+ },
+ "by_k": {
+  "0": {
+   "tclean_quotes_trades": {
+    "delta_bits_t239": 0.2572,
+    "ece_t239": 0.1903,
+    "acc_t239": 62.75
+   },
+   "pool_quotes_trades": {
+    "delta_bits_t239": 0.765,
+    "ece_t239": 0.0274,
+    "acc_t239": 69.2
+   },
+   "pool_placebo": {
+    "delta_bits_t239": -0.0059,
+    "ece_t239": 0.0171,
+    "acc_t239": 37.3
+   }
+  }
+ },
+ "n_by_k": {
+  "0": 2000,
+  "1": 0,
+  "2": 0,
+  "3": 0
+ },
+ "wall_s": 103,
+ "provenance": {
+  "repo": "figgie-rl",
+  "remote": "private",
+  "remote_url": "git@github.com:nicholaseruplarsen/figgie-rl-neon.git",
+  "branch": "nick/t5894-m2-ladder",
+  "commit": "cfeece976250797c9769cd7a11e3fc07f17e7d4f",
+  "dirty": false,
+  "on_remote": true,
+  "tree_hash": "932dd3601a5a284b328b5005d6ae8a695a0098c9057a026cc9afc7a47a2c25dc",
+  "synced": "2026-11-30T12:36:10Z",
+  "host_target": "compute-01"
+ }
+}

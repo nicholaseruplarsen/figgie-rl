@@ -1,0 +1,24 @@
+{
+  "arm": "raw_exog_pool",
+  "seed": 302,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 8096.9,
+  "final_pt": "/workspace/groups/grp39/t5894/g7/out/confirm_tclean/raw_exog_pool_h512_s302/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 9.48,
+    "episodes": 64,
+    "profit": 14.984,
+    "win": 0.2188,
+    "lifts": 4.281,
+    "pool": 16,
+    "reward": 0.00443,
+    "pg": -0.0041,
+    "vf": 0.2951,
+    "ent": 3.2806,
+    "kl": 0.0042,
+    "clipfrac": 0.0508
+  }
+}

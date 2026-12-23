@@ -1,0 +1,24 @@
+{
+  "arm": "raw_exog",
+  "seed": 202,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 7026.9,
+  "final_pt": "/workspace/groups/grp39/work/nick-t5894/results/t5894/ladder/raw_exog_h1024_s202/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 8.34,
+    "episodes": 64,
+    "profit": 55.844,
+    "win": 0.4844,
+    "lifts": 8.641,
+    "pool": 16,
+    "reward": 0.01325,
+    "pg": -0.0119,
+    "vf": 0.8643,
+    "ent": 3.326,
+    "kl": 0.01,
+    "clipfrac": 0.1481
+  }
+}

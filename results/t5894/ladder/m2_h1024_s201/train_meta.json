@@ -1,0 +1,24 @@
+{
+  "arm": "m2",
+  "seed": 201,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 6371.7,
+  "final_pt": "/workspace/groups/grp39/work/nick-t5894/results/t5894/ladder/m2_h1024_s201/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 5.39,
+    "episodes": 64,
+    "profit": 59.344,
+    "win": 0.5156,
+    "lifts": 7.5,
+    "pool": 16,
+    "reward": 0.01505,
+    "pg": -0.0086,
+    "vf": 0.8305,
+    "ent": 1.0049,
+    "kl": 0.0142,
+    "clipfrac": 0.1149
+  }
+}

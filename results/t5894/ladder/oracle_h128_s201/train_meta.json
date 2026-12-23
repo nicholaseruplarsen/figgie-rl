@@ -1,0 +1,24 @@
+{
+  "arm": "oracle",
+  "seed": 201,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 3069.2,
+  "final_pt": "/workspace/groups/grp39/work/nick-t5894/results/t5894/ladder/oracle_h128_s201/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 2.64,
+    "episodes": 64,
+    "profit": 73.828,
+    "win": 0.4688,
+    "lifts": 8.5,
+    "pool": 16,
+    "reward": 0.02505,
+    "pg": -0.0014,
+    "vf": 0.5051,
+    "ent": 3.9409,
+    "kl": 0.0011,
+    "clipfrac": 0.0056
+  }
+}

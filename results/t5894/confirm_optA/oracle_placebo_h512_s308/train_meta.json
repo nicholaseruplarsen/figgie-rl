@@ -1,0 +1,24 @@
+{
+  "arm": "oracle_placebo",
+  "seed": 308,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 6332.3,
+  "final_pt": "/workspace/groups/grp39/t5894/g7/out/confirm_tclean/oracle_placebo_h512_s308/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 5.74,
+    "episodes": 64,
+    "profit": 6.547,
+    "win": 0.0938,
+    "lifts": 2.875,
+    "pool": 16,
+    "reward": 0.00289,
+    "pg": -0.0052,
+    "vf": 0.2254,
+    "ent": 2.9743,
+    "kl": 0.005,
+    "clipfrac": 0.0731
+  }
+}

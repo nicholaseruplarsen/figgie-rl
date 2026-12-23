@@ -1,0 +1,116 @@
+{
+ "arm": "base_cc",
+ "hidden": 128,
+ "steps": 3000,
+ "episodes": 12,
+ "wall_s": 2.242690086364746,
+ "ms_per_step": 0.747563362121582,
+ "buckets_s": {
+  "policy_agent_act": 1.205929017,
+  "exog_encoder_step": 0.0,
+  "flow_featurizer_call": 1.118650683,
+  "gru_forward": 0.196748623
+ },
+ "top_cumulative": [
+  [
+   2.1,
+   "env.py:81:step"
+  ],
+  [
+   1.538,
+   "env.py:53:_run"
+  ],
+  [
+   1.537,
+   "~:0:<method 'send' of 'generator' objects>"
+  ],
+  [
+   1.255,
+   "_contextlib.py:113:decorate_context"
+  ],
+  [
+   1.206,
+   "policy.py:206:act"
+  ],
+  [
+   0.635,
+   "features.py:82:__call__"
+  ],
+  [
+   0.556,
+   "policy.py:141:step"
+  ],
+  [
+   0.555,
+   "env.py:48:_observe"
+  ],
+  [
+   0.484,
+   "features.py:37:__call__"
+  ],
+  [
+   0.439,
+   "module.py:1732:_wrapped_call_impl"
+  ],
+  [
+   0.43,
+   "module.py:1740:_call_impl"
+  ],
+  [
+   0.336,
+   "actions.py:46:legal_mask"
+  ],
+  [
+   0.211,
+   "policy.py:120:core_step"
+  ],
+  [
+   0.197,
+   "rnn.py:1792:forward"
+  ],
+  [
+   0.17,
+   "~:0:<built-in method torch.gru_cell>"
+  ],
+  [
+   0.151,
+   "container.py:248:forward"
+  ],
+  [
+   0.145,
+   "linear.py:124:forward"
+  ],
+  [
+   0.144,
+   "~:0:<built-in method torch.multinomial>"
+  ],
+  [
+   0.12,
+   "~:0:<built-in method torch._C._nn.linear>"
+  ],
+  [
+   0.098,
+   "cs224r.py:120:update"
+  ],
+  [
+   0.082,
+   "~:0:<built-in method builtins.sum>"
+  ],
+  [
+   0.065,
+   "cs224r.py:149:act"
+  ],
+  [
+   0.064,
+   "engine.py:106:best_ask"
+  ],
+  [
+   0.063,
+   "cs224r.py:129:<genexpr>"
+  ],
+  [
+   0.059,
+   "cs224r.py:28:act"
+  ]
+ ]
+}

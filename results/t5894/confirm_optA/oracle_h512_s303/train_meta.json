@@ -1,0 +1,24 @@
+{
+  "arm": "oracle",
+  "seed": 303,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 14647.0,
+  "final_pt": "/root/sky_workdir/out/confirm_tclean/oracle_h512_s303/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 16.53,
+    "episodes": 64,
+    "profit": 81.25,
+    "win": 0.7812,
+    "lifts": 8.031,
+    "pool": 16,
+    "reward": 0.03488,
+    "pg": -0.0018,
+    "vf": 0.2518,
+    "ent": 3.4475,
+    "kl": 0.0027,
+    "clipfrac": 0.0275
+  }
+}

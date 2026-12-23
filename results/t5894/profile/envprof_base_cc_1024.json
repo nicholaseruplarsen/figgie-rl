@@ -1,0 +1,116 @@
+{
+ "arm": "base_cc",
+ "hidden": 1024,
+ "steps": 3000,
+ "episodes": 12,
+ "wall_s": 6.750844717025757,
+ "ms_per_step": 2.250281572341919,
+ "buckets_s": {
+  "policy_agent_act": 5.003703308,
+  "exog_encoder_step": 0.0,
+  "flow_featurizer_call": 1.1622924220000002,
+  "gru_forward": 3.254073496
+ },
+ "top_cumulative": [
+  [
+   5.934,
+   "env.py:81:step"
+  ],
+  [
+   5.358,
+   "env.py:53:_run"
+  ],
+  [
+   5.348,
+   "~:0:<method 'send' of 'generator' objects>"
+  ],
+  [
+   5.058,
+   "_contextlib.py:113:decorate_context"
+  ],
+  [
+   5.004,
+   "policy.py:206:act"
+  ],
+  [
+   4.365,
+   "policy.py:141:step"
+  ],
+  [
+   4.222,
+   "module.py:1732:_wrapped_call_impl"
+  ],
+  [
+   4.211,
+   "module.py:1740:_call_impl"
+  ],
+  [
+   3.274,
+   "policy.py:120:core_step"
+  ],
+  [
+   3.254,
+   "rnn.py:1792:forward"
+  ],
+  [
+   3.222,
+   "~:0:<built-in method torch.gru_cell>"
+  ],
+  [
+   0.84,
+   "linear.py:124:forward"
+  ],
+  [
+   0.813,
+   "~:0:<built-in method torch._C._nn.linear>"
+  ],
+  [
+   0.733,
+   "container.py:248:forward"
+  ],
+  [
+   0.698,
+   "env.py:28:reset"
+  ],
+  [
+   0.667,
+   "train.py:150:sample"
+  ],
+  [
+   0.66,
+   "features.py:82:__call__"
+  ],
+  [
+   0.577,
+   "env.py:48:_observe"
+  ],
+  [
+   0.502,
+   "features.py:37:__call__"
+  ],
+  [
+   0.5,
+   "policy.py:50:__init__"
+  ],
+  [
+   0.402,
+   "~:0:<method 'uniform_' of 'torch._C.TensorBase' objects>"
+  ],
+  [
+   0.333,
+   "rnn.py:1781:__init__"
+  ],
+  [
+   0.332,
+   "rnn.py:1443:__init__"
+  ],
+  [
+   0.331,
+   "init.py:142:uniform_"
+  ],
+  [
+   0.331,
+   "rnn.py:1484:reset_parameters"
+  ]
+ ]
+}

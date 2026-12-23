@@ -1,0 +1,24 @@
+{
+  "arm": "raw_bneck16_pool",
+  "seed": 306,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 7847.9,
+  "final_pt": "/workspace/groups/grp39/t5894/g7/out/confirm_tclean/raw_bneck16_pool_h128_s306/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 7.61,
+    "episodes": 64,
+    "profit": 26.234,
+    "win": 0.25,
+    "lifts": 4.938,
+    "pool": 16,
+    "reward": 0.00744,
+    "pg": -0.0013,
+    "vf": 0.261,
+    "ent": 3.3322,
+    "kl": 0.0009,
+    "clipfrac": 0.0032
+  }
+}

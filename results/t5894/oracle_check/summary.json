@@ -1,0 +1,105 @@
+{
+ "cells": {
+  "h128_on": {
+   "T_eval": 52.19,
+   "T_heldout": 21.011666666666663,
+   "T_clean": 57.969
+  },
+  "h128_off": {
+   "T_eval": 45.82133333333333,
+   "T_heldout": 10.544333333333332,
+   "T_clean": 46.438
+  },
+  "h512_on": {
+   "T_eval": 77.525,
+   "T_heldout": 38.485,
+   "T_clean": 69.323
+  },
+  "h512_off": {
+   "T_eval": 75.077,
+   "T_heldout": 44.544666666666664,
+   "T_clean": 68.906
+  }
+ },
+ "contrasts_deal_t95": {
+  "T_clean": {
+   "h512-h128 (off)": [
+    22.5,
+    3.4
+   ],
+   "h512-h128 (on)": [
+    11.4,
+    2.8
+   ],
+   "on-off (h128)": [
+    11.5,
+    3.3
+   ],
+   "on-off (h512)": [
+    0.4,
+    2.5
+   ],
+   "width main": [
+    16.9,
+    2.3
+   ],
+   "batched main": [
+    6.0,
+    2.1
+   ]
+  },
+  "T_eval": {
+   "h512-h128 (off)": [
+    29.3,
+    3.4
+   ],
+   "h512-h128 (on)": [
+    25.3,
+    2.9
+   ],
+   "on-off (h128)": [
+    6.4,
+    2.9
+   ],
+   "on-off (h512)": [
+    2.4,
+    1.9
+   ],
+   "width main": [
+    27.3,
+    2.6
+   ],
+   "batched main": [
+    4.4,
+    1.7
+   ]
+  },
+  "T_heldout": {
+   "h512-h128 (off)": [
+    34.0,
+    3.5
+   ],
+   "h512-h128 (on)": [
+    17.5,
+    3.2
+   ],
+   "on-off (h128)": [
+    10.5,
+    2.7
+   ],
+   "on-off (h512)": [
+    -6.1,
+    3.1
+   ],
+   "width main": [
+    25.7,
+    2.7
+   ],
+   "batched main": [
+    2.2,
+    2.0
+   ]
+  }
+ },
+ "note": "seed 201 only, compute-01 jobs 2a12b10e 6cfa7188 ed3d5494 4ddfc894 at 362c885, BC rebuilt on compute-01. CI over 1000 paired deals within one seed: excludes seed variance (pilot seed SD ~5)."
+}

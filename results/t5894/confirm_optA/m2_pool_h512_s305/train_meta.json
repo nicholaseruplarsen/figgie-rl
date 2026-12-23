@@ -1,0 +1,24 @@
+{
+  "arm": "m2_pool",
+  "seed": 305,
+  "updates": 1000,
+  "resumed": false,
+  "resumed_count": 0,
+  "seconds": 10934.6,
+  "final_pt": "/root/sky_workdir/out/confirm_tclean/m2_pool_h512_s305/final.pt",
+  "last_train": {
+    "update": 1000,
+    "sec": 11.93,
+    "episodes": 64,
+    "profit": 24.828,
+    "win": 0.2969,
+    "lifts": 8.391,
+    "pool": 16,
+    "reward": 0.01439,
+    "pg": -0.0042,
+    "vf": 0.7059,
+    "ent": 1.3847,
+    "kl": 0.0074,
+    "clipfrac": 0.0867
+  }
+}
