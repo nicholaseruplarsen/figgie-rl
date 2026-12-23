@@ -52,5 +52,11 @@ match     pot in dollars                                                 poster 
 match     players                                                        poster 4                        recomputed 4                        figgie/engine.py Config.n_players
 match     Concatenated, raw numbers                                      poster 128                      recomputed 128                      scripts/t5894_ladder.py BNECK  (the code the runs used)
 match     Compressed, learned numbers                                    poster 16                       recomputed 16                       scripts/t5894_ladder.py BNECK  (the code the runs used)
+match     Low over standard clip, $/game [95%]                           poster ('5.18', '3.97', '6.39') recomputed ('5.18', '3.97', '6.39') results/t7607/scores.json A.primary
+match     Search trials                                                  poster 257                      recomputed 257                      assignments/final/figures/hyperparam_trials.csv (rows that are not controlled runs)
+match     Gated head, matched $ [95%]                                    poster ('4.28', '0.82', '7.75') recomputed ('4.28', '0.82', '7.75') results/t7766/summary.json P1
+match     Gated head, legacy loss $ [95%]                                poster ('6.94', '3.51', '10.38') recomputed ('6.94', '3.51', '10.38') results/t7766/summary.json P2
+match     World model runs passing the learning check                    poster (1, 12)                  recomputed (1, 12)                  results/t7768/summary.json manipulation (threshold 0.05)
+match     Oracle gains from 1,000 to 3,000 updates on all three tables (interval above 0) poster True                     recomputed True                     4411044 results/t7767/interim.json
 
-54 checks, 54 match, 0 mismatch. Every source file was found.
+60 checks, 60 match, 0 mismatch. Every source file was found.
