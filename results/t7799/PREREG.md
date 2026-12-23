@@ -84,3 +84,11 @@ smaller boxes with no shared cell. Box a resumes fcp s304 and dr s301; box b res
 evaluates its two resumed runs and every second one of the other 44 cells (box a the even positions, box b the odd).
 The CPU check now times a fixed window after loading and requires 10 deals/s. The sealed scorer runs unchanged on
 wsl2 over the 48 result files (aggregation only). Cells not done by 06:00Z Dec 24 are reported missing.
+
+Deviation 4 (20:10Z): pushing checkpoints to the boxes ran at 38 KB/s (the hop to the rented host) and box b failed
+its 16-core guard, so both splits of deviation 3 were stopped before any training or evaluation. No score has been
+seen. All data now goes up with the job, and the 48 cells are split with no overlap:
+box C resumes fcp m2 s304 and evaluates it, matched m2 s301 and slot s301 under matched, dr and fcp (5 cells);
+box D evaluates matched m2 s302-308 and fcp m2 s302, s303, s305-307 (12 cells);
+tsinghua-gpu resumes fcp m2 s301, s308 and dr m2 s301 and evaluates the other 31 cells, after a parity check.
+The core guard is 14, the CPU check keeps 10 deals/s. Cells not done by 06:00Z Dec 24 are reported missing.
