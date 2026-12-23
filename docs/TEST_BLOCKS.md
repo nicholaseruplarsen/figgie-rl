@@ -33,6 +33,7 @@ look. Training and recording deals are listed because they must not be reused as
 | 1110000 | 1183999 | T_clean_rs, T_heldout | 301-308 | T-7585 | not opened | reserved |
 | 2010000 | 2080999 | T_clean_rs, T_eval, T_heldout | 1-8 | T-7569 | 2026-12-16 | development |
 | 2110000 | 2110199 | T_clean_rs, T_eval, T_heldout | 1 | T-7569 pilot | 2026-12-16 | development |
+| 2200000 | 2299999 | vs FV + Bayes + MM | 760701-760725 | T-7607 | not opened | reserved |
 | 2410000 | 2489999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7766 | not opened | reserved |
 | 2500000 | 2539999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7766 | 2026-12-22 (training curves, KL bank, placebo gate, smoke) | development |
 
