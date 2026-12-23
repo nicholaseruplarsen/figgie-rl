@@ -274,6 +274,9 @@ def build_net(config):
     kind = cfg.pop("kind", None)
     if kind is None:
         return ActorCritic(**cfg)
+    if kind == "world_model":
+        from .world_model import WorldModelActorCritic
+        return WorldModelActorCritic(**cfg)
     assert kind == "frozen_slots_gated", kind
     return FrozenSlotsGatedHypernet(**cfg)
 

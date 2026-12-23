@@ -36,6 +36,8 @@ look. Training and recording deals are listed because they must not be reused as
 | 2200000 | 2299999 | vs FV + Bayes + MM | 760701-760725 | T-7607 | not opened | reserved |
 | 2410000 | 2489999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7766 | not opened | reserved |
 | 2500000 | 2539999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7766 | 2026-12-22 (training curves, KL bank, placebo gate, smoke) | development |
+| 2610000 | 2689999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7768 | not opened | reserved |
+| 2700000 | 2739999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7768 | 2026-12-22 (world-model accuracy check, smoke) | development |
 
 T-7585 covers its main analysis and C1, the FairValue comparison sealed in `results/t7585/C1_PREREG.md`.
 
@@ -44,3 +46,6 @@ it does not make the old trained networks independent.
 
 Deals 2,200,000 to 2,299,999 are reserved by T-7607 on its own branch, so T-7766 starts above them.
 Its test block has 1000 deals per seed on T_clean_rs and T_eval, and 4000 on T_heldout.
+
+T-7768 draws its learning curves and its KL state bank on the T-7766 development deals 2,500,000 to 2,510,031. On T_heldout both studies
+play 4000 deals per seed, on the other tables 1000.
