@@ -49,3 +49,11 @@ Six seeds still give a wide interval, so an unresolved result does not show that
 
 Per arm on Matched: `base_cc` +0.5, `slot_pool` +1.5, `m2_pool` +1.5. Probability that at least one table shows a gain
 after Holm: 0.25.
+
+## Amendment, 2026-12-23 19:20Z: some evals move to a second host
+
+Reason: each eval took about 2.0 h on the two rented boxes, and their fixed $3 limits end before all 36 finish.
+Missing cells are evaluated on tsinghua-gpu (CPU) from the boxes' synced final checkpoints, with the same sealed
+`scripts/clip_run.py eval` at commit 731e66c, the same deals and tables. Before any of them count, the first 50 deals
+per table of one landed box cell must match the box JSON exactly. If a cell finishes on both hosts, the box copy counts
+and the two must match. Made before any profit was aggregated or compared.
