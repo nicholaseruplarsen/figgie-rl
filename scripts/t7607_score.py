@@ -252,23 +252,29 @@ def _plot_all(scores: dict[str, Any], runs_c: list[dict[str, Any]], sweeps_d: li
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.2))
         prot = [s for s in sweeps_d if s["tuner"] == "protein"]
         rand = [s for s in sweeps_d if s["tuner"] == "random"]
-        ax1.scatter([0] * len(prot), [s["winner_clip"] for s in prot], color=BLUE, s=65, zorder=3, label="PROTEIN")
-        ax1.scatter([1] * len(rand), [s["winner_clip"] for s in rand], color=ORANGE, s=65, zorder=3, label="Random")
+        spread = lambda x, n: [x + 0.05 * (i - (n - 1) / 2) for i in range(n)]  # keeps tied winners visible
+        ax1.scatter(spread(0, len(prot)), [s["winner_clip"] for s in prot], color=BLUE, s=65, zorder=3, label="PROTEIN")
+        ax1.scatter(spread(1, len(rand)), [s["winner_clip"] for s in rand], color=ORANGE, s=65, zorder=3, label="Random")
         ax1.axhline(0.05, color=VERM, ls="--", lw=1.2, label="Low-clip threshold (0.05)")
         ax1.axhline(0.2, color="#666666", ls=":", lw=1.1, label="PPO default (0.2)")
         ax1.set_yscale("log", base=2)
         ax1.set_xticks([0, 1])
         ax1.set_xticklabels(["PROTEIN (5 seeds)", "Random (5 seeds)"])
+        for ax in (ax1, ax2):
+            ax.set_xlim(-0.4, 1.4)
+        ticks = [0.025, 0.05, 0.1, 0.2, 0.4, 0.8, 1.6]
+        ax1.set_yticks(ticks)
+        ax1.set_yticklabels([f"{c:g}" for c in ticks])
         ax1.set_ylabel("Winning clip coefficient")
         sd = scores["D"]
         ax1.set_title(f"Part D: Winning clip across tuner seeds\nMWU p={sd['primary']['p']:.4f}, {sd['verdict']}")
-        ax1.legend(frameon=False, fontsize=8.5)
+        ax1.legend(frameon=False, fontsize=8, loc="center", bbox_to_anchor=(0.5, 0.36))
 
-        ax2.scatter([0] * len(prot), [s["heldout_profit"] for s in prot], color=BLUE, s=65, zorder=3)
-        ax2.scatter([1] * len(rand), [s["heldout_profit"] for s in rand], color=ORANGE, s=65, zorder=3)
+        ax2.scatter(spread(0, len(prot)), [s["heldout_profit"] for s in prot], color=BLUE, s=65, zorder=3)
+        ax2.scatter(spread(1, len(rand)), [s["heldout_profit"] for s in rand], color=ORANGE, s=65, zorder=3)
         ax2.set_xticks([0, 1])
         ax2.set_xticklabels(["PROTEIN winners", "Random winners"])
-        ax2.set_ylabel("Held-out profit ($/game, deals 2220000..2223999)")
+        ax2.set_ylabel("Held-out profit ($/game)")
         hd = sd["heldout_profit_diff"]
         ax2.set_title(f"Held-out winner profit\nDiff = {hd['mean']:+.2f} [{hd['ci_lo']:+.2f}, {hd['ci_hi']:+.2f}]")
         fig.tight_layout()

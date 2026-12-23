@@ -1,12 +1,12 @@
-# T-7607 results (in progress)
+# T-7607 results (final)
 
-Scored by the sealed rules in PREREG.md (commits 734a88b and b183569, pushed before any run). Data: Blocks A1 and C (53 runs, finished 2026-12-21T10:14Z) and Block A2 (42 runs, finished 2026-12-22T07:30Z) on tsinghua-gpu, 0 failures.
+Scored by the sealed rules in PREREG.md (commits 734a88b and b183569, pushed before any run). Data: Blocks A1 and C (53 runs, finished 2026-12-21T10:14Z) Block A2 (42 runs, finished 2026-12-22T07:30Z), Block B (36 runs, finished 2026-12-22T19:46Z) and Block D (120 runs in 10 sweeps, finished 2026-12-23T01:58Z), all on tsinghua-gpu. The one failure, a missing package in Part D, is described in the run record.
 
 ## Part A primary contrast (Block A1, final)
 
 The paired contrast is mean(clip 0.00625, 0.0125, 0.025) minus mean(clip 0.2, 0.4) at lr 1.086885e-4, on 5 seeds and 4,000 fresh deals (2200000 onwards).
 
-It comes to +$5.18 per game, 95% CI [+3.97, +6.39], with p = 0.00029. The provisional Holm-adjusted p is 0.0012 (multiplied by 4, the most conservative case). The sealed verdict is **discovery**.
+It comes to +$5.18 per game, 95% CI [+3.97, +6.39], with p = 0.00029. The Holm-adjusted p is 0.0012. The sealed verdict is **discovery**.
 
 | clip | 0.00625 | 0.0125 | 0.025 | 0.05 | 0.1 | 0.2 | 0.4 |
 |---|---|---|---|---|---|---|---|
@@ -97,12 +97,41 @@ The sealed verdict is **unresolved**, because the IUT needs both ratios above 0.
 
 The following reading is exploratory and not sealed. At low clip the policy moves 16 to 18 times past the clip boundary per update, with or without momentum. Turning momentum off at the same lr leaves profit unchanged (20.19 against 20.15). So Adam momentum is not what lets low clip work in Figgie. The overshoot comes from the 16 optimiser steps per update. Low clip still cuts post-update KL by about 4 times compared with clip 0.2.
 
-## Pending
+## Part D tuner replication (final)
 
-- Part D tuner replication.
-- The final Holm correction across all 4 parts.
+Five PROTEIN and five random sweeps, 12 trials each at 500 updates, with tuner seeds 76071 to 76075. The sealed verdict is **unresolved**.
 
-Figures: figs/fig1_partA_clip_curve_heatmap.png, figs/fig2_partB_sweep_vs_retest.png and figs/fig3_partC_momentum_mechanism.png.
+Clip at or below 0.05 won in 2 of 5 PROTEIN sweeps [5%, 85%] and 2 of 5 random sweeps [5%, 85%] (Clopper-Pearson 95% intervals). Median winning clip is 0.3409 for PROTEIN and 0.1000 for random. The exact Mann-Whitney test on winning clip gives p = 0.8333, or 0.833 after the Holm correction.
+
+Secondary, unadjusted: held-out winner profit, PROTEIN minus random, is -0.89 [-3.67, 1.88] per game, paired by training seed (n=5).
+
+| Tuner | Tuner seed | Winning clip | Winning lr | Sweep score | Held-out profit |
+|---|---|---|---|---|---|
+| PROTEIN | 76071 | 0.3409 | 3.13e-05 | 10.48 | 9.55 |
+| PROTEIN | 76072 | 0.0431 | 1.18e-04 | 16.29 | 16.71 |
+| PROTEIN | 76073 | 1.2188 | 5.45e-05 | 16.47 | 16.39 |
+| PROTEIN | 76074 | 0.0250 | 3.13e-05 | 16.58 | 16.60 |
+| PROTEIN | 76075 | 1.0931 | 1.16e-04 | 14.61 | 15.11 |
+| Random | 76071 | 1.6000 | 6.25e-05 | 13.78 | 13.63 |
+| Random | 76072 | 0.8000 | 6.25e-05 | 15.24 | 14.98 |
+| Random | 76073 | 0.0250 | 1.25e-04 | 17.72 | 18.37 |
+| Random | 76074 | 0.0250 | 1.25e-04 | 15.48 | 16.22 |
+| Random | 76075 | 0.1000 | 5.00e-04 | 14.42 | 15.63 |
+
+Random search had a higher chance of trying low clip. It draws clip from seven fixed values, two of which are at or below 0.05, while low clip is one sixth of the continuous range PROTEIN draws from. The prereg quotes only the one sixth. This biases the comparison against finding a pull.
+
+The following counts were chosen after seeing the scores, so they are exploratory. Low clip made up 9 of PROTEIN's 60 trials and 15 of random's 60. After the first four trials of each sweep, which PROTEIN also draws at random, the counts are 6 of 40 and 10 of 40. Five of PROTEIN's six come from one sweep (76074). Nothing here points to a pull toward low clip, but five sweeps per tuner cannot rule one out.
+
+## Final Holm correction
+
+| Part | raw p | Holm p | verdict |
+|---|---|---|---|
+| A | 0.00029 | 0.0012 | discovery |
+| B | 0.00622 | 0.0187 | discovery |
+| C | 0.00948 | 0.0190 | unresolved |
+| D | 0.83333 | 0.8333 | unresolved |
+
+Figures: figs/fig1_partA_clip_curve_heatmap.png, figs/fig2_partB_sweep_vs_retest.png, figs/fig3_partC_momentum_mechanism.png and figs/fig4_partD_tuner_replication.png. All scores are in scores.json.
 
 ## Run record
 
@@ -115,3 +144,7 @@ Part B finished at about 19:46Z on 2026-12-22 with 36 of 36 runs complete. Two r
 Part D launched at 19:48Z on 2026-12-22 as 10 processes. At about 21:51Z all 5 PROTEIN sweeps stopped because the server's Python environment lacked scikit-learn, which the tuner first needs at trial 5. Each had 4 of 12 trials recorded, all of them the initial uniform draws. The 5 random sweeps kept running. The study author, who had seen no Part D result, chose to resume the 5 sweeps with the same commit, seeds and command, and with scikit-learn 1.9.1 in a separate folder. The E1 record does not state its scikit-learn version. 1.9.1 was the newest stable release when E1 ran, so the match is inferred. Before the restart the operator is to confirm that the replayed tuner proposes the same first 4 settings as the recorded ones.
 
 Correction to the version above, made before the restart: scikit-learn 1.9.1 needs Python 3.11 or newer and the study environment is Python 3.10.12, so the sweeps resume with 1.7.2. The operator reports that 1.7.2 and 1.9.1 proposed identical settings in 20 synthetic sweeps of 12 trials run through the study's own tuner, with the same numpy (2.2.6) and scipy (1.15.3). The operator also reports that the replayed ids, exponents and settings match the recorded rows for trials 0 to 3 in all 5 sweeps, and that numpy, torch and scipy still load from the shared environment.
+
+The 5 sweeps restarted at 21:58:14Z and all 10 sweeps ended with exit code 0 at 01:58:16Z on 2026-12-23. The operator reports that all 536 synced files match the server by SHA-256. The scikit-learn comparison is kept in sklearn_check/, where the two synthetic outputs are byte-identical. No Part D score was seen by the study author before all 10 sweeps had ended.
+
+After Part D was scored, only the plotting code for figure 4 changed, to separate tied points and fix a label overlap. scores.json was byte-identical before and after. An independent recalculation from the raw files gave the same winners, held-out profits, interval and p value. The p value counts 210 of the 252 possible splits, with ties at the 0.025 floor given average ranks.
