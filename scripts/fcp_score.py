@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -30,12 +31,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--evals", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--smoke", action="store_true", help="shape check on smoke evals: repeats them over all cells")
     a = ap.parse_args()
     evals = [json.loads(f.read_text()) for f in sorted(Path(a.evals).glob("*.json"))]
-    bad = problems(evals)
-    if bad:
-        raise SystemExit("refusing to score: " + "; ".join(bad))
-    res = C.score({(e["arm"], e["cond"], e["seed"]): e["profit"] for e in evals})
+    if a.smoke:
+        assert evals and all(e["smoke"] for e in evals), "--smoke takes smoke evals only"
+        profit = {(arm, c, s): evals[i % len(evals)]["profit"] for i, (c, arm, s) in enumerate(C.cells())}
+    else:
+        bad = problems(evals)
+        if bad:
+            raise SystemExit("refusing to score: " + "; ".join(bad))
+        profit = {(e["arm"], e["cond"], e["seed"]): e["profit"] for e in evals}
+    res = C.score(profit)
+    res["smoke"] = a.smoke
+    res["evaluator"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     out = Path(a.out)
     res["forecasts"] = C.forecast_scores(res["contrasts"], json.loads((out / "predictions.json").read_text()))
     res["ckpt_sha256"] = {f"{e['cond']}|{e['arm']}|{e['seed']}": e["ckpt_sha256"] for e in evals}
