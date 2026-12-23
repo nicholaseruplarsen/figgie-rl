@@ -103,3 +103,5 @@ resumes run on tsinghua-gpu (A800 80 GB, torch 2.6.0+cu124), the primary-contras
 update 150 and fcp s308 from 250 now, fcp s301 and dr s301 from 400 later, one at a time. They share the card and the
 group's 16 cores with other jobs and may be paused. Cells not done by 06:00Z Dec 24 are reported missing. No score
 has been seen.
+
+Deviation 7 (2026-12-23 21:19Z, 0 of 48 cells finished, no score seen). The group core limit on tsinghua-gpu rose from 16 to 32 until 08:00Z. The paused evaluation job was stopped and relaunched (12 h lease) with 8 processes, read from a file between cells so it can rise to 12 and 20, and the parity check is run again. A new watcher holds the group at 32 cores or below and load below 80, pausing the evaluation first. This replaces the staggered-start and 16-core rules used from 21:00Z.
