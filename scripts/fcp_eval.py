@@ -30,6 +30,7 @@ def main():
     ap.add_argument("--procs", type=int, default=8)
     ap.add_argument("--shard", default="0/1", help="i/n: this process's share of the 48 checkpoints")
     ap.add_argument("--smoke", action="store_true", help="parity, then 4 development deals per table")
+    ap.add_argument("--ready", action="store_true", help="skip checkpoints whose training has not finished yet")
     a = ap.parse_args()
     runs, out = Path(a.runs).resolve(), Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -38,7 +39,7 @@ def main():
     for cond, arm, seed in C.cells(a.shard):
         name = f"{cond}_{arm}_s{seed}"
         d, f = runs / cond / f"{arm}_h512_s{seed}", out / f"{name}.json"
-        if f.exists() or (a.smoke and not (d / "result.json").exists()):
+        if f.exists() or ((a.smoke or a.ready) and not (d / "result.json").exists()):
             continue
         res = json.loads((d / "result.json").read_text())
         ck = torch.load(d / "final.pt", map_location="cpu", weights_only=False)

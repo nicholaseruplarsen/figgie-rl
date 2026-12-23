@@ -45,3 +45,16 @@ Forecasts (median and 90% interval, scored by Winkler at 0.1 and median error) a
    Strouse et al.
 2. The reused runs trained on an A800 (torch 2.5.1). The new m2_dr runs train on a rented box, so m2 contrasts against
    matched mix in any host effect. m2 fcp minus dr compares two new runs and is free of it.
+
+## Deviation 1 (2026-12-23, recorded before any evaluation or scoring)
+
+Job 1342ecb3 ran the 16 new trainings concurrently on one RTX 4090 (24 GB). Four died of CUDA out-of-memory:
+`dr` seed 301 and `fcp` seeds 301, 304 and 308 (all Belief Hypernetwork). The smoke test had measured 12.6 GiB
+at 6 updates, and GPU memory grew as training went on. The job script then stopped before any evaluation.
+
+The four are resumed from their last `latest.pt` (saved every 50 updates: model, optimizer, opponent pool and RNG
+states) on a second rented box with at most 4 trainings sharing the GPU. The recipe, seeds, evaluator checks,
+scorer and test block are unchanged. Two things differ from an uninterrupted run: game environments and the
+opponent server restart from their seeds at the resumed update, and the later updates run on a different host.
+`fcp_eval.py` gained `--ready` so finished checkpoints can be evaluated while the four train. The scoring math
+is unchanged.
