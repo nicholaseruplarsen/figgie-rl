@@ -6,7 +6,9 @@ T-7798 board thread and registered with Compute before the boxes start.
 ## Amendment before any training run (2026-12-23)
 
 The first version had seeds 501–504. The platform power rule refused to seal it (P(inconclusive) 0.53 > 0.5 at margin
-2.0), so seeds 505 and 506 were added. Forecasts and margin are unchanged. The evaluation block moved from 2,800,000 to
+2.0), so seeds 505 and 506 were added. Forecasts are unchanged.
+The platform margin is defined as the expected 95% half-width over paired seeds, so it moved with the design from 2.0
+to 1.63 (2.0 × √(4/6), the conservative bound), as ruled by Demis (CRO) on 2026-12-23. The evaluation block moved from 2,800,000 to
 3,000,000 because T-7799 had reserved 2,810,000–2,889,999 on its own branch. The only outcomes seen are from the smoke
 run (development deals and 3 training updates).
 
