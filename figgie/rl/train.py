@@ -253,12 +253,14 @@ def ppo(args):
     aux_head = torch.nn.Linear(net.hidden, 4).to(dev) if aux else None
     params = list(net.parameters()) + (list(aux_head.parameters()) if aux else [])
     if args.opt == "adam":                      # the recipe so far (PPO-v2 and the memory runs)
-        opt = torch.optim.Adam(params, lr=args.lr, eps=1e-5)
+        opt = torch.optim.Adam(params, lr=args.lr, betas=(args.adam_beta1, 0.999), eps=1e-5)
+    elif args.opt == "adamw" and not args.iig_path:
+        opt = torch.optim.AdamW(params, lr=args.lr, betas=(args.adam_beta1, 0.999), eps=1e-5, weight_decay=0.0)
     else:                                       # shared tsinghua-rl iig/tune factory (E1/E2 arms)
         if args.iig_path:
             sys.path.insert(0, args.iig_path)
         from iig.tune.optim import make_optimizer
-        opt, split = make_optimizer(net, args.opt, args.lr, eps=1e-5)
+        opt, split = make_optimizer(net, args.opt, args.lr, betas=(args.adam_beta1, 0.999), eps=1e-5)
         print(json.dumps(dict(optimizer=args.opt, split=[(r["name"], r["group"]) for r in split])), flush=True)
     pool = Pool(p_sp=args.p_sp, net_config=net.config)
     venv = VecEnv(args.envs, args.procs, args.seed,
@@ -268,6 +270,7 @@ def ppo(args):
     Xc, Mc = venv.reset()
     h = net.init_state(B, dev)
     start = torch.ones(B, device=dev)
+    save_at = {int(x) for x in args.save_at.split(",") if x.strip()} if getattr(args, "save_at", "") else set()
     os.makedirs(args.out, exist_ok=True)
     logf = open(os.path.join(args.out, "train_log.jsonl"), "a")
     from figgie import runlog                  # FIGGIE_RSRUN=1: rsrun dir in out/, ingested after fetch
@@ -316,7 +319,16 @@ def ppo(args):
             adv[t] = last
         ret = adv + Vs
         net.train()
-        chunks = list(range(0, T, args.chunk))
+        ordered_chunks = list(range(0, T, args.chunk))
+        chunks = list(ordered_chunks)
+        old_lp_chunks = None
+        if getattr(args, "log_post_update", False):
+            with torch.no_grad():
+                old_lp_chunks = []
+                for c0 in ordered_chunks:
+                    sl = slice(c0, c0 + args.chunk)
+                    lg, _, _ = net.unroll(Xs[sl], Hs[c0], Ms[sl], Ds[sl])
+                    old_lp_chunks.append(F.log_softmax(lg, dim=-1))
         stats = dict(pg=0.0, vf=0.0, ent=0.0, kl=0.0, clipfrac=0.0, n=0, **(dict(aux=0.0, aux_acc=0.0) if aux else {}))
         for _ in range(args.epochs):
             random.shuffle(chunks)
@@ -348,6 +360,30 @@ def ppo(args):
                     torch.nn.utils.clip_grad_norm_(params, args.max_grad_norm)
                     opt.step()
                     opt.zero_grad()
+        post_stats = {}
+        if old_lp_chunks is not None:
+            with torch.no_grad():
+                kls, devs = [], []
+                for c0, old_lp_all in zip(ordered_chunks, old_lp_chunks):
+                    sl = slice(c0, c0 + args.chunk)
+                    lg, _, _ = net.unroll(Xs[sl], Hs[c0], Ms[sl], Ds[sl])
+                    new_lp_all = F.log_softmax(lg, dim=-1)
+                    old_p = old_lp_all.exp()
+                    z = torch.zeros_like(old_p)
+                    kl_diff = torch.where(old_p > 0, old_lp_all, z) - torch.where(old_p > 0, new_lp_all, z)
+                    kl_step = (old_p * kl_diff).sum(-1)
+                    kls.append(kl_step.reshape(-1))
+                    new_lp_a = new_lp_all.gather(-1, As[sl].unsqueeze(-1)).squeeze(-1)
+                    devs.append(((new_lp_a - LPs[sl]).exp() - 1.0).abs().reshape(-1))
+                all_kl = torch.cat(kls)
+                all_dev = torch.cat(devs)
+                post_stats = dict(
+                    post_kl=round(all_kl.mean().item(), 6),
+                    post_max_ratio_dev=round(all_dev.max().item(), 6),
+                    post_p99_ratio_dev=round(torch.quantile(all_dev, 0.99).item(), 6),
+                    post_mean_ratio_dev=round(all_dev.mean().item(), 6),
+                    post_overshoot_frac=round((all_dev > args.clip).float().mean().item(), 6),
+                )
         if upd > args.warmup and upd % args.snap_every == 0:
             pool.add(net)
         n = max(stats.pop("n"), 1)
@@ -355,13 +391,16 @@ def ppo(args):
                    profit=float(np.mean([i["profit"] for i in infos])) if infos else None,
                    win=float(np.mean([i["win"] for i in infos])) if infos else None,
                    lifts=float(np.mean([i["lifts"] for i in infos])) if infos else None,
-                   pool=len(pool.members), reward=round(Rs.mean().item(), 5), **{k: round(v / n, 4) for k, v in stats.items()})
+                   pool=len(pool.members), reward=round(Rs.mean().item(), 5),
+                   **{k: round(v / n, 4) for k, v in stats.items()}, **post_stats)
         print(json.dumps(row), flush=True)
         logf.write(json.dumps(row) + "\n")
         rs.log(*runlog.metrics(row, "train", "update"))
         logf.flush()
         if upd % 25 == 0 or upd == args.updates:
             save(net, latest, update=upd)     # one rolling checkpoint keeps disk use small
+        if upd in save_at:
+            save(net, os.path.join(args.out, f"ckpt_u{upd}.pt"), update=upd)
     save(net, os.path.join(args.out, "final.pt"))
     rs.finish(summary=dict(final_update=upd, ckpt_path=os.path.join(args.out, "final.pt")))
     venv.close()
@@ -405,6 +444,9 @@ def main():
     p.add_argument("--vf", type=float, default=0.5)
     p.add_argument("--opt", choices=["adam", "adamw", "muon"], default="adam",
                    help="adam: the old recipe; adamw/muon: tsinghua-rl iig/tune make_optimizer")
+    p.add_argument("--adam-beta1", type=float, default=0.9, help="Adam/AdamW beta1 (0.0 turns momentum off)")
+    p.add_argument("--log-post-update", action="store_true", help="log exact post-update KL and ratio deviations")
+    p.add_argument("--save-at", default="", help="comma-separated update numbers to save ckpt_uN.pt")
     p.add_argument("--iig-path", default=os.environ.get("IIG_PATH"), help="dir holding tsinghua-rl's iig/ package")
     p.add_argument("--max-grad-norm", type=float, default=0.5, help="PPO gradient clip (shared iig/tune core space)")
     p.add_argument("--beta", type=float, default=0.5)
