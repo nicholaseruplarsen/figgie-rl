@@ -96,3 +96,10 @@ The core guard is 14, the CPU check keeps 10 deals/s. Cells not done by 06:00Z D
 Deviation 5 (20:25Z): stopping boxes a and b freed money for a third box. Box E (eval only) takes 14 of the 31 cells
 planned for tsinghua-gpu: m2 dr s302-308 and slot dr s302-308. tsinghua-gpu keeps the other 14 finished cells (slot
 matched s302-308, slot fcp s302-308) and the 3 resumes. No score has been seen.
+
+Deviation 6 (20:58Z): no paid box is left (two never booted, one failed the CPU check). All 48 evaluations and the 4
+resumes run on tsinghua-gpu (A800 80 GB, torch 2.6.0+cu124), the primary-contrast m2 matched and fcp cells first. The
+4 resumed m2 runs therefore continue on another host and card (A800 card 0, from 4090 checkpoints): fcp s304 from
+update 150 and fcp s308 from 250 now, fcp s301 and dr s301 from 400 later, one at a time. They share the card and the
+group's 16 cores with other jobs and may be paused. Cells not done by 06:00Z Dec 24 are reported missing. No score
+has been seen.
