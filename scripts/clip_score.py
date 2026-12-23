@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -46,7 +47,10 @@ def main():
         raise SystemExit(f"already scored: {out}")
     profit, hw, commit = load(a.runs)
     res = dict(commit=commit, deals_per_seed=C.EVAL_DEALS, **C.score(profit), hardware=hw)
+    res["evaluator"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    res["primary"] = {r["label"]: r["mean"] for r in res["pooled"]}      # the platform binding reads primary.Matched
     out.write_text(json.dumps(res, indent=1) + "\n")
+    (Path(a.out) / "scored.done").write_text("scored\n")
     for r in res["pooled"] + res["cells"]:
         print(f"{r.get('arch','pooled'):10s} {r['label']:8s} {r['mean']:+7.2f} ±{r['half']:5.2f}  p_holm {r['p_holm']:.3f}  {r['verdict']}")
 
