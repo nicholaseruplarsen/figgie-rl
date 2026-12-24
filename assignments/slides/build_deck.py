@@ -19,6 +19,8 @@ from pathlib import Path
 
 import numpy as np
 
+import opponents
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 T95 = {2: 12.706205, 5: 2.776445, 8: 2.364624}
@@ -225,16 +227,32 @@ def tokens():
             t[f"F.{arm}.{tab}"], t[f"F.{arm}.{tab}.ci"] = money(c["mean"], True), bracket(c["lo"], c["hi"])
     c = f["m2_vs_slot_fcp|Unseen"]
     t["F.vs"], t["F.vs.ci"] = money(c["mean"], True), bracket(c["lo"], c["hi"])
-    # T-7798: fill from its score file once it is on main. Until then every cell stays marked pending.
-    for arm in ("base_cc", "slot_pool", "m2_pool"):
-        for tab in ("Matched", "Legacy", "Unseen"):
-            t[f"P.{arm}.{tab}"] = '<span class="pending">pending</span>'
+    # T-7798
+    x = load("results/clip_x_arch/summary.json")
+    for r in x["pooled"]:
+        k = f"P.{r['label']}"
+        t[k], t[k + ".h"], t[k + ".p"] = money(r["mean"], True), f"{r['half']:.2f}", f"{r['p_holm']:.3f}"
+        t[k + ".abs"] = money(r["mean"])
+        assert (r["verdict"] == "unresolved") == (r["label"] == "Matched")
+    won = {(r["arch"], r["label"]): r for r in x["cells"] if r["verdict"] != "unresolved"}
+    assert won.keys() == {("slot_pool", "Matched"), ("m2_pool", "Unseen")}
+    for (arm, tab), r in won.items():
+        t[f"P.{arm}.{tab}"], t[f"P.{arm}.{tab}.p"] = money(r["mean"], True), f"{r['p_holm']:.3f}"
+    # opponents: the T-5894 belief encoder's read, and the bots themselves
+    e = load("results/unseen_adapt/summary.json")["stageA"]["scores"]
+    f = opponents.facts()
+    t["opp.known"] = opponents.known_svg(f)
+    t["opp.unseen"] = opponents.unseen_svg(f, {tab: e[key]["pool_quotes_trades"]["t239"]["delta_bits"] for key, tab in TABLES})
+    pay = {n: v[0] for n, v in f["limits"].items()}
+    rest = [v for n, v in pay.items() if n not in ("fb.PotMM",)]
+    t["opp.pot"], t["opp.rest"] = f"${pay['fb.PotMM']}", f"${max(rest)}"
     # art
     for n in SUIT:
         for size in (20, 28, 40, 96):
             t[f"{n}.{size}"] = suit(n, size)
     fig = "assignments/final/figures/"
-    t |= {"img.fv": figure(fig + "fig_fairvalue_vs_slot_ppo.pdf"), "img.hp": figure(fig + "fig_hyperparam_constellation.pdf"),
+    t |= {"img.arch": figure("assignments/final/figs_paper/fig1_arch_interfaces.pdf"), "img.cxa": figure(fig + "fig_clip_x_arch.pdf"),
+          "img.fv": figure(fig + "fig_fairvalue_vs_slot_ppo.pdf"), "img.hp": figure(fig + "fig_hyperparam_constellation.pdf"),
           "img.fcp": figure(fig + "fig_fcp_diverse_opponents.pdf"), "img.gate": figure("results/t7766/fig_id_ood.pdf"),
           "img.wm": figure("results/t7768/fig_world_model.pdf"), "img.logo": figure("assignments/poster/tsinghua-logo.pdf"),
           "img.sat1": figure("results/t7767/saturation_light.pdf", (3, 138)),

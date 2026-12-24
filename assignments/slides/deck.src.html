@@ -70,17 +70,10 @@ thead th { color: var(--muted); font-weight: 400; font-size: 18px; line-height: 
 .suits .goal, .suits .goal span { color: var(--accent); }
 #game .gap { position: absolute; left: 64px; right: 64px; bottom: 68px; border-top: 1.5px solid var(--ink); padding-top: 16px; font-size: 24px; line-height: 34px; }
 
-/* 3 interfaces */
-#interfaces .rows { margin-top: 28px; }
-#interfaces .r { display: grid; grid-template-columns: 252px 1fr; align-items: center; height: 124px; border-top: 1px solid var(--rule); }
-#interfaces .r:last-child { border-bottom: 1px solid var(--rule); }
-#interfaces h3 { font-size: 24px; line-height: 30px; }
-#interfaces h3 + p { font-size: 17px; line-height: 23px; color: var(--muted); margin-top: 4px; }
-.flow { display: grid; grid-template-columns: 352px 40px 144px 40px 1fr; align-items: center; font-size: 18px; line-height: 24px; }
-.box { min-height: 64px; display: grid; place-content: center; text-align: center; border: 1.5px solid #bdb4a9; padding: 6px 12px; }
-.box.b { border: 2px solid var(--accent); color: var(--accent); }
-.arr { height: 1.5px; background: var(--ink); margin: 0 6px; position: relative; }
-.arr::after { content: ""; position: absolute; right: 0; top: -4px; border: 4.5px solid transparent; border-left: 7px solid var(--ink); border-right: 0; }
+/* 3 to 5 interfaces and opponents */
+#interfaces img { width: 1152px; margin-top: 16px; }
+#known .arch, #strangers .arch { display: block; margin-top: 14px; }
+#strangers .note { margin-top: 10px; }
 
 /* 4 ladder */
 #ladder .chart { margin-top: 24px; display: block; }
@@ -114,16 +107,14 @@ thead th { color: var(--muted); font-weight: 400; font-size: 18px; line-height: 
 #fcp td:not(:first-child) { font-weight: 600; }
 #fcp td span { font-weight: 400; }
 
-/* 11 pending */
-#pending .two { grid-template-columns: 420px 1fr; gap: 80px; margin-top: 44px; }
-#pending dl { display: grid; gap: 20px; }
-#pending dt { font-size: 18px; line-height: 24px; color: var(--muted); }
-#pending dd { margin: 0; }
-#pending table { width: 100%; }
-#pending td { height: 88px; font-size: 22px; }
-.pending { color: var(--muted); border: 1.5px dashed #b0a69a; padding: 6px 16px; font-size: 18px; }
+/* 13 clip by architecture: the columns sit under the figure's three panels */
+#cxa img { width: 960px; margin: 16px auto 0; }
+#cxa .sum { display: grid; grid-template-columns: 214px repeat(3, 254px); width: 976px; margin: 12px 0 0 104px; }
+#cxa .sum b { display: block; font-size: 30px; line-height: 38px; }
+#cxa .sum > * { font-size: 18px; line-height: 24px; }
+#cxa .note { margin: 20px 0 0; }
 
-/* 12 close */
+/* 14 close */
 #close ol { list-style: none; padding: 0; margin-top: 28px; counter-reset: n; }
 #close li { counter-increment: n; display: grid; grid-template-columns: 56px 1fr; border-top: 1px solid var(--rule); padding: 26px 0; }
 #close li::before { content: counter(n); font-size: 34px; line-height: 38px; font-weight: 600; color: var(--accent); }
@@ -190,15 +181,23 @@ body.capture .bar { display: none; }
   <div class="foot"><span>Accuracy over 3,000 games</span><span>2</span></div>
 </section></div>
 
-<div class="frame"><section class="slide" id="interfaces" data-notes="All four agents share the same recurrent PPO recipe. What changes is how the belief reaches the policy. Yang's 2026 PPO, our baseline, gets card-count valuation features. Valuation Slots recomputes the same sixteen features from a frozen belief encoder. The Belief Hypernetwork keeps those slots and also lets the belief change the weights of the action head. The oracle is told the true goal suit, so it marks how much the information is worth. Frozen means the encoder weights are fixed. The belief itself still updates every tick.">
-  <h2>Four agents share one PPO recipe and differ in how the belief gets in</h2>
-  <div class="rows">
-    <div class="r"><div><h3>Yang (2026) PPO</h3><p>Baseline</p></div><div class="flow"><div class="box">observation with 16 card-count values</div><div class="arr"></div><div class="box">recurrent core</div><div class="arr"></div><div class="box">action head, 257 actions</div></div></div>
-    <div class="r"><div><h3>Valuation Slots</h3><p>Belief enters the input</p></div><div class="flow"><div class="box b">the same 16 values, recomputed from a frozen belief encoder</div><div class="arr"></div><div class="box">recurrent core</div><div class="arr"></div><div class="box">action head</div></div></div>
-    <div class="r"><div><h3>Belief Hypernetwork</h3><p>Belief also reshapes the head</p></div><div class="flow"><div class="box b">belief-based values, as above</div><div class="arr"></div><div class="box">recurrent core</div><div class="arr"></div><div class="box b">action head + belief × core features<br>+ belief bias</div></div></div>
-    <div class="r"><div><h3>Goal-Aware Oracle</h3><p>Told the answer, as a reference</p></div><div class="flow"><div class="box b">observation + the true goal suit</div><div class="arr"></div><div class="box">recurrent core</div><div class="arr"></div><div class="box">action head</div></div></div>
-  </div>
-  <div class="foot"><span>Purple marks where a learned belief, or the true suit, enters</span><span>3</span></div>
+<div class="frame"><section class="slide" id="interfaces" data-notes="This is Figure 2 of our paper. Every agent shares the same recurrent PPO recipe: a small network, a GRU memory, an actor and a critic. What changes is how the belief gets in. In panel a, Yang's 2026 PPO, our baseline, gets sixteen valuation features from exact card counting. In panel b, a pre-trained belief encoder's raw state is appended to the input, whole or squeezed to sixteen numbers. In panel c, Valuation Slots recomputes the same sixteen features from the encoder's live posterior. In panel d, the Belief Hypernetwork keeps those slots and also lets the belief change the weights of the action head. Frozen means the encoder weights are fixed. The belief itself still updates every tick. The oracle, not drawn, is told the true goal suit, so it marks how much the information is worth.">
+  <h2>Agents share one PPO recipe and differ in how the belief gets in</h2>
+  <img src="{{img.arch}}" alt="Four PPO interfaces: Yang (2026) PPO, Concatenated or Compressed belief, Valuation Slots and Belief Hypernetwork">
+  <div class="foot"><span>Figure 2 of the paper. Not drawn: the Goal-Aware Oracle, which is also told the true goal suit</span><span>3</span></div>
+</section></div>
+
+<div class="frame"><section class="slide" id="known" data-notes="Who do we play against? These five sit on the Matched and Legacy tables. Read each row left to right: what the bot reads, what it thinks a card is worth, how it trades. Fair Value and Market Maker both price every card at ten dollars times the chance its suit is the goal, from the starting hand only. Fair Value takes good quotes, and Market Maker only posts them. Adaptive Market Maker also starts from its hand, but leans its quotes against its inventory. Its tuned order-flow weight came out as exactly zero, so it does not read order flow. Bayesian counts cards from its hand and every trade, and updates a posterior over the twelve decks. Reference PPO is an earlier trained network, frozen. The right column comes from running each bot on the same example hand, with five spades, two clubs, two hearts and one diamond, and asking what it would pay or accept for one club. Training uses only the three Matched bots.">
+  <h2>Five opponents on Matched and Legacy, from static to learned</h2>
+  {{opp.known}}
+  <div class="foot"><span>Price for one club: limits measured by running each bot at the start of a game, holding 5♠ 2♣ 2♥ 1♦</span><span>4</span></div>
+</section></div>
+
+<div class="frame"><section class="slide" id="strangers" data-notes="Unseen has two bots that sit on no other table. Pot Market Maker asks how much one more card changes its expected payout, including its share of the pot. So with the same example hand it pays up to {{opp.pot}} for a club, where no other scripted bot pays more than {{opp.rest}}. The Hoarder has no belief at all. It buys any suit up to a price cap that falls with the clock, and it never sells. The third seat, Adaptive Market Maker, is also in training, so the table is two thirds unseen. The numbers in bits show what our frozen belief encoder, trained on Matched games, still knows beyond the starting hand by the last tick. On Unseen it is slightly below zero, so it is worse than the hand alone. These trading rules are a likely reason, but we did not test each bot separately.">
+  <h2>Two bots appear only on Unseen, and there the belief encoder fails</h2>
+  {{opp.unseen}}
+  <p class="note">A likely reason: Pot Market Maker pays up to {{opp.pot}} for a club that no other scripted bot buys above {{opp.rest}}, and The Hoarder buys with no view on the goal suit.</p>
+  <div class="foot"><span>Same example hand as slide 4. Encoder trained on Matched games, 2,000 fresh games per table</span><span>5</span></div>
 </section></div>
 
 <div class="frame"><section class="slide" id="ladder" data-notes="This is the main experiment: 112 runs, seven architectures, two widths and eight seeds. Each point is the gain over Yang's PPO on the same seeds and deals. On the Matched table, the opponents used in training, the Belief Hypernetwork gains 18.19 dollars, about a quarter of what the oracle gains. On the Legacy table the order changes and Valuation Slots is best. On the Unseen table no interface shows a gain, while the oracle still gains 48 dollars. Two of the three Unseen opponents are new. Adaptive Market Maker also appears in training.">
@@ -206,7 +205,7 @@ body.capture .bar { display: none; }
   {{ladder}}
   <div class="oracle"><span>Goal-Aware Oracle</span><span><b>{{L.oracle.Matched.pm}}</b></span><span><b>{{L.oracle.Legacy.pm}}</b></span><span><b>{{L.oracle.Unseen.pm}}</b></span></div>
   <p class="note say">On Matched, the Hypernetwork captures {{share}} of the oracle’s gain. Legacy shares one opponent with training, and so does Unseen.</p>
-  <div class="foot"><span>T-5894, 112 runs, 8 paired seeds, widths 128 and 512 pooled, 1,000 deals per seed and table</span><span>4</span></div>
+  <div class="foot"><span>T-5894, 112 runs, 8 paired seeds, widths 128 and 512 pooled, 1,000 deals per seed and table</span><span>6</span></div>
 </section></div>
 
 <div class="frame"><section class="slide" id="mech" data-notes="Is the belief worthless without learning? We gave the same belief to a fixed rule, FairValue, and to PPO. The rule gained 2.27 dollars and PPO gained 6.61, so most of the value here comes from learning how to act on the belief. This compares one rule with one PPO agent, so it is not a general ratio. The right panel is a memory check. Recurrent cores still recall a cue well above chance after 239 decisions, but much is lost, and recall shows retention rather than use.">
@@ -216,7 +215,7 @@ body.capture .bar { display: none; }
     <p class="note">FairValue gained <b>{{fv}}</b> {{fv.ci}} and Slot PPO gained <b>{{ppo}}</b> {{ppo.ci}}. The difference is {{diff}} {{diff.ci}}. One rule against one PPO agent.</p>
     <p class="note">Memory fades but stays above chance. After 239 decisions minGRU recalls the cue {{cue.mingru.239}} of the time and GRU {{cue.gru.239}}. Recall is not use.</p>
   </div>
-  <div class="foot"><span>T-7585, width 128, 8 seeds, 4,000 deals each. Recall: 3 seeds. Brackets are 95% intervals</span><span>5</span></div>
+  <div class="foot"><span>T-7585, width 128, 8 seeds, 4,000 deals each. Recall: 3 seeds. Brackets are 95% intervals</span><span>7</span></div>
 </section></div>
 
 <div class="frame"><section class="slide" id="clip" data-notes="We ran 257 search trials, and the best ones kept landing at very small PPO clip values. So we preregistered a controlled test. Clip values of 0.025 and below beat the standard 0.2 and 0.4 by 5.18 dollars per game, with an interval from 3.97 to 6.39. Two cautions. Profit during training pointed the other way, so training curves would have misled us. And the best value was the smallest one we tried, so we have not found the peak. This was measured on the fixed test table with Yang's PPO only.">
@@ -230,7 +229,7 @@ body.capture .bar { display: none; }
       <p class="note"><span class="goal">Low clip (ε ≤ 0.025)</span> against the standard 0.2 and 0.4. The best value was the smallest tried, so the peak may lie lower still.</p>
     </div>
   </div>
-  <div class="foot"><span>T-7607, preregistered, 5 seeds per value, Yang (2026) PPO on the Legacy opponents</span><span>6</span></div>
+  <div class="foot"><span>T-7607, preregistered, 5 seeds per value, Yang (2026) PPO on the Legacy opponents</span><span>8</span></div>
 </section></div>
 
 <div class="frame"><section class="slide" id="sat" data-notes="Would training longer close the gap? We ran four agents for 6,000 updates, six times longer. None of the eight runs met our saturation rule, because the policies kept drifting far above the tolerance. On Matched the three agents that are not told the suit reached 30 to 40 dollars. On Unseen all three fell on average, with the Hypernetwork at minus 7.65, while the oracle rose to 86.55. This is exploratory: two seeds, and the intervals on those three falls all include zero. The figure's marks show where training profit flattened in single runs.">
@@ -251,7 +250,7 @@ body.capture .bar { display: none; }
       <p class="note" style="margin-top:16px">Exploratory, with two seeds. The Unseen drops are not resolved: the Hypernetwork’s is {{S.m2_pool.Unseen.d}} {{S.m2_pool.Unseen.ci}}.</p>
     </div>
   </div>
-  <div class="foot"><span>T-7767, width 512, 2 seeds. Circles and squares mark where training profit flattened in one run</span><span>7</span></div>
+  <div class="foot"><span>T-7767, width 512, 2 seeds. Circles and squares mark where training profit flattened in one run</span><span>9</span></div>
 </section></div>
 
 <div class="frame"><section class="slide" id="gate" data-notes="The first direct attempt to fix transfer: keep a trained Slots policy frozen and add a small gated head that lets the belief adjust actions. The idea was to keep the robust behaviour and add the Hypernetwork's advantage. It gained 4.28 on Matched but lost 6.94 on Legacy. On Unseen the estimate is plus 1.17 and the interval includes zero.">
@@ -265,7 +264,7 @@ body.capture .bar { display: none; }
       <div>Unseen<b>{{G.Unseen}}</b><span class="ci">{{G.Unseen.ci}}, unresolved</span></div>
     </div>
   </div>
-  <div class="foot"><span>T-7766, width 512, 8 paired seeds, 95% intervals</span><span>8</span></div>
+  <div class="foot"><span>T-7766, width 512, 8 paired seeds, 95% intervals</span><span>10</span></div>
 </section></div>
 
 <div class="frame"><section class="slide" id="wm" data-notes="The second attempt: add a world model that predicts the market, hoping its representation transfers. The honest reading is that this was not a test. Only one of twelve runs learned to predict the market well enough to pass the check we set in advance. The Unseen difference was minus 1.34 with an interval that includes zero. So we cannot say whether a working world model would help.">
@@ -278,7 +277,7 @@ body.capture .bar { display: none; }
       <p class="note" style="border-top:1px solid var(--rule);padding-top:16px">This does not show that world models fail here. It shows that ours was not trained well enough to judge.</p>
     </div>
   </div>
-  <div class="foot"><span>T-7768, 8 Slots seeds and 4 Hypernetwork seeds, 95% intervals. “Shuffled” trains on mismatched targets</span><span>9</span></div>
+  <div class="foot"><span>T-7768, 8 Slots seeds and 4 Hypernetwork seeds, 95% intervals. “Shuffled” trains on mismatched targets</span><span>11</span></div>
 </section></div>
 
 <div class="frame"><section class="slide" id="fcp" data-notes="The third attempt: change who the agent trains against. We trained with a diverse set of bots plus past copies of the agent itself. This raised Legacy profit for both agents, 4.88 for Slots and 7.21 for the Hypernetwork, and cost some Matched profit. Neither agent showed a gain on Unseen. Under this training the Hypernetwork beats Slots on Unseen by 2.00, but that comparison is exploratory.">
@@ -297,40 +296,26 @@ body.capture .bar { display: none; }
       <p class="note" style="margin-top:20px">Trained this way, the Hypernetwork beats Slots on Unseen by <b>{{F.vs}}</b> {{F.vs.ci}}. That comparison is exploratory.</p>
     </div>
   </div>
-  <div class="foot"><span>T-7799, 8 paired seeds, 95% intervals. Self-history means past copies of the learner</span><span>10</span></div>
+  <div class="foot"><span>T-7799, 8 paired seeds, 95% intervals. Self-history means past copies of the learner</span><span>12</span></div>
 </section></div>
 
-<div class="frame"><section class="slide" id="pending" data-notes="This experiment is still running, so there is no result to report yet. It asks whether the low-clip gain we saw with Yang's PPO also holds for the two belief interfaces, on all three opponent tables. The design was fixed before any training: three agents, two clip values and six seeds, so 36 runs.">
-  <!-- T-7798 slot: when results/clip_x_arch lands on main, fill the P.* tokens in build_deck.py and update the headline, foot and notes. -->
-  <h2>Next: does the low-clip gain carry over to the belief interfaces?</h2>
-  <div class="two">
-    <dl>
-      <div><dt>Status</dt><dd><b class="goal">Running, no result yet</b></dd></div>
-      <div><dt>Compared</dt><dd>PPO clip 0.0125 against 0.2, with everything else held fixed</dd></div>
-      <div><dt>Runs</dt><dd>3 agents × 2 clips × 6 fresh seeds = 36</dd></div>
-      <div><dt>Evaluation</dt><dd>4,000 deals per table and seed, design fixed before training</dd></div>
-    </dl>
-    <table>
-      <thead><tr><th>Low clip minus standard, $ per game</th><th>Matched</th><th>Legacy</th><th>Unseen</th></tr></thead>
-      <tbody>
-      <tr><td>Yang (2026) PPO</td><td>{{P.base_cc.Matched}}</td><td>{{P.base_cc.Legacy}}</td><td>{{P.base_cc.Unseen}}</td></tr>
-      <tr><td>Valuation Slots</td><td>{{P.slot_pool.Matched}}</td><td>{{P.slot_pool.Legacy}}</td><td>{{P.slot_pool.Unseen}}</td></tr>
-      <tr><td>Belief Hypernetwork</td><td>{{P.m2_pool.Matched}}</td><td>{{P.m2_pool.Legacy}}</td><td>{{P.m2_pool.Unseen}}</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="foot"><span>T-7798, preregistered, width 512</span><span>11</span></div>
+<div class="frame"><section class="slide" id="cxa" data-notes="Does the low-clip gain hold for the belief interfaces, and on all three tables? We fixed the design before training: three agents, clip 0.0125 against 0.2, six fresh seeds, 36 runs. Pooled over the agents, the low clip adds 7.00 dollars on Legacy and 1.95 on Unseen, and both survive the correction for three tests. On Matched there is no clear effect. Looking at single agents, only two results survive correction: Slots on Matched, plus 5.79, and the Hypernetwork on Unseen, plus 4.42. The Hypernetwork's drop on Matched does not survive it. So the low clip is a cheap robustness gain, but it is small next to the 48 dollars the oracle gains on Unseen.">
+  <h2>The low clip pays on Legacy and Unseen, but not clearly on Matched</h2>
+  <img src="{{img.cxa}}" alt="Profit gain from clip 0.0125 over 0.2 for three agents and their pool on Matched, Legacy and Unseen">
+  <div class="sum"><span>All three agents,<br>95% interval and<br>Holm-corrected p</span><span><b>{{P.Matched}}</b>± {{P.Matched.h}}, unresolved</span><span><b class="goal">{{P.Legacy}}</b>± {{P.Legacy.h}}, p = {{P.Legacy.p}}</span><span><b class="goal">{{P.Unseen}}</b>± {{P.Unseen.h}}, p = {{P.Unseen.p}}</span></div>
+  <p class="note">Of the nine single-agent results, two survive correction: Slots on Matched ({{P.slot_pool.Matched}}, p = {{P.slot_pool.Matched.p}}) and the Hypernetwork on Unseen ({{P.m2_pool.Unseen}}, p = {{P.m2_pool.Unseen.p}}).</p>
+  <div class="foot"><span>T-7798, preregistered, width 512, 3 agents × 2 clips × 6 seeds = 36 runs, 4,000 deals per table and seed</span><span>13</span></div>
 </section></div>
 
-<div class="frame"><section class="slide" id="close" data-notes="Four things to take away. First, how a belief enters the policy matters: with the same belief, the Hypernetwork gained 18.19 dollars and Slots gained 9.93. Second, those gains belong to the opponents. No interface showed a gain on Unseen, while the oracle shows that the information is still worth a lot there. Third, none of our four fixes closed that gap: longer training, a gated head and diverse opponents showed no clear Unseen gain, and the world model barely learned. Fourth, a small PPO clip was a cheap win on the table we tested. All of this is for one game with rule-based opponents. Thank you, we are happy to take questions.">
+<div class="frame"><section class="slide" id="close" data-notes="Four things to take away. First, how a belief enters the policy matters: with the same belief, the Hypernetwork gained 18.19 dollars and Slots gained 9.93. Second, those gains belong to the opponents. No interface showed a gain on Unseen, while the oracle shows that the information is still worth a lot there. Third, none of our four fixes closed that gap: longer training, a gated head and diverse opponents showed no clear Unseen gain, and the world model barely learned. Fourth, a small PPO clip was a cheap win: pooled over three agents it added 7.00 dollars on Legacy and 1.95 on Unseen, though that is still far from the oracle. All of this is for one game with rule-based opponents. Thank you, we are happy to take questions.">
   <h2>What we learned about the belief-to-action gap</h2>
   <ol>
     <li><div><b>How the belief enters the policy decides how much it earns</b><p>From the same belief, the Hypernetwork gained {{L.m2_pool.Matched.abs}} and Slots {{L.slot_pool.Matched.abs}} on Matched, against {{L.oracle.Matched.abs}} for the oracle.</p></div></li>
     <li><div><b>The gain depends on the opponents</b><p>No interface showed a gain on Unseen, where the oracle still gained {{L.oracle.Unseen.abs}}.</p></div></li>
     <li><div><b>None of our four fixes closed the gap on Unseen</b><p>Longer training, a gated head and diverse opponents showed no clear gain, and the world model barely learned.</p></div></li>
-    <li><div><b>A much smaller PPO clip was a cheap improvement</b><p>It added {{clip.abs}} per game on the Legacy opponents. Whether it helps the belief interfaces is still being tested.</p></div></li>
+    <li><div><b>A much smaller PPO clip was a cheap improvement</b><p>Across three agents it added {{P.Legacy.abs}} on Legacy and {{P.Unseen.abs}} on Unseen, with no clear effect on Matched.</p></div></li>
   </ol>
-  <div class="foot"><span>One game, scripted and reference-PPO opponents. Code: github.com/nicholaseruplarsen/figgie-rl</span><span>12</span></div>
+  <div class="foot"><span>One game, scripted and reference-PPO opponents. Code: github.com/nicholaseruplarsen/figgie-rl</span><span>14</span></div>
 </section></div>
 
 </main>
@@ -339,7 +324,7 @@ body.capture .bar { display: none; }
   <button data-view="scroll" aria-pressed="true">Scroll</button><button data-view="deck" aria-pressed="false">Deck</button>
   <hr>
   <button data-go="-1" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-  <output aria-live="polite">01 / 12</output>
+  <output aria-live="polite">01 / 14</output>
   <button data-go="1" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
   <hr>
   <button data-print><span><span class="x">Export </span>PDF</span></button>

@@ -36,6 +36,7 @@ def figure(summary):
             ax.errorbar(r["mean"], y, xerr=r["half"], color=color, fmt="D" if arch is None else "o",
                         ms=5 if arch is None else 4.5, lw=1.4, capsize=2.5)
             ax.annotate(f"{r['mean']:+.2f}".replace("-", "\u2212"), (r["mean"], y), xytext=(0, 5), textcoords="offset points",
+                        bbox=dict(fc="white", ec="none", pad=0.8),   # keeps the zero line out of the digits
                         ha="center", va="bottom", fontsize=7.5, color=color)
         ax.set_title(f"{table} opponents", fontsize=9)
         ax.grid(axis="y", visible=False)
