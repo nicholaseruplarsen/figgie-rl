@@ -1,0 +1,1147 @@
+{
+ "commit": "731e66cbac315ea5d45f938b38f9c185ad125a4e",
+ "deals_per_seed": 4000,
+ "seeds": [
+  501,
+  502,
+  503,
+  504,
+  505,
+  506
+ ],
+ "pooled": [
+  {
+   "table": "T_clean_rs",
+   "label": "Matched",
+   "mean": -0.5574583333333336,
+   "half": 2.1616860349172216,
+   "p": 0.5366607986343699,
+   "seeds": [
+    -3.949833333333333,
+    -1.0018333333333336,
+    1.9068888888888875,
+    0.07080555555555416,
+    0.9888888888888895,
+    -1.3596666666666664
+   ],
+   "p_holm": 0.5366607986343699,
+   "verdict": "unresolved"
+  },
+  {
+   "table": "T_eval",
+   "label": "Legacy",
+   "mean": 6.998412037037036,
+   "half": 3.010644126999877,
+   "p": 0.001878925526089481,
+   "seeds": [
+    9.152805555555554,
+    4.2438055555555545,
+    4.976749999999998,
+    9.956666666666667,
+    4.000638888888888,
+    9.659805555555556
+   ],
+   "p_holm": 0.005636776578268443,
+   "verdict": "low clip better"
+  },
+  {
+   "table": "T_heldout",
+   "label": "Unseen",
+   "mean": 1.9497222222222224,
+   "half": 1.058679355144185,
+   "p": 0.005173518450385939,
+   "seeds": [
+    2.386777777777778,
+    3.2255000000000003,
+    2.118055555555556,
+    2.4797499999999997,
+    0.9053611111111115,
+    0.5828888888888892
+   ],
+   "p_holm": 0.010347036900771878,
+   "verdict": "low clip better"
+  }
+ ],
+ "cells": [
+  {
+   "arch": "base_cc",
+   "table": "T_clean_rs",
+   "label": "Matched",
+   "mean": -2.2095694444444445,
+   "half": 5.832058274780773,
+   "p": 0.3747604935310924,
+   "seeds": [
+    -6.4544999999999995,
+    -5.320749999999999,
+    2.8349166666666648,
+    -4.830833333333334,
+    6.667249999999999,
+    -6.153499999999999
+   ],
+   "p_holm": 1.0,
+   "verdict": "unresolved"
+  },
+  {
+   "arch": "slot_pool",
+   "table": "T_clean_rs",
+   "label": "Matched",
+   "mean": 5.788944444444444,
+   "half": 2.7667787765124783,
+   "p": 0.0029919990646478656,
+   "seeds": [
+    3.9499999999999993,
+    8.487749999999998,
+    4.867750000000001,
+    4.561999999999998,
+    3.200916666666668,
+    9.66525
+   ],
+   "p_holm": 0.02692799158183079,
+   "verdict": "low clip better"
+  },
+  {
+   "arch": "m2_pool",
+   "table": "T_clean_rs",
+   "label": "Matched",
+   "mean": -5.25175,
+   "half": 3.909093300716404,
+   "p": 0.018158016688717638,
+   "seeds": [
+    -9.344999999999999,
+    -6.172499999999999,
+    -1.9820000000000029,
+    0.4812499999999993,
+    -6.901499999999999,
+    -7.59075
+   ],
+   "p_holm": 0.12710611682102346,
+   "verdict": "unresolved"
+  },
+  {
+   "arch": "base_cc",
+   "table": "T_eval",
+   "label": "Legacy",
+   "mean": 8.845708333333333,
+   "half": 8.303421746599257,
+   "p": 0.040845016299742576,
+   "seeds": [
+    18.450833333333335,
+    -1.0573333333333341,
+    16.214333333333332,
+    5.605416666666666,
+    1.907666666666667,
+    11.953333333333333
+   ],
+   "p_holm": 0.20422508149871288,
+   "verdict": "unresolved"
+  },
+  {
+   "arch": "slot_pool",
+   "table": "T_eval",
+   "label": "Legacy",
+   "mean": 8.268652777777776,
+   "half": 6.217238227730681,
+   "p": 0.018852136322642155,
+   "seeds": [
+    3.0593333333333312,
+    12.947,
+    0.21008333333332985,
+    14.172083333333337,
+    6.2197499999999994,
+    13.003666666666666
+   ],
+   "p_holm": 0.12710611682102346,
+   "verdict": "unresolved"
+  },
+  {
+   "arch": "m2_pool",
+   "table": "T_eval",
+   "label": "Legacy",
+   "mean": 3.8808749999999996,
+   "half": 4.224734105638202,
+   "p": 0.06461123219894382,
+   "seeds": [
+    5.94825,
+    0.8417499999999993,
+    -1.4941666666666666,
+    10.0925,
+    3.8744999999999985,
+    4.0224166666666665
+   ],
+   "p_holm": 0.2584449287957753,
+   "verdict": "unresolved"
+  },
+  {
+   "arch": "base_cc",
+   "table": "T_heldout",
+   "label": "Unseen",
+   "mean": 0.6596944444444445,
+   "half": 2.393550181034501,
+   "p": 0.5102316940711928,
+   "seeds": [
+    -0.4064166666666664,
+    4.742166666666666,
+    0.8868333333333327,
+    -2.1362499999999995,
+    0.7746666666666666,
+    0.09716666666666729
+   ],
+   "p_holm": 1.0,
+   "verdict": "unresolved"
+  },
+  {
+   "arch": "slot_pool",
+   "table": "T_heldout",
+   "label": "Unseen",
+   "mean": 0.7664027777777779,
+   "half": 3.5380645752338635,
+   "p": 0.6015888823719805,
+   "seeds": [
+    5.621833333333333,
+    1.6420000000000003,
+    -1.0938333333333325,
+    2.7110833333333324,
+    -4.180833333333333,
+    -0.10183333333333344
+   ],
+   "p_holm": 1.0,
+   "verdict": "unresolved"
+  },
+  {
+   "arch": "m2_pool",
+   "table": "T_heldout",
+   "label": "Unseen",
+   "mean": 4.423069444444445,
+   "half": 2.4823199964494753,
+   "p": 0.005941615911316145,
+   "seeds": [
+    1.9449166666666668,
+    3.2923333333333336,
+    6.561166666666667,
+    6.864416666666667,
+    6.122250000000001,
+    1.7533333333333339
+   ],
+   "p_holm": 0.04753292729052916,
+   "verdict": "low clip better"
+  }
+ ],
+ "interaction": [
+  {
+   "table": "T_clean_rs",
+   "label": "Matched",
+   "contrast": "slot_pool - base_cc",
+   "mean": 7.99851388888889,
+   "half": 7.708385011894617,
+   "p": 0.044467424432890534,
+   "seeds": [
+    10.404499999999999,
+    13.808499999999999,
+    2.032833333333336,
+    9.392833333333332,
+    -3.4663333333333313,
+    15.81875
+   ]
+  },
+  {
+   "table": "T_clean_rs",
+   "label": "Matched",
+   "contrast": "m2_pool - base_cc",
+   "mean": -3.0421805555555554,
+   "half": 6.4897403287022595,
+   "p": 0.28204816410494093,
+   "seeds": [
+    -2.8904999999999994,
+    -0.85175,
+    -4.816916666666668,
+    5.312083333333334,
+    -13.568749999999998,
+    -1.4372500000000006
+   ]
+  },
+  {
+   "table": "T_eval",
+   "label": "Legacy",
+   "contrast": "slot_pool - base_cc",
+   "mean": -0.5770555555555564,
+   "half": 13.111618762991368,
+   "p": 0.9143125656250498,
+   "seeds": [
+    -15.391500000000004,
+    14.004333333333333,
+    -16.004250000000003,
+    8.56666666666667,
+    4.312083333333332,
+    1.0503333333333327
+   ]
+  },
+  {
+   "table": "T_eval",
+   "label": "Legacy",
+   "contrast": "m2_pool - base_cc",
+   "mean": -4.964833333333334,
+   "half": 9.533713234063624,
+   "p": 0.2382511199291576,
+   "seeds": [
+    -12.502583333333336,
+    1.8990833333333335,
+    -17.7085,
+    4.4870833333333335,
+    1.9668333333333314,
+    -7.930916666666667
+   ]
+  },
+  {
+   "table": "T_heldout",
+   "label": "Unseen",
+   "contrast": "slot_pool - base_cc",
+   "mean": 0.10670833333333334,
+   "half": 4.644404902779925,
+   "p": 0.9551841888705407,
+   "seeds": [
+    6.02825,
+    -3.1001666666666656,
+    -1.9806666666666652,
+    4.8473333333333315,
+    -4.9555,
+    -0.19900000000000073
+   ]
+  },
+  {
+   "table": "T_heldout",
+   "label": "Unseen",
+   "contrast": "m2_pool - base_cc",
+   "mean": 3.7633750000000004,
+   "half": 3.8479900721414055,
+   "p": 0.05353519413615082,
+   "seeds": [
+    2.3513333333333333,
+    -1.4498333333333324,
+    5.674333333333334,
+    9.000666666666667,
+    5.3475833333333345,
+    1.6561666666666666
+   ]
+  }
+ ],
+ "levels": [
+  {
+   "arch": "base_cc",
+   "clip": 0.2,
+   "table": "T_clean_rs",
+   "label": "Matched",
+   "mean": 9.947569444444445,
+   "half": 3.4490805714564496,
+   "p": 0.0007024474261339009,
+   "seeds": [
+    10.7105,
+    8.92175,
+    8.210333333333335,
+    14.783083333333334,
+    5.218,
+    11.84175
+   ]
+  },
+  {
+   "arch": "base_cc",
+   "clip": 0.0125,
+   "table": "T_clean_rs",
+   "label": "Matched",
+   "mean": 7.7379999999999995,
+   "half": 3.8272814874956445,
+   "p": 0.0034726764025078127,
+   "seeds": [
+    4.256,
+    3.601,
+    11.04525,
+    9.95225,
+    11.88525,
+    5.68825
+   ]
+  },
+  {
+   "arch": "slot_pool",
+   "clip": 0.2,
+   "table": "T_clean_rs",
+   "label": "Matched",
+   "mean": 20.26538888888889,
+   "half": 3.289308653310856,
+   "p": 1.8246217094786132e-05,
+   "seeds": [
+    19.639,
+    18.31875,
+    22.122,
+    22.48825,
+    23.71933333333333,
+    15.305
+   ]
+  },
+  {
+   "arch": "slot_pool",
+   "clip": 0.0125,
+   "table": "T_clean_rs",
+   "label": "Matched",
+   "mean": 26.054333333333332,
+   "half": 1.5163470756491573,
+   "p": 1.1220321138871725e-07,
+   "seeds": [
+    23.589,
+    26.8065,
+    26.98975,
+    27.05025,
+    26.92025,
+    24.97025
+   ]
+  },
+  {
+   "arch": "m2_pool",
+   "clip": 0.2,
+   "table": "T_clean_rs",
+   "label": "Matched",
+   "mean": 30.869666666666664,
+   "half": 2.5907200363305845,
+   "p": 6.95489828617113e-07,
+   "seeds": [
+    31.3215,
+    32.06825,
+    28.28675,
+    27.51225,
+    32.09925,
+    33.93
+   ]
+  },
+  {
+   "arch": "m2_pool",
+   "clip": 0.0125,
+   "table": "T_clean_rs",
+   "label": "Matched",
+   "mean": 25.61791666666667,
+   "half": 2.1070232417273456,
+   "p": 6.290291457711206e-07,
+   "seeds": [
+    21.9765,
+    25.89575,
+    26.30475,
+    27.9935,
+    25.19775,
+    26.33925
+   ]
+  },
+  {
+   "arch": "base_cc",
+   "clip": 0.2,
+   "table": "T_eval",
+   "label": "Legacy",
+   "mean": -2.4557499999999997,
+   "half": 7.767620448819119,
+   "p": 0.453265825717322,
+   "seeds": [
+    -12.1455,
+    5.359416666666667,
+    -10.51025,
+    3.2855,
+    2.1144166666666666,
+    -2.8380833333333335
+   ]
+  },
+  {
+   "arch": "base_cc",
+   "clip": 0.0125,
+   "table": "T_eval",
+   "label": "Legacy",
+   "mean": 6.3899583333333325,
+   "half": 2.3055839251974124,
+   "p": 0.0008446335291514284,
+   "seeds": [
+    6.3053333333333335,
+    4.302083333333333,
+    5.704083333333333,
+    8.890916666666666,
+    4.022083333333334,
+    9.11525
+   ]
+  },
+  {
+   "arch": "slot_pool",
+   "clip": 0.2,
+   "table": "T_eval",
+   "label": "Legacy",
+   "mean": 8.262875,
+   "half": 6.041721002078796,
+   "p": 0.016987990313169554,
+   "seeds": [
+    11.042833333333334,
+    5.763083333333333,
+    16.43625,
+    3.455333333333333,
+    11.69,
+    1.18975
+   ]
+  },
+  {
+   "arch": "slot_pool",
+   "clip": 0.0125,
+   "table": "T_eval",
+   "label": "Legacy",
+   "mean": 16.53152777777778,
+   "half": 2.0583159323618183,
+   "p": 4.9310254967016576e-06,
+   "seeds": [
+    14.102166666666665,
+    18.710083333333333,
+    16.64633333333333,
+    17.62741666666667,
+    17.90975,
+    14.193416666666666
+   ]
+  },
+  {
+   "arch": "m2_pool",
+   "clip": 0.2,
+   "table": "T_eval",
+   "label": "Legacy",
+   "mean": 6.723444444444444,
+   "half": 3.2603527267438466,
+   "p": 0.0031871539774698254,
+   "seeds": [
+    4.1338333333333335,
+    10.390666666666666,
+    10.52525,
+    3.5146666666666664,
+    4.902166666666667,
+    6.874083333333333
+   ]
+  },
+  {
+   "arch": "m2_pool",
+   "clip": 0.0125,
+   "table": "T_eval",
+   "label": "Legacy",
+   "mean": 10.604319444444444,
+   "half": 1.8530879192395928,
+   "p": 2.621801403857038e-05,
+   "seeds": [
+    10.082083333333333,
+    11.232416666666666,
+    9.031083333333333,
+    13.607166666666666,
+    8.776666666666666,
+    10.8965
+   ]
+  },
+  {
+   "arch": "base_cc",
+   "clip": 0.2,
+   "table": "T_heldout",
+   "label": "Unseen",
+   "mean": 3.5895833333333336,
+   "half": 0.8919375633028029,
+   "p": 0.0001451227963829016,
+   "seeds": [
+    3.693,
+    2.82175,
+    4.100666666666667,
+    4.134083333333333,
+    2.304,
+    4.484
+   ]
+  },
+  {
+   "arch": "base_cc",
+   "clip": 0.0125,
+   "table": "T_heldout",
+   "label": "Unseen",
+   "mean": 4.249277777777778,
+   "half": 2.0464937297716363,
+   "p": 0.003093439051138458,
+   "seeds": [
+    3.2865833333333336,
+    7.563916666666667,
+    4.9875,
+    1.9978333333333333,
+    3.0786666666666664,
+    4.581166666666667
+   ]
+  },
+  {
+   "arch": "slot_pool",
+   "clip": 0.2,
+   "table": "T_heldout",
+   "label": "Unseen",
+   "mean": 4.381194444444445,
+   "half": 2.8028451141644837,
+   "p": 0.010132898969664628,
+   "seeds": [
+    -0.24858333333333338,
+    4.95125,
+    6.05075,
+    2.99325,
+    7.281166666666667,
+    5.259333333333333
+   ]
+  },
+  {
+   "arch": "slot_pool",
+   "clip": 0.0125,
+   "table": "T_heldout",
+   "label": "Unseen",
+   "mean": 5.147597222222222,
+   "half": 1.2130591578184151,
+   "p": 0.00011242460697402645,
+   "seeds": [
+    5.37325,
+    6.59325,
+    4.956916666666667,
+    5.704333333333333,
+    3.1003333333333334,
+    5.1575
+   ]
+  },
+  {
+   "arch": "m2_pool",
+   "clip": 0.2,
+   "table": "T_heldout",
+   "label": "Unseen",
+   "mean": 2.4214166666666666,
+   "half": 2.2877687426471174,
+   "p": 0.041715552330291894,
+   "seeds": [
+    2.76825,
+    4.999083333333333,
+    1.3914166666666667,
+    -1.08675,
+    2.1513333333333335,
+    4.305166666666667
+   ]
+  },
+  {
+   "arch": "m2_pool",
+   "clip": 0.0125,
+   "table": "T_heldout",
+   "label": "Unseen",
+   "mean": 6.844486111111112,
+   "half": 1.602993712456581,
+   "p": 0.0001091166752577033,
+   "seeds": [
+    4.713166666666667,
+    8.291416666666667,
+    7.952583333333333,
+    5.777666666666667,
+    8.273583333333335,
+    6.0585
+   ]
+  }
+ ],
+ "hardware": {
+  "base_cc_c0p0125_s501": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 2.4634
+   },
+   "eval": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 2.0224
+   }
+  },
+  "base_cc_c0p0125_s502": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 2.464
+   },
+   "eval": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 2.0397
+   }
+  },
+  "base_cc_c0p0125_s505": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 2.4608
+   },
+   "eval": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 2.0223
+   }
+  },
+  "base_cc_c0p2_s501": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 2.4543
+   },
+   "eval": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 2.0086
+   }
+  },
+  "base_cc_c0p2_s502": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 2.4426
+   },
+   "eval": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 1.9286
+   }
+  },
+  "base_cc_c0p2_s505": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 2.4506
+   },
+   "eval": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 1.999
+   }
+  },
+  "base_cc_c0p0125_s503": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 2.5661
+   },
+   "eval": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 2.134
+   }
+  },
+  "base_cc_c0p0125_s504": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 2.5668
+   },
+   "eval": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 2.2035
+   }
+  },
+  "base_cc_c0p0125_s506": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 2.6032
+   },
+   "eval": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 2.1931
+   }
+  },
+  "base_cc_c0p2_s503": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 2.5618
+   },
+   "eval": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 2.1931
+   }
+  },
+  "base_cc_c0p2_s504": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 2.5733
+   },
+   "eval": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 2.1762
+   }
+  },
+  "base_cc_c0p2_s506": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 2.5563
+   },
+   "eval": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 2.0373
+   }
+  },
+  "m2_pool_c0p0125_s501": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 3.4821
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.5176
+   }
+  },
+  "m2_pool_c0p0125_s502": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 3.4989
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.5022
+   }
+  },
+  "m2_pool_c0p0125_s503": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 4.3874
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.5502
+   }
+  },
+  "m2_pool_c0p0125_s504": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 4.3444
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.6355
+   }
+  },
+  "m2_pool_c0p0125_s505": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 3.5222
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.4356
+   }
+  },
+  "m2_pool_c0p0125_s506": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 4.4801
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.7043
+   }
+  },
+  "m2_pool_c0p2_s501": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 3.4673
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.5316
+   }
+  },
+  "m2_pool_c0p2_s502": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 3.4866
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.5286
+   }
+  },
+  "m2_pool_c0p2_s503": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 4.2675
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.4968
+   }
+  },
+  "m2_pool_c0p2_s504": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 4.2536
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.6191
+   }
+  },
+  "m2_pool_c0p2_s505": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 3.4837
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.4197
+   }
+  },
+  "m2_pool_c0p2_s506": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 4.3397
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.6833
+   }
+  },
+  "slot_pool_c0p0125_s501": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 3.3137
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.3379
+   }
+  },
+  "slot_pool_c0p0125_s502": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 3.2921
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.3077
+   }
+  },
+  "slot_pool_c0p0125_s503": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 4.0817
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.5335
+   }
+  },
+  "slot_pool_c0p0125_s504": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 4.1755
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.3286
+   }
+  },
+  "slot_pool_c0p0125_s505": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 3.3406
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.3147
+   }
+  },
+  "slot_pool_c0p0125_s506": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 4.1165
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.3434
+   }
+  },
+  "slot_pool_c0p2_s501": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 3.2866
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.354
+   }
+  },
+  "slot_pool_c0p2_s502": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 3.2672
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.3224
+   }
+  },
+  "slot_pool_c0p2_s503": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 4.0979
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.5266
+   }
+  },
+  "slot_pool_c0p2_s504": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 4.1286
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.3229
+   }
+  },
+  "slot_pool_c0p2_s505": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "4a6255399edd",
+    "hours": 3.2794
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.2964
+   }
+  },
+  "slot_pool_c0p2_s506": {
+   "train": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpus": 1,
+    "host": "3b39ec22963e",
+    "hours": 4.1013
+   },
+   "eval": {
+    "gpu": "cpu",
+    "gpus": 1,
+    "host": "bm-140b9zk",
+    "hours": 0.3788
+   }
+  }
+ },
+ "evaluator": "43175fa7141188d4ee3894215cdc089af9e4ff247101d5b9c2148f25ec4ed6e5",
+ "primary": {
+  "Matched": -0.5574583333333336,
+  "Legacy": 6.998412037037036,
+  "Unseen": 1.9497222222222224
+ }
+}
