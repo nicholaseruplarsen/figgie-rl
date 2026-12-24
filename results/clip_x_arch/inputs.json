@@ -1,0 +1,6 @@
+{
+ "checkpoints/t5894/bc_h512_tclean.pt": "7e568c7f24e87f9c08dcce1069b98583183737a6ded7c8dc810bbf67dbf1f17b",
+ "checkpoints/ppo_v2.pt": "edf5e8fb32dc4b61d2700f3c6cce5030c3facdeedfa3c90a93f64368b066f8c4",
+ "results/t5894/pool_enc/encoders/pool_quotes_trades.pt": "24999df8019a99a3af3ae3e84deaa1a190843fc453e1f96c96a0c4ee161d6639",
+ "results/figment_evolved_params.json": "be961794ec5d6b25e621ae8a854d1824cab0060fda479174996e6fce1bae8e49"
+}
