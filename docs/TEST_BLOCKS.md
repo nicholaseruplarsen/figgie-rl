@@ -36,8 +36,10 @@ look. Training and recording deals are listed because they must not be reused as
 | 2200000 | 2299999 | vs FV + Bayes + MM | 760701-760725 | T-7607 | not opened | reserved |
 | 2410000 | 2489999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7766 | not opened | reserved |
 | 2500000 | 2539999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7766 | 2026-12-22 (training curves, KL bank, placebo gate, smoke) | development |
-| 2610000 | 2689999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7768 | not opened | reserved |
-| 2700000 | 2739999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7768 | 2026-12-22 (world-model accuracy check, smoke) | development |
+| 2610000 | 2689999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7768 | 2026-12-22 | opened |
+| 2690000 | 2699999 | T_clean_rs, T_eval, T_heldout | 401-402 | T-7767 | 2026-12-22 (profit curve, smoke) | development |
+| 2700000 | 2739999 | T_clean_rs, T_eval, T_heldout | 301-308, 401-402 | T-7767, T-7768 | 2026-12-22 (world-model accuracy check, smoke, T-7767 KL bank) | development |
+| 2810000 | 2889999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7799 | 2026-12-24 | opened |
 | 3000000 | 3059999 | T_clean_rs, T_eval, T_heldout | 501-506 | T-7798 | 2026-12-24 | opened |
 
 T-7585 covers its main analysis and C1, the FairValue comparison sealed in `results/t7585/C1_PREREG.md`.
@@ -50,3 +52,7 @@ Its test block has 1000 deals per seed on T_clean_rs and T_eval, and 4000 on T_h
 
 T-7768 draws its learning curves and its KL state bank on the T-7766 development deals 2,500,000 to 2,510,031. On T_heldout both studies
 play 4000 deals per seed, on the other tables 1000.
+
+T-7767 and T-7768 reserved overlapping blocks on parallel branches. T-7767's test deals, 2,610,000 to 2,610,999 and 2,620,000 to 2,620,999,
+are also the test deals of T-7768 seeds 301 and 302, which was scored first (2026-12-22, 22:38 UTC). The block is therefore T-7768's in the
+table, and by the rule above the T-7767 results on it are exploratory. The two studies are not independent evidence.

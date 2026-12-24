@@ -49,7 +49,7 @@ def money(m, h):
     return f"{'+' if m >= 0 else '−'}\\${abs(m):.2f} ± {h:.2f}"
 
 
-X0, SCALE, LO, HI, VAL = 232.0, 15.6, -4, 22, 769.0
+X0, SCALE, LO, HI, VAL = 137.0, 5.45, -4, 22, 372.0
 ACCENT_ROW = "m2_pool"
 
 
@@ -64,7 +64,7 @@ def grid(top, bottom, ticks=True):
         out.append(f"\\draw[{style}] ({sx(v):.2f},{top:.2f}) -- ({sx(v):.2f},{bottom:.2f});")
         if not ticks:
             continue
-        label = "same profit" if v == 0 else f"+\\${v}"
+        label = "\\$0" if v == 0 else f"+\\${v}"
         out.append(f"\\node[tick] at ({sx(v):.2f},{bottom - 3:.2f}) {{{label}}};")
     return out
 
@@ -73,23 +73,23 @@ def row(y, arm, name, stat):
     (m, h), c = stat, "Accent" if arm == ACCENT_ROW else "Ink"
     return [f"\\node[rowlabel, text={c}] at (0,{y:.2f}) {{{name}}};",
             f"\\draw[ci, draw={c}] ({sx(m - h):.2f},{y:.2f}) -- ({sx(m + h):.2f},{y:.2f});",
-            f"\\fill[{c}] ({sx(m):.2f},{y:.2f}) circle (6.2);",
+            f"\\fill[{c}] ({sx(m):.2f},{y:.2f}) circle (5.4);",
             f"\\node[value, text={c}] at ({VAL},{y:.2f}) {{{money(m, h)}}};"]
 
 
 def chart_familiar(stats):
-    rows, step = ["m2_pool", "slot_pool", "raw_exog_pool", "raw_bneck16_pool"], 27
-    out = grid(17, -step * 3 - 17)
+    rows, step = ["m2_pool", "slot_pool", "raw_exog_pool", "raw_bneck16_pool"], 47
+    out = grid(20, -step * 3 - 20)
     for i, a in enumerate(rows):
         out += row(-step * i, a, ARMS[a], stats["familiar", a])
     return "\n".join(out) + "\n"
 
 
 def chart_new(stats):
-    rows, step = ["m2_pool", "slot_pool", "raw_exog_pool", "raw_bneck16_pool"], 21
-    groups = [("new_A", "Table A, where Fair Value and Market Maker are new"),
-              ("new_B", "Table B, where Pot Market Maker and The Hoarder are new")]
-    gap, out = step * 3 + 50, []
+    rows, step = ["m2_pool", "slot_pool", "raw_exog_pool", "raw_bneck16_pool"], 20
+    groups = [("new_A", "Table A: Fair Value and Market Maker are new"),
+              ("new_B", "Table B: Pot Market Maker, The Hoarder new")]
+    gap, out = step * 3 + 46, []
     for g, (key, title) in enumerate(groups):
         top = -gap * g
         out += grid(top - 10, top - 24 - step * 3 - 12, ticks=g == 1)

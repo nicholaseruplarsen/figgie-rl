@@ -1,0 +1,48 @@
+{
+ "level": 0.9,
+ "sealed_after": "interim at 3000 scored, nothing past update 3000 read",
+ "gain_units": "$ per game, seed mean of profit at 6000 minus profit at 3000 updates",
+ "gain": {
+  "oracle_Matched": {
+   "lo": -2,
+   "median": 7,
+   "hi": 17
+  },
+  "oracle_Legacy": {
+   "lo": -7,
+   "median": 4,
+   "hi": 15
+  },
+  "oracle_Unseen": {
+   "lo": -8,
+   "median": 7,
+   "hi": 22
+  }
+ },
+ "log10_kl": {
+  "base_cc": {
+   "lo": -0.266,
+   "median": -0.106,
+   "hi": 0.054,
+   "half_of_interim": -0.377
+  },
+  "slot_pool": {
+   "lo": -0.261,
+   "median": -0.101,
+   "hi": 0.059,
+   "half_of_interim": -0.372
+  },
+  "m2_pool": {
+   "lo": 0.12,
+   "median": 0.28,
+   "hi": 0.44,
+   "half_of_interim": 0.009
+  },
+  "oracle": {
+   "lo": -0.288,
+   "median": -0.128,
+   "hi": 0.032,
+   "half_of_interim": -0.399
+  }
+ }
+}

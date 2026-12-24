@@ -48,6 +48,19 @@ each file's sha256. The raw files (80 MB, git-ignored) are not in any branch. Th
 
 "At most" covers the three learned beliefs tried on this table: 0.84 ± 0.52, 1.12 ± 0.25 and 1.15 ± 0.40.
 
+## Follow-up section
+
+| Number | Source | Seeds | Interval |
+|---|---|---|---|
+| +5.18 [3.97, 6.39] low over standard clip | `results/t7607/scores.json`, `scores.A.primary` | 5 per value, 4,000 deals | 95% |
+| 257 search trials | `assignments/final/figures/hyperparam_trials.csv`, sweep and replication rows | | |
+| +2.27, +6.61 (inside the Fair Value figure) | `results/t7585/c1_score.json` | 301–308, 4,000 deals | 95% t over seeds |
+| cue recall (inside the same figure) | `results/cue_recall_v2/probe.json` | 3 | none |
+| +4.28 [0.82, 7.75] gated head, matched | `results/t7766/summary.json`, `primary.P1` | 301–308 | 95% t |
+| 6.94 [3.51, 10.38] loss, legacy | `results/t7766/summary.json`, `primary.P2` | 301–308 | 95% t |
+| 1 of 12 runs | `results/t7768/summary.json`, `manipulation.rows`, obs skill above 0.05 | | |
+| 3,000 updates, oracle gains on all three tables | commit 4411044 `results/t7767/interim.json` (private remote), `primary` | 2 | 95% |
+
 ## Setup facts
 
 | Fact | Source |
@@ -67,3 +80,17 @@ each file's sha256. The raw files (80 MB, git-ignored) are not in any branch. Th
   Valuation Slots keep their gain there, so the poster shows both tables.
 - 0.84 ± 0.52 is not the best learned belief on this rule. 1.15 ± 0.40 is.
 - Cut from v4: Hanabi, the cross-game sweep, the scaling law, "360 runs" and the compute cost.
+
+## HTML poster (`poster.html`, `build_poster_html.py`)
+
+The build reads these raw files, draws the charts from them, and stops if a number in the running text differs.
+
+| Panel | Source |
+|---|---|
+| Benchmark | `results/t5894/confirm_optA/*/result.json`, paired per seed, averaged over both widths |
+| Fixed rule and cue recall | `results/t7585/c1_score.json` (Slots gain is C1a + C1d), `results/cue_recall_v2/probe.json` (`mingru@239`, 3 seeds) |
+| Clip | `results/t7607/scores.json`, `scores.A` |
+| Longer training | `results/t7767/final.json`, 2 seeds, exploratory. The Unseen drops have intervals that include zero. |
+| Diverse opponents | `results/t7799/score.json`, `contrasts` |
+| Two fixes | `results/t7766/summary.json`, `results/t7768/summary.json` |
+| Clip × interface | T-7798, pending. The slot is marked in `poster.html`. |
