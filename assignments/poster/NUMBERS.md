@@ -80,3 +80,17 @@ each file's sha256. The raw files (80 MB, git-ignored) are not in any branch. Th
   Valuation Slots keep their gain there, so the poster shows both tables.
 - 0.84 ± 0.52 is not the best learned belief on this rule. 1.15 ± 0.40 is.
 - Cut from v4: Hanabi, the cross-game sweep, the scaling law, "360 runs" and the compute cost.
+
+## HTML poster (`poster.html`, `build_poster_html.py`)
+
+The build reads these raw files, draws the charts from them, and stops if a number in the running text differs.
+
+| Panel | Source |
+|---|---|
+| Benchmark | `results/t5894/confirm_optA/*/result.json`, paired per seed, averaged over both widths |
+| Fixed rule and cue recall | `results/t7585/c1_score.json` (Slots gain is C1a + C1d), `results/cue_recall_v2/probe.json` (`mingru@239`, 3 seeds) |
+| Clip | `results/t7607/scores.json`, `scores.A` |
+| Longer training | `results/t7767/final.json`, 2 seeds, exploratory. The Unseen drops have intervals that include zero. |
+| Diverse opponents | `results/t7799/score.json`, `contrasts` |
+| Two fixes | `results/t7766/summary.json`, `results/t7768/summary.json` |
+| Clip × interface | T-7798, pending. The slot is marked in `poster.html`. |
