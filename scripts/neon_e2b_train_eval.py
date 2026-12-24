@@ -102,8 +102,9 @@ def save_full_checkpoint(
             np_rng=np.random.get_state(),
             torch_rng=torch.get_rng_state(),
         ),
-        path,
+        f"{path}.tmp",
     )
+    os.replace(f"{path}.tmp", path)         # a kill during the write must not lose the run
 
 
 def train_arm_seed(
@@ -142,6 +143,7 @@ def train_arm_seed(
     rs_name: str | None = None,
     heur: str | None = None,
     on_update=None,         # T-7766: called as on_update(net, update, row) at update 0 and after every update
+    fresh_on_resume: bool = False,  # T-7767: a resumed run draws new deals and action noise instead of replaying its first ones
     aux=None,               # T-7768: figgie.rl.world_model.AuxLoss, an extra loss on the unrolled policy state
 ) -> dict:
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -192,6 +194,13 @@ def train_arm_seed(
         torch.set_rng_state(ck["torch_rng"])
         print(f"  [resume] {arm} s={seed} restored FULL state (opt+pool={len(pool.members)}+RNG) at upd={first}", flush=True)
 
+    env_seed = seed
+    if fresh_on_resume and resumed:
+        env_seed = seed + 10_000 * resumed_count
+        torch.cuda.manual_seed_all(env_seed)
+        if dev.type == "cpu":
+            torch.manual_seed(env_seed)
+
     rs = _init_rsrun(
         track,
         rs_name or f"e2b-{arm}-s{seed}",
@@ -208,7 +217,7 @@ def train_arm_seed(
     venv = VecEnv(
         envs,
         procs,
-        seed,
+        env_seed,
         dict(beta=beta, gamma=gamma, lift_alpha=lift_alpha, flow=flow_spec),
         dict(p_sp=p_sp, net_config=net.config, heur=heur),
         start="spawn",
