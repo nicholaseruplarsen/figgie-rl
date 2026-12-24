@@ -3,6 +3,7 @@
 Deals and turn order are read off the recorded rows themselves (each seat's first look shows its starting hand, and
 `seat` is the order), so the check does not depend on either runner's random stream.
 """
+import os
 import random
 
 import numpy as np
@@ -15,6 +16,7 @@ torch = pytest.importorskip("torch")
 
 from figgie.selfplay.c_torch import Policy, Rollout  # noqa: E402
 
+DEVICE = os.environ.get("FIGGIE_DEVICE", "cpu")          # "cuda" exercises the pinned-memory overlap path
 SHAPING = (0.5, 0.995, 0.0, 0.1)
 ENVS, STEPS, CHUNK = 2, 1100, 110          # a game is 960 rows, so every env crosses a restart, in several collects
 
@@ -55,8 +57,8 @@ def replay(d, tol):
 
 def run_torch(policy):
     torch.manual_seed(3)
-    r = Rollout(policy, ENVS, CHUNK, device="cpu", seed=11)
-    chunks = [{k: v.numpy().copy() for k, v in r.collect().items()} for _ in range(STEPS // CHUNK)]
+    r = Rollout(policy, ENVS, CHUNK, device=DEVICE, seed=11)
+    chunks = [{k: v.cpu().numpy().copy() for k, v in r.collect().items()} for _ in range(STEPS // CHUNK)]
     return {k: np.concatenate([c[k] for c in chunks]) for k in chunks[0]}
 
 
@@ -95,5 +97,6 @@ def test_runner_matches_the_reference_rules(run, tol):
     torch.manual_seed(0)
     policy = Policy()
     d = run(policy)
+    policy.cpu()
     replay(d, tol)
     check_recurrence(policy, d)
