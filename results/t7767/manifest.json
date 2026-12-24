@@ -1,0 +1,16 @@
+{
+ "files": {
+  "checkpoints/t5894/bc_h512_tclean.pt": {
+   "sha256": "7e568c7f24e87f9c08dcce1069b98583183737a6ded7c8dc810bbf67dbf1f17b",
+   "bytes": 8064893
+  },
+  "results/t5894/pool_enc/encoders/pool_quotes_trades.pt": {
+   "sha256": "24999df8019a99a3af3ae3e84deaa1a190843fc453e1f96c96a0c4ee161d6639",
+   "bytes": 336679
+  },
+  "checkpoints/ppo_v2.pt": {
+   "sha256": "edf5e8fb32dc4b61d2700f3c6cce5030c3facdeedfa3c90a93f64368b066f8c4",
+   "bytes": 635291
+  }
+ }
+}
