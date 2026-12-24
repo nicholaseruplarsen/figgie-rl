@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The belief-to-action gap in Figgie</title>
+<style>
+@font-face { font-family: "Deck Sans"; font-weight: 400; src: url("{{font.400}}") format("woff2"); }
+@font-face { font-family: "Deck Sans"; font-weight: 600; src: url("{{font.600}}") format("woff2"); }
+:root {
+  --desk: #efebe5; --paper: #fff; --ink: #211d1a; --soft: #4a443f; --muted: #6b635c; --rule: #ddd6cd; --wash: #f6f2ec;
+  --accent: #660874; --s: 1;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--desk); }
+body { font: 400 22px/32px "Deck Sans", "Source Sans 3", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, b, th { font-weight: 600; }
+
+/* Canvas: always laid out at 1280 by 720, then scaled as one piece. */
+main { display: grid; justify-content: center; gap: 32px; padding: 32px 0 104px; }
+.frame { width: calc(1280px * var(--s)); height: calc(720px * var(--s)); scroll-margin: 32px; box-shadow: 0 0 0 1px rgb(33 29 26 / .08); }
+.slide { position: relative; width: 1280px; height: 720px; overflow: hidden; padding: 48px 64px 0; background: var(--paper); transform: scale(var(--s)); transform-origin: 0 0; font-variant-numeric: tabular-nums; }
+.slide > h2 { font-size: 38px; line-height: 44px; letter-spacing: -.01em; max-width: 1100px; text-wrap: balance; }
+.foot { position: absolute; left: 64px; right: 64px; bottom: 24px; display: flex; justify-content: space-between; font-size: 16px; line-height: 20px; color: var(--muted); }
+.slide img { display: block; }
+.note { font-size: 18px; line-height: 26px; color: var(--soft); }
+.big { font-size: 56px; line-height: 60px; font-weight: 600; letter-spacing: -.02em; color: var(--accent); }
+.ci { font-size: 18px; line-height: 24px; color: var(--muted); }
+.suit { fill: currentColor; flex: none; }
+.goal { color: var(--accent); }
+.nb { white-space: nowrap; }
+
+.chart text { font-family: inherit; fill: var(--ink); }
+.chart .tick { font-size: 16px; fill: var(--muted); }
+.chart .small { font-size: 14px; }
+.chart .row { font-size: 21px; }
+.chart .head { font-size: 24px; font-weight: 600; }
+.chart .val { font-size: 18px; font-weight: 600; }
+.chart .quiet { fill: var(--muted); font-weight: 400; }
+.chart .big { font-size: 24px; letter-spacing: 0; }
+.chart .grid { stroke: #ebe5dd; }
+.chart .val { paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+.chart .zero { stroke: var(--ink); stroke-width: 1.5; }
+
+table { border-collapse: collapse; }
+th, td { text-align: right; padding: 12px 0 12px 24px; border-bottom: 1px solid var(--rule); font-size: 20px; line-height: 28px; }
+th:first-child, td:first-child { text-align: left; padding-left: 0 !important; }
+table { width: 100%; }
+.ci, td span { white-space: nowrap; }
+thead th { color: var(--muted); font-weight: 400; font-size: 18px; line-height: 24px; padding-top: 0; vertical-align: bottom; }
+
+/* 1 title */
+#title { padding: 64px; }
+#title .org { display: flex; align-items: center; gap: 16px; font-size: 20px; line-height: 28px; color: var(--soft); }
+#title h1 { margin-top: 72px; width: 760px; font-size: 64px; line-height: 68px; letter-spacing: -.02em; }
+#title .thesis { margin-top: 28px; width: 680px; font-size: 26px; line-height: 38px; color: var(--soft); }
+#title .who { position: absolute; left: 64px; bottom: 60px; display: flex; gap: 48px; font-size: 22px; line-height: 30px; }
+#title .who span { display: block; font-size: 18px; line-height: 26px; color: var(--muted); }
+#title .hand { position: absolute; right: 64px; top: 176px; display: grid; grid-template-columns: 152px 152px; gap: 20px; }
+.card { height: 212px; border: 1.5px solid #cfc7bd; border-radius: 12px; display: grid; place-items: center; color: #b9b0a5; background: #fff; }
+.card.goal { border: 2.5px solid var(--accent); color: var(--accent); }
+
+/* 2 game */
+#game .cols { display: grid; grid-template-columns: 472px 600px; gap: 80px; margin-top: 44px; }
+.suits { display: grid; gap: 14px; margin: 20px 0 16px; }
+.suits div { display: grid; grid-template-columns: 32px 1fr; align-items: center; gap: 14px; color: var(--soft); }
+.suits span { display: flex; align-items: center; gap: 12px; font-size: 18px; }
+.suits i { height: 24px; background: #d5cdc3; }
+.suits .goal i { background: var(--accent); }
+.suits .goal, .suits .goal span { color: var(--accent); }
+#game .gap { position: absolute; left: 64px; right: 64px; bottom: 68px; border-top: 1.5px solid var(--ink); padding-top: 16px; font-size: 24px; line-height: 34px; }
+
+/* 3 interfaces */
+#interfaces .rows { margin-top: 28px; }
+#interfaces .r { display: grid; grid-template-columns: 252px 1fr; align-items: center; height: 124px; border-top: 1px solid var(--rule); }
+#interfaces .r:last-child { border-bottom: 1px solid var(--rule); }
+#interfaces h3 { font-size: 24px; line-height: 30px; }
+#interfaces h3 + p { font-size: 17px; line-height: 23px; color: var(--muted); margin-top: 4px; }
+.flow { display: grid; grid-template-columns: 352px 40px 144px 40px 1fr; align-items: center; font-size: 18px; line-height: 24px; }
+.box { min-height: 64px; display: grid; place-content: center; text-align: center; border: 1.5px solid #bdb4a9; padding: 6px 12px; }
+.box.b { border: 2px solid var(--accent); color: var(--accent); }
+.arr { height: 1.5px; background: var(--ink); margin: 0 6px; position: relative; }
+.arr::after { content: ""; position: absolute; right: 0; top: -4px; border: 4.5px solid transparent; border-left: 7px solid var(--ink); border-right: 0; }
+
+/* 4 ladder */
+#ladder .chart { margin-top: 24px; display: block; }
+#ladder .oracle { display: grid; grid-template-columns: 256px 316px 316px 264px; border-top: 1px solid var(--rule); margin-top: 12px; padding-top: 14px; font-size: 21px; white-space: nowrap; }
+#ladder .oracle b { color: #a84900; }
+#ladder .say { margin-top: 20px; }
+
+.two { display: grid; }
+#mech img { width: 1000px; margin: 20px auto 0; }
+#mech .two { grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 12px; }
+#clip .two { grid-template-columns: 680px 408px; gap: 64px; margin-top: 24px; }
+#clip img { width: 680px; }
+#clip .chart { margin: 20px 0 12px; display: block; }
+#sat .two { grid-template-columns: 588px 508px; gap: 56px; margin-top: 24px; }
+#sat img { width: 588px; }
+#sat .lead { display: flex; gap: 20px; align-items: center; margin-bottom: 24px; }
+#sat td, #sat th { padding-left: 14px; }
+#sat td { font-size: 19px; }
+#sat .loss { color: var(--accent); font-weight: 600; }
+.wide { grid-template-columns: 800px 296px; gap: 56px; margin-top: 32px; align-items: start; }
+.wide img { width: 800px; }
+.facts { display: grid; }
+.facts > div { padding: 16px 0; border-top: 1px solid var(--rule); }
+.facts > div:first-child { border-top: 0; padding-top: 0; }
+.facts b { display: block; font-size: 34px; line-height: 40px; letter-spacing: -.01em; }
+.facts .hit { color: var(--accent); }
+#fcp .two { grid-template-columns: 672px 424px; gap: 56px; margin-top: 24px; }
+#fcp img { width: 672px; }
+#fcp td, #fcp th { padding-left: 16px; }
+#fcp td span { display: block; font-size: 16px; line-height: 20px; color: var(--muted); }
+#fcp td:not(:first-child) { font-weight: 600; }
+#fcp td span { font-weight: 400; }
+
+/* 11 pending */
+#pending .two { grid-template-columns: 420px 1fr; gap: 80px; margin-top: 44px; }
+#pending dl { display: grid; gap: 20px; }
+#pending dt { font-size: 18px; line-height: 24px; color: var(--muted); }
+#pending dd { margin: 0; }
+#pending table { width: 100%; }
+#pending td { height: 88px; font-size: 22px; }
+.pending { color: var(--muted); border: 1.5px dashed #b0a69a; padding: 6px 16px; font-size: 18px; }
+
+/* 12 close */
+#close ol { list-style: none; padding: 0; margin-top: 28px; counter-reset: n; }
+#close li { counter-increment: n; display: grid; grid-template-columns: 56px 1fr; border-top: 1px solid var(--rule); padding: 26px 0; }
+#close li::before { content: counter(n); font-size: 34px; line-height: 38px; font-weight: 600; color: var(--accent); }
+#close li b { display: block; font-size: 27px; line-height: 36px; }
+#close li p { font-size: 20px; line-height: 28px; color: var(--soft); }
+
+/* Toolbar */
+.bar { position: fixed; z-index: 9; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--paper); border: 1px solid #cfc7bd; border-radius: 10px; box-shadow: 0 4px 16px rgb(33 29 26 / .1); font-size: 16px; line-height: 24px; white-space: nowrap; }
+.bar button, .bar a { font: inherit; color: var(--ink); background: none; border: 0; border-radius: 6px; padding: 8px 12px; min-height: 40px; min-width: 40px; text-decoration: none; cursor: pointer; display: grid; place-items: center; }
+.bar button:hover, .bar a:hover { background: var(--wash); }
+.bar button[aria-pressed=true] { background: var(--accent); color: #fff; }
+.bar :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bar hr { width: 1px; height: 24px; border: 0; background: var(--rule); margin: 0 4px; }
+.bar output { padding: 0 8px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.bar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 640px) { .bar .x { display: none; } .bar { font-size: 14px; gap: 0; } .bar button, .bar a { padding: 8px; } main { gap: 16px; padding-top: 16px; } }
+
+body.deck { overflow: hidden; }
+body.deck main { position: fixed; inset: 0 0 var(--barh, 72px); padding: 0; place-content: center; }
+body.deck .frame:not(.on) { display: none; }
+:fullscreen .bar { display: none; }
+body.capture .bar { display: none; }
+
+@page { size: 13.333in 7.5in; margin: 0; }
+@media print {
+  html, body { background: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .bar { display: none; }
+  body.deck { overflow: visible; }
+  main, body.deck main { display: block; position: static; padding: 0; }
+  .frame, body.deck .frame:not(.on) { display: block; width: 13.333in; height: 7.5in; overflow: hidden; box-shadow: none; break-inside: avoid; break-after: page; }
+  .frame:last-child { break-after: auto; }
+  .slide { transform: none; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<div class="frame"><section class="slide" id="title" data-notes="Hello, we are Nicholas and Adriaan. Our project asks a simple question: when an agent can infer something hidden, does it use it? We study this in Figgie, a card trading game where the hidden thing is one of four suits. The short answer is that a better way of feeding the belief into the policy pays against familiar opponents, and we could not detect a gain against mostly unseen ones.">
+  <div class="org"><img src="{{img.logo}}" width="56" height="57" alt="Tsinghua University seal"><div>Tsinghua University, Machine Learning (80245013)<br>2026–2027 course project</div></div>
+  <h1>When does RL use hidden information?</h1>
+  <p class="thesis">In Figgie, a better belief interface pays against familiar opponents, but the belief-to-action gap stays open against unseen ones.</p>
+  <div class="hand"><div class="card">{{spade.96}}</div><div class="card goal">{{club.96}}</div><div class="card">{{heart.96}}</div><div class="card">{{diamond.96}}</div></div>
+  <div class="who"><div><b>Nicholas Erup Larsen</b><span>2026400695</span></div><div><b>Adriaan Van der Berg</b><span>2026403362</span></div><div>IIIS, Tsinghua University<span>github.com/nicholaseruplarsen/figgie-rl</span></div></div>
+</section></div>
+
+<div class="frame"><section class="slide" id="game" data-notes="Figgie has four players and forty cards. One suit has twelve cards, one has eight and two have ten. The goal suit is the same-colour partner of the twelve-card suit, and nobody is told which it is. Each goal card pays ten dollars and the rest of the two hundred dollar pot goes to whoever holds the most. Your own hand identifies the goal suit about 39 percent of the time. Adding public order flow takes that to 54 percent by the end. So the information is there. The belief-to-action gap is the profit an agent leaves behind relative to one that is told the suit.">
+  <h2>Nobody is told the goal suit, but order flow helps reveal it</h2>
+  <div class="cols">
+    <div>
+      <p>Four players trade 40 cards for 240 ticks.<br>One of 12 possible decks:</p>
+      <div class="suits">
+        <div>{{spade.28}}<span><i style="width:264px"></i>12 cards</span></div>
+        <div class="goal">{{club.28}}<span><i style="width:176px"></i>8 cards, the goal suit</span></div>
+        <div>{{heart.28}}<span><i style="width:220px"></i>10 cards</span></div>
+        <div>{{diamond.28}}<span><i style="width:220px"></i>10 cards</span></div>
+      </div>
+      <p>The goal suit is the same-colour partner of the <span class="nb">12-card</span> suit. Each goal card pays $10, and the rest of the $200 pot goes to the largest holder.</p>
+    </div>
+    <div><p>How often the best guess is the goal suit</p>{{belief}}</div>
+  </div>
+  <p class="gap">The <b class="goal">belief-to-action gap</b> is the profit an agent leaves behind compared with one that is told the goal suit.</p>
+  <div class="foot"><span>Accuracy over 3,000 games</span><span>2</span></div>
+</section></div>
+
+<div class="frame"><section class="slide" id="interfaces" data-notes="All four agents share the same recurrent PPO recipe. What changes is how the belief reaches the policy. Yang's 2026 PPO, our baseline, gets card-count valuation features. Valuation Slots recomputes the same sixteen features from a frozen belief encoder. The Belief Hypernetwork keeps those slots and also lets the belief change the weights of the action head. The oracle is told the true goal suit, so it marks how much the information is worth. Frozen means the encoder weights are fixed. The belief itself still updates every tick.">
+  <h2>Four agents share one PPO recipe and differ in how the belief gets in</h2>
+  <div class="rows">
+    <div class="r"><div><h3>Yang (2026) PPO</h3><p>Baseline</p></div><div class="flow"><div class="box">observation with 16 card-count values</div><div class="arr"></div><div class="box">recurrent core</div><div class="arr"></div><div class="box">action head, 257 actions</div></div></div>
+    <div class="r"><div><h3>Valuation Slots</h3><p>Belief enters the input</p></div><div class="flow"><div class="box b">the same 16 values, recomputed from a frozen belief encoder</div><div class="arr"></div><div class="box">recurrent core</div><div class="arr"></div><div class="box">action head</div></div></div>
+    <div class="r"><div><h3>Belief Hypernetwork</h3><p>Belief also reshapes the head</p></div><div class="flow"><div class="box b">belief-based values, as above</div><div class="arr"></div><div class="box">recurrent core</div><div class="arr"></div><div class="box b">action head + belief × core features<br>+ belief bias</div></div></div>
+    <div class="r"><div><h3>Goal-Aware Oracle</h3><p>Told the answer, as a reference</p></div><div class="flow"><div class="box b">observation + the true goal suit</div><div class="arr"></div><div class="box">recurrent core</div><div class="arr"></div><div class="box">action head</div></div></div>
+  </div>
+  <div class="foot"><span>Purple marks where a learned belief, or the true suit, enters</span><span>3</span></div>
+</section></div>
+
+<div class="frame"><section class="slide" id="ladder" data-notes="This is the main experiment: 112 runs, seven architectures, two widths and eight seeds. Each point is the gain over Yang's PPO on the same seeds and deals. On the Matched table, the opponents used in training, the Belief Hypernetwork gains 18.19 dollars, about a quarter of what the oracle gains. On the Legacy table the order changes and Valuation Slots is best. On the Unseen table no interface shows a gain, while the oracle still gains 48 dollars. Two of the three Unseen opponents are new. Adaptive Market Maker also appears in training.">
+  <h2>Better interfaces win on Matched, but no gain shows up on Unseen</h2>
+  {{ladder}}
+  <div class="oracle"><span>Goal-Aware Oracle</span><span><b>{{L.oracle.Matched.pm}}</b></span><span><b>{{L.oracle.Legacy.pm}}</b></span><span><b>{{L.oracle.Unseen.pm}}</b></span></div>
+  <p class="note say">On Matched, the Hypernetwork captures {{share}} of the oracle’s gain. Legacy shares one opponent with training, and so does Unseen.</p>
+  <div class="foot"><span>T-5894, 112 runs, 8 paired seeds, widths 128 and 512 pooled, 1,000 deals per seed and table</span><span>4</span></div>
+</section></div>
+
+<div class="frame"><section class="slide" id="mech" data-notes="Is the belief worthless without learning? We gave the same belief to a fixed rule, FairValue, and to PPO. The rule gained 2.27 dollars and PPO gained 6.61, so most of the value here comes from learning how to act on the belief. This compares one rule with one PPO agent, so it is not a general ratio. The right panel is a memory check. Recurrent cores still recall a cue well above chance after 239 decisions, but much is lost, and recall shows retention rather than use.">
+  <h2>PPO earned {{ppo.x}} times what a fixed rule did from the same belief</h2>
+  <img src="{{img.fv}}" alt="Left: per-seed gain for FairValue and Slot PPO. Right: cue recall by number of decisions.">
+  <div class="two">
+    <p class="note">FairValue gained <b>{{fv}}</b> {{fv.ci}} and Slot PPO gained <b>{{ppo}}</b> {{ppo.ci}}. The difference is {{diff}} {{diff.ci}}. One rule against one PPO agent.</p>
+    <p class="note">Memory fades but stays above chance. After 239 decisions minGRU recalls the cue {{cue.mingru.239}} of the time and GRU {{cue.gru.239}}. Recall is not use.</p>
+  </div>
+  <div class="foot"><span>T-7585, width 128, 8 seeds, 4,000 deals each. Recall: 3 seeds. Brackets are 95% intervals</span><span>5</span></div>
+</section></div>
+
+<div class="frame"><section class="slide" id="clip" data-notes="We ran 257 search trials, and the best ones kept landing at very small PPO clip values. So we preregistered a controlled test. Clip values of 0.025 and below beat the standard 0.2 and 0.4 by 5.18 dollars per game, with an interval from 3.97 to 6.39. Two cautions. Profit during training pointed the other way, so training curves would have misled us. And the best value was the smallest one we tried, so we have not found the peak. This was measured on the fixed test table with Yang's PPO only.">
+  <h2>A far smaller PPO clip added about $5 per game</h2>
+  <div class="two">
+    <img src="{{img.hp}}" alt="Search progress and the distribution of trials over each hyperparameter">
+    <div>
+      <p class="big">{{clip}}</p>
+      <p class="ci">95% interval {{clip.ci}}, Holm p = {{clip.p}}</p>
+      {{clip.svg}}
+      <p class="note"><span class="goal">Low clip (ε ≤ 0.025)</span> against the standard 0.2 and 0.4. The best value was the smallest tried, so the peak may lie lower still.</p>
+    </div>
+  </div>
+  <div class="foot"><span>T-7607, preregistered, 5 seeds per value, Yang (2026) PPO on the Legacy opponents</span><span>6</span></div>
+</section></div>
+
+<div class="frame"><section class="slide" id="sat" data-notes="Would training longer close the gap? We ran four agents for 6,000 updates, six times longer. None of the eight runs met our saturation rule, because the policies kept drifting far above the tolerance. On Matched the three agents that are not told the suit reached 30 to 40 dollars. On Unseen all three fell on average, with the Hypernetwork at minus 7.65, while the oracle rose to 86.55. This is exploratory: two seeds, and the intervals on those three falls all include zero. The figure's marks show where training profit flattened in single runs.">
+  <h2>Only the oracle gained on Unseen from six times more training</h2>
+  <div class="two">
+    <div><img src="{{img.sat1}}" alt="Training profit over 6,000 updates"><img src="{{img.sat2}}" alt="Policy KL drift over 6,000 updates" style="margin-top:12px"><img src="{{img.satx}}" alt="PPO updates, 0 to 6,000"></div>
+    <div>
+      <div class="lead"><span class="big">{{sat.n}} of {{sat.of}}</span><span>runs saturated<br>by 6,000 updates</span></div>
+      <table>
+        <thead><tr><th>$ per game at<br>1k → 6k updates</th><th>Matched</th><th>Unseen</th></tr></thead>
+        <tbody>
+        <tr><td>Yang (2026) PPO</td><td>{{S.base_cc.Matched.1000}} → {{S.base_cc.Matched.6000}}</td><td>{{S.base_cc.Unseen.1000}} → {{S.base_cc.Unseen.6000}}</td></tr>
+        <tr><td>Valuation Slots</td><td>{{S.slot_pool.Matched.1000}} → {{S.slot_pool.Matched.6000}}</td><td>{{S.slot_pool.Unseen.1000}} → {{S.slot_pool.Unseen.6000}}</td></tr>
+        <tr><td>Hypernetwork</td><td>{{S.m2_pool.Matched.1000}} → {{S.m2_pool.Matched.6000}}</td><td>{{S.m2_pool.Unseen.1000}} → <span class="loss">{{S.m2_pool.Unseen.6000}}</span></td></tr>
+        <tr><td>Oracle</td><td>{{S.oracle.Matched.1000}} → {{S.oracle.Matched.6000}}</td><td>{{S.oracle.Unseen.1000}} → {{S.oracle.Unseen.6000}}</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:16px">Exploratory, with two seeds. The Unseen drops are not resolved: the Hypernetwork’s is {{S.m2_pool.Unseen.d}} {{S.m2_pool.Unseen.ci}}.</p>
+    </div>
+  </div>
+  <div class="foot"><span>T-7767, width 512, 2 seeds. Circles and squares mark where training profit flattened in one run</span><span>7</span></div>
+</section></div>
+
+<div class="frame"><section class="slide" id="gate" data-notes="The first direct attempt to fix transfer: keep a trained Slots policy frozen and add a small gated head that lets the belief adjust actions. The idea was to keep the robust behaviour and add the Hypernetwork's advantage. It gained 4.28 on Matched but lost 6.94 on Legacy. On Unseen the estimate is plus 1.17 and the interval includes zero.">
+  <h2>A gated head on frozen Slots trades Legacy profit for Matched profit</h2>
+  <div class="two wide">
+    <img src="{{img.gate}}" alt="Profit per game on Matched, Legacy and Unseen for four agents">
+    <div class="facts">
+      <p class="note" style="padding-bottom:20px">Gated head minus Valuation Slots</p>
+      <div>Matched<b>{{G.Matched}}</b><span class="ci">{{G.Matched.ci}}</span></div>
+      <div>Legacy<b>{{G.Legacy}}</b><span class="ci">{{G.Legacy.ci}}</span></div>
+      <div>Unseen<b>{{G.Unseen}}</b><span class="ci">{{G.Unseen.ci}}, unresolved</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>T-7766, width 512, 8 paired seeds, 95% intervals</span><span>8</span></div>
+</section></div>
+
+<div class="frame"><section class="slide" id="wm" data-notes="The second attempt: add a world model that predicts the market, hoping its representation transfers. The honest reading is that this was not a test. Only one of twelve runs learned to predict the market well enough to pass the check we set in advance. The Unseen difference was minus 1.34 with an interval that includes zero. So we cannot say whether a working world model would help.">
+  <h2>The world model barely learned the market, so its test is inconclusive</h2>
+  <div class="two wide">
+    <img src="{{img.wm}}" alt="Profit by opponents after training, and training curves, with and without the world model">
+    <div class="facts">
+      <div>Passed the learning check<b>{{wm.ok}} of {{wm.n}} runs</b><span class="ci">prediction skill above 0.05</span></div>
+      <div>Slots with world model minus Slots, on Unseen<b>{{wm}}</b><span class="ci">{{wm.ci}}, unresolved</span></div>
+      <p class="note" style="border-top:1px solid var(--rule);padding-top:16px">This does not show that world models fail here. It shows that ours was not trained well enough to judge.</p>
+    </div>
+  </div>
+  <div class="foot"><span>T-7768, 8 Slots seeds and 4 Hypernetwork seeds, 95% intervals. “Shuffled” trains on mismatched targets</span><span>9</span></div>
+</section></div>
+
+<div class="frame"><section class="slide" id="fcp" data-notes="The third attempt: change who the agent trains against. We trained with a diverse set of bots plus past copies of the agent itself. This raised Legacy profit for both agents, 4.88 for Slots and 7.21 for the Hypernetwork, and cost some Matched profit. Neither agent showed a gain on Unseen. Under this training the Hypernetwork beats Slots on Unseen by 2.00, but that comparison is exploratory.">
+  <h2>Diverse training opponents raise Legacy profit, not Unseen profit</h2>
+  <div class="two">
+    <img src="{{img.fcp}}" alt="Profit and change against the matched pool for two agents on three tables">
+    <div>
+      <table>
+        <thead><tr><th>Change from training<br>on the Matched pool</th><th>Slots</th><th>Hypernet</th></tr></thead>
+        <tbody>
+        <tr><td>Matched</td><td>{{F.slot.Matched}}<span>{{F.slot.Matched.ci}}</span></td><td>{{F.m2.Matched}}<span>{{F.m2.Matched.ci}}</span></td></tr>
+        <tr><td>Legacy</td><td class="goal">{{F.slot.Legacy}}<span>{{F.slot.Legacy.ci}}</span></td><td class="goal">{{F.m2.Legacy}}<span>{{F.m2.Legacy.ci}}</span></td></tr>
+        <tr><td>Unseen</td><td>{{F.slot.Unseen}}<span>{{F.slot.Unseen.ci}}</span></td><td>{{F.m2.Unseen}}<span>{{F.m2.Unseen.ci}}</span></td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:20px">Trained this way, the Hypernetwork beats Slots on Unseen by <b>{{F.vs}}</b> {{F.vs.ci}}. That comparison is exploratory.</p>
+    </div>
+  </div>
+  <div class="foot"><span>T-7799, 8 paired seeds, 95% intervals. Self-history means past copies of the learner</span><span>10</span></div>
+</section></div>
+
+<div class="frame"><section class="slide" id="pending" data-notes="This experiment is still running, so there is no result to report yet. It asks whether the low-clip gain we saw with Yang's PPO also holds for the two belief interfaces, on all three opponent tables. The design was fixed before any training: three agents, two clip values and six seeds, so 36 runs.">
+  <!-- T-7798 slot: when results/clip_x_arch lands on main, fill the P.* tokens in build_deck.py and update the headline, foot and notes. -->
+  <h2>Next: does the low-clip gain carry over to the belief interfaces?</h2>
+  <div class="two">
+    <dl>
+      <div><dt>Status</dt><dd><b class="goal">Running, no result yet</b></dd></div>
+      <div><dt>Compared</dt><dd>PPO clip 0.0125 against 0.2, with everything else held fixed</dd></div>
+      <div><dt>Runs</dt><dd>3 agents × 2 clips × 6 fresh seeds = 36</dd></div>
+      <div><dt>Evaluation</dt><dd>4,000 deals per table and seed, design fixed before training</dd></div>
+    </dl>
+    <table>
+      <thead><tr><th>Low clip minus standard, $ per game</th><th>Matched</th><th>Legacy</th><th>Unseen</th></tr></thead>
+      <tbody>
+      <tr><td>Yang (2026) PPO</td><td>{{P.base_cc.Matched}}</td><td>{{P.base_cc.Legacy}}</td><td>{{P.base_cc.Unseen}}</td></tr>
+      <tr><td>Valuation Slots</td><td>{{P.slot_pool.Matched}}</td><td>{{P.slot_pool.Legacy}}</td><td>{{P.slot_pool.Unseen}}</td></tr>
+      <tr><td>Belief Hypernetwork</td><td>{{P.m2_pool.Matched}}</td><td>{{P.m2_pool.Legacy}}</td><td>{{P.m2_pool.Unseen}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span>T-7798, preregistered, width 512</span><span>11</span></div>
+</section></div>
+
+<div class="frame"><section class="slide" id="close" data-notes="Four things to take away. First, how a belief enters the policy matters: with the same belief, the Hypernetwork gained 18.19 dollars and Slots gained 9.93. Second, those gains belong to the opponents. No interface showed a gain on Unseen, while the oracle shows that the information is still worth a lot there. Third, none of our four fixes closed that gap: longer training, a gated head and diverse opponents showed no clear Unseen gain, and the world model barely learned. Fourth, a small PPO clip was a cheap win on the table we tested. All of this is for one game with rule-based opponents. Thank you, we are happy to take questions.">
+  <h2>What we learned about the belief-to-action gap</h2>
+  <ol>
+    <li><div><b>How the belief enters the policy decides how much it earns</b><p>From the same belief, the Hypernetwork gained {{L.m2_pool.Matched.abs}} and Slots {{L.slot_pool.Matched.abs}} on Matched, against {{L.oracle.Matched.abs}} for the oracle.</p></div></li>
+    <li><div><b>The gain depends on the opponents</b><p>No interface showed a gain on Unseen, where the oracle still gained {{L.oracle.Unseen.abs}}.</p></div></li>
+    <li><div><b>None of our four fixes closed the gap on Unseen</b><p>Longer training, a gated head and diverse opponents showed no clear gain, and the world model barely learned.</p></div></li>
+    <li><div><b>A much smaller PPO clip was a cheap improvement</b><p>It added {{clip.abs}} per game on the Legacy opponents. Whether it helps the belief interfaces is still being tested.</p></div></li>
+  </ol>
+  <div class="foot"><span>One game, scripted and reference-PPO opponents. Code: github.com/nicholaseruplarsen/figgie-rl</span><span>12</span></div>
+</section></div>
+
+</main>
+
+<nav class="bar" aria-label="Presentation controls">
+  <button data-view="scroll" aria-pressed="true">Scroll</button><button data-view="deck" aria-pressed="false">Deck</button>
+  <hr>
+  <button data-go="-1" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <output aria-live="polite">01 / 12</output>
+  <button data-go="1" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  <hr>
+  <button data-print><span><span class="x">Export </span>PDF</span></button>
+  <a href="slides.pptx" download><span><span class="x">Export </span>PPTX</span></a>
+</nav>
+
+<script>
+(() => {
+  const frames = [...document.querySelectorAll(".frame")], bar = document.querySelector(".bar"), out = bar.querySelector("output"), N = frames.length;
+  let i = Math.min(N, Math.max(1, parseInt(location.hash.slice(1)) || 1)) - 1;
+  let deck = new URLSearchParams(location.search).get("view") === "deck";
+  const pad = n => String(n).padStart(2, "0");
+  const label = () => {
+    out.textContent = `${pad(i + 1)} / ${pad(N)}`;
+    history.replaceState(null, "", `${location.pathname}${deck ? "?view=deck" : ""}#${i + 1}`);
+  };
+  const fit = () => {
+    const w = document.documentElement.clientWidth, full = !!document.fullscreenElement, h = full ? 0 : 72;
+    document.body.style.setProperty("--barh", h + "px");
+    const s = deck ? Math.min((w - (full ? 0 : 32)) / 1280, (innerHeight - h - (full ? 0 : 16)) / 720) : Math.min(1, (w - 32) / 1280);
+    document.body.style.setProperty("--s", s);
+  };
+  const go = (n, how = "instant") => {
+    i = Math.min(N - 1, Math.max(0, n));
+    frames.forEach((f, k) => f.classList.toggle("on", k === i));
+    if (!deck) frames[i].scrollIntoView({ behavior: how, block: "start" });
+    label();
+  };
+  const view = d => {
+    deck = d;
+    document.body.classList.toggle("deck", d);
+    bar.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.view === "deck") === d));
+    fit(); go(i);
+  };
+  bar.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.view) view(b.dataset.view === "deck");
+    if (b.dataset.go) go(i + +b.dataset.go);
+    if ("print" in b.dataset) print();
+    b.blur();
+  });
+  addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "d") return view(!deck);
+    if (!deck) return;
+    if (e.key === " " && e.target.closest(".bar")) return;
+    const to = { ArrowRight: i + 1, ArrowDown: i + 1, PageDown: i + 1, " ": i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, PageUp: i - 1, Home: 0, End: N - 1 }[e.key];
+    if (to !== undefined) { e.preventDefault(); go(to); }
+    if (e.key === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  addEventListener("scroll", () => {
+    if (deck) return;
+    const mid = innerHeight / 2, k = frames.findIndex(f => f.getBoundingClientRect().bottom > mid);
+    if (k >= 0 && k !== i) { i = k; label(); }
+  }, { passive: true });
+  addEventListener("resize", fit);
+  document.addEventListener("fullscreenchange", fit);
+  view(deck);
+})();
+</script>
+</body>
+</html>
