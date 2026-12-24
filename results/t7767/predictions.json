@@ -1,0 +1,106 @@
+{
+ "level": 0.9,
+ "units": "$ per game, mean over 2 seeds of profit at 3000 minus profit at 1000 updates",
+ "gain": {
+  "base_cc_Matched": {
+   "lo": -5,
+   "median": 2,
+   "hi": 9,
+   "ref_half": 5.8
+  },
+  "slot_pool_Matched": {
+   "lo": -3,
+   "median": 6,
+   "hi": 15,
+   "ref_half": 5.8
+  },
+  "m2_pool_Matched": {
+   "lo": -5,
+   "median": 4,
+   "hi": 13,
+   "ref_half": 5.8
+  },
+  "oracle_Matched": {
+   "lo": 15,
+   "median": 30,
+   "hi": 48,
+   "ref_half": 5.8
+  },
+  "base_cc_Legacy": {
+   "lo": -7,
+   "median": 0,
+   "hi": 7,
+   "ref_half": 5.8
+  },
+  "slot_pool_Legacy": {
+   "lo": -7,
+   "median": 0,
+   "hi": 8,
+   "ref_half": 5.8
+  },
+  "m2_pool_Legacy": {
+   "lo": -8,
+   "median": -1,
+   "hi": 7,
+   "ref_half": 5.8
+  },
+  "oracle_Legacy": {
+   "lo": -5,
+   "median": 12,
+   "hi": 30,
+   "ref_half": 5.8
+  },
+  "base_cc_Unseen": {
+   "lo": -6,
+   "median": 0,
+   "hi": 6,
+   "ref_half": 5.8
+  },
+  "slot_pool_Unseen": {
+   "lo": -5,
+   "median": 1,
+   "hi": 7,
+   "ref_half": 5.8
+  },
+  "m2_pool_Unseen": {
+   "lo": -6,
+   "median": 0,
+   "hi": 6,
+   "ref_half": 5.8
+  },
+  "oracle_Unseen": {
+   "lo": 0,
+   "median": 15,
+   "hi": 32,
+   "ref_half": 5.8
+  }
+ },
+ "log10_kl": {
+  "base_cc": {
+   "lo": -1.523,
+   "median": -0.921,
+   "hi": -0.301
+  },
+  "slot_pool": {
+   "lo": -1.523,
+   "median": -0.921,
+   "hi": -0.301
+  },
+  "m2_pool": {
+   "lo": -1.523,
+   "median": -0.824,
+   "hi": -0.222
+  },
+  "oracle": {
+   "lo": -1.699,
+   "median": -1.097,
+   "hi": -0.398
+  }
+ },
+ "p_saturated_by_3000": {
+  "base_cc": 0.03,
+  "slot_pool": 0.02,
+  "m2_pool": 0.02,
+  "oracle": 0.01
+ }
+}

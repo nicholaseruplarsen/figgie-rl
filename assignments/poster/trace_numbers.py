@@ -5,7 +5,8 @@
 The printed values are read from the poster source (poster.tex, interfaces.tex, chart_*.tex). The other side is
 recomputed here from saved per-game profits, file counts and the game engine, never from the paper, a summary
 file or make_charts.py. Standard library only, nothing is trained or evaluated. Exits 1 on a mismatch or a
-missing file. Commits 6c020fc and f708f3f must be fetched (branches of the private remote).
+missing file. The follow-up section (added later) reads each study's saved result file.
+Commits 6c020fc, f708f3f and 4411044 must be fetched (branches of the private remote).
 """
 import ast
 import json
@@ -19,7 +20,7 @@ from statistics import mean, stdev
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 RUNS = "results/t5894/confirm_optA"
-ORACLE, INTERIM = "f708f3f", "6c020fc"   # true-suit study, first partial upload of the benchmark
+ORACLE, INTERIM, LONG = "f708f3f", "6c020fc", "4411044"   # true-suit study, first partial upload of the benchmark
 T7 = 2.364624                            # 97.5% t quantile, 7 degrees of freedom
 WORDS = {"two": 2, "three": 3, "four": 4, "eight": 8}
 ARMS = {"Belief Hypernetwork": "m2_pool", "Valuation Slots": "slot_pool", "Concatenated": "raw_exog_pool",
@@ -180,6 +181,29 @@ def main():
     src = "scripts/t5894_ladder.py BNECK  (the code the runs used)"
     check("Concatenated, raw numbers", int(find(r"\{(\d+) raw numbers\}", boxes)), hi - lo, src)
     check("Compressed, learned numbers", int(find(r"\{(\d+) learned numbers\}", boxes)), k, src)
+
+    # ----- follow-up section, from each study's saved result file
+    def saved(path):
+        return json.loads((ROOT / path).read_text())
+
+    a = saved("results/t7607/scores.json")["scores"]["A"]["primary"]
+    check("Low over standard clip, $/game [95%]", find(r"\+\\\$(\d+\.\d+) per game \[(\d+\.\d+), (\d+\.\d+)\]"),
+          tuple(f"{a[k]:.2f}" for k in ("mean", "ci_lo", "ci_hi")), "results/t7607/scores.json A.primary")
+    trials = (ROOT / "assignments/final/figures/hyperparam_trials.csv").read_text().splitlines()[1:]
+    check("Search trials", int(find(r"(\d+) search trials")), sum(t.split(",")[0] != "controlled" for t in trials),
+          "assignments/final/figures/hyperparam_trials.csv (rows that are not controlled runs)")
+    g = saved("results/t7766/summary.json")["primary"]
+    check("Gated head, matched $ [95%]", find(r"gains \\\$(\d+\.\d+) \[(\d+\.\d+), (\d+\.\d+)\]"),
+          (f"{g['P1']['mean']:.2f}", f"{g['P1']['ci95'][0]:.2f}", f"{g['P1']['ci95'][1]:.2f}"), "results/t7766/summary.json P1")
+    check("Gated head, legacy loss $ [95%]", find(r"loses \\\$(\d+\.\d+) \[(\d+\.\d+), (\d+\.\d+)\]"),
+          (f"{-g['P2']['mean']:.2f}", f"{-g['P2']['ci95'][1]:.2f}", f"{-g['P2']['ci95'][0]:.2f}"), "results/t7766/summary.json P2")
+    rows = saved("results/t7768/summary.json")["manipulation"]["rows"]
+    real = [v["obs"] for k, v in rows.items() if "shuf" not in k]
+    check("World model runs passing the learning check", tuple(map(int, find(r"only (\d+) of (\d+) runs"))),
+          (sum(x > 0.05 for x in real), len(real)), "results/t7768/summary.json manipulation (threshold 0.05)")
+    long = json.loads(git("show", f"{LONG}:results/t7767/interim.json"))["primary"]
+    check("Oracle gains from 1,000 to 3,000 updates on all three tables (interval above 0)", True,
+          all(long[f"oracle_{t}"]["ci"][0] > 0 for t in ("Matched", "Legacy", "Unseen")), f"{LONG} results/t7767/interim.json")
 
     for what, printed, got, source, ok in out:
         print(f"{'match   ' if ok else 'MISMATCH'}  {what:<62} poster {printed!s:<24} recomputed {got!s:<24} {source}")
