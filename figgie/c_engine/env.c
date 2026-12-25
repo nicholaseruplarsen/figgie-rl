@@ -133,6 +133,7 @@ typedef struct {
     int32_t *deck;          /* [n]            ground-truth deck composition, 0..11 */
     float *final_reward;    /* [n][4]         on terminal: every seat's last reward */
     double *profit;         /* [n][4]         on terminal: every seat's $ profit */
+    int32_t *hands;         /* [n][4][4]      ground-truth hands by seat and suit as that seat looks (training label) */
 } Buffers;
 
 typedef struct {
@@ -155,6 +156,7 @@ static void emit(Vec *v, int i, int first) {
     v->b.seat[i] = p;
     v->b.goal[i] = e->g.goal;
     v->b.deck[i] = e->g.deck;
+    memcpy(v->b.hands + (size_t)i * NP * NS, e->g.hands, sizeof e->g.hands);
 }
 
 static void begin(Vec *v, int i) {
