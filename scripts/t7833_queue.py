@@ -75,7 +75,7 @@ def look(ids, seen_foreign):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
-    for flag, default in (("per-card", 3), ("vram-sp", 14.0), ("vram-c", 4.0), ("keep-free", 10.0), ("cores", 6),
+    for flag, default in (("per-card", 3), ("vram-sp", 16.0), ("vram-c", 4.0), ("keep-free", 10.0), ("cores", 6),
                           ("max-cores", 32), ("ram", 8.0), ("max-ram", 100.0), ("max-load", 80.0), ("tick", 60)):
         ap.add_argument(f"--{flag}", type=type(default), default=default)
     a = ap.parse_args()
