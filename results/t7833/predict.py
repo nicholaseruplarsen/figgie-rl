@@ -9,7 +9,7 @@ body = dict(
     title="T-7833: 4-seat self-play minus fixed-pool PPO, profit per game at the Unseen table",
     note=("Primary of results/t7833/PREREG.md (sha256 " + hashlib.sha256((R / "PREREG.md").read_bytes()).hexdigest()
           + "). Disclosures: fast-C seed 501 (not part of this contrast) was launched exploratory before this "
-          "registration; no self-play training run had produced a result. Deals are the block T-7798 already opened. "
+          "registration; no full self-play run had started; gate jobs ran only smoke-size sp runs (3 updates for seed 601, dev-block Unseen profit about -13, no final eval), seen before these quantiles. Deals are the block T-7798 already opened. "
           "The smoke is gate job 1e82be02 (fresh venv, commit 42ed769, which differs from 2f433e6 only in gate.json and a "
           "queue VRAM default), arm sp_league on other deals than the baseline: it proves the format, not a value. "
           "scripts/t7833_bind.py was added after PREREG.md to write the bound number."),
