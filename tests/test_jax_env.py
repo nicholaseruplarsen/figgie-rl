@@ -12,7 +12,9 @@ STATE = ("deck", "goal", "tick", "hands", "hands0", "cash", "bids", "asks", "las
 
 
 def choose(rng, mask):
-    """A random legal action, favouring lifts and hits so that games trade."""
+    """A random legal action, favouring lifts and hits so that games trade, and sometimes one the engine must reject."""
+    if rng.random() < 0.1:
+        return int(rng.integers(fj.N_ACTIONS))
     takes = np.flatnonzero(mask[249:]) + 249
     if len(takes) and rng.random() < 0.3:
         return int(rng.choice(takes))

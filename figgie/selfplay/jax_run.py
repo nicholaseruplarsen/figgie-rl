@@ -69,17 +69,16 @@ def step(w, c, _):
     def carry_on(s):
         seat = s.order[rows, s.pos]
         s, obs, mask, reward = jax.vmap(fj.observe)(s, seat)
-        return s, obs, mask, seat, reward, jnp.zeros((n, 4), jnp.float32)
+        return s, obs, mask, seat, reward, jnp.zeros((n, 4), jnp.float32), hs
 
     def restart(s):
         final = jax.vmap(fj.final_reward)(s, jax.vmap(fj.settle)(s)).astype(jnp.float32)
         s, obs, mask, seat = _first_look(jax.vmap(fj.reset)(jax.random.split(k_reset, n)))
-        return s, obs, mask, seat, jnp.zeros(n, jnp.float32), final
+        return s, obs, mask, seat, jnp.zeros(n, jnp.float32), final, jnp.zeros_like(hs)
 
     # games have a fixed length, so they all end on the same step
     done = s.done
-    s, obs, mask, seat, reward, final = jax.lax.cond(done[0], restart, carry_on, s)
-    hs = jnp.where(done[:, None, None], 0.0, hs)
+    s, obs, mask, seat, reward, final, hs = jax.lax.cond(done[0], restart, carry_on, s)
     c = dict(key=key, states=s, obs=obs, mask=mask, seat=seat, reward=reward.astype(jnp.float32), done=done,
              final_reward=final, h=hs)
     return c, out

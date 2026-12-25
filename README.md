@@ -36,12 +36,16 @@ carry = jax_run.init(jax.random.PRNGKey(0), 16384)
 carry, data = jax_run.collect(w, carry, 128)   # fields [T, games, ...], with deck and goal labels
 ```
 
-Steps/s on one RunPod A40 with 6 vCPU, 16,384 games, median of 3:
+Steps/s on one RunPod A40 with 6 vCPU, 16,384 games (JAX: median of 7 runs; C + PyTorch: median of 3):
 
 | Matmul precision | JAX | C env + PyTorch |
 |---|---|---|
-| float32 | 11.5M | 1.18M (1.22M with `torch.compile`) |
-| TF32 (JAX's default) | 14.6M | 1.32M (1.30M with `torch.compile`) |
+| float32 | 12.6M | 1.18M (1.22M with `torch.compile`) |
+| TF32 (JAX's default) | 16.2M | 1.32M (1.30M with `torch.compile`) |
 
 Under TF32 the recorded values and log-probabilities differ from a float32 recompute by about 1e-4.
 `python -m scripts.bench_selfplay` repeats the measurement.
+It times rollouts only, with an untrained policy and no learner update.
+
+All games in a JAX batch start and end together, so 128 steps cover 32 of a game's 240 ticks. Collect 960 steps, one whole
+game, if every training batch should contain all phases and the final reward.
