@@ -250,16 +250,20 @@ Our sweeps of random search and the PROTEIN tuner (257 trials) favoured a small 
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/fig_clip_x_arch.pdf}
+  \includegraphics[width=0.88\textwidth]{figures/fig_clip_x_arch.pdf}
+  \vspace{-6pt}
   \caption{Profit change from clip 0.0125 over 0.2 by interface (six seeds, unadjusted 95\% intervals).}
   \label{fig:clip}
+  \vspace{-6pt}
 \end{figure}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig_hyperparam_constellation.pdf}
+  \includegraphics[width=0.82\textwidth]{figures/fig_hyperparam_constellation.pdf}
+  \vspace{-6pt}
   \caption{(a) Search progress of 257 trials. (b) Where they land per hyperparameter, with the controlled clip runs in their own row.}
   \label{fig:constellation}
+  \vspace{-6pt}
 \end{figure}
 
 \subsection{Other Games and Compute Scaling}
@@ -273,6 +277,8 @@ In two-player, four-colour Hanabi (19 actions), plain PPO scores $13.03\pm1.23$ 
 \paragraph{The boundary condition.} The belief-to-action gap tracks how hard it is to turn a belief into an action. In 3-action games the map is small and nearly linear. In Hanabi and Figgie each action's value depends multiplicatively on the hidden state, so a goal-conditioned head helps where extra width and raw concatenation do not. In market terms, knowing the goal is like private information in the models of Glosten and Milgrom~\cite{glosten1985bid} and Kyle~\cite{kyle1985continuous}: it pays only through quotes and trades, and its value shrinks once prices have moved.
 
 \paragraph{Implications for evaluation.} Linear decodability is a poor proxy for use of hidden information. Evaluations under partial observability should pair probes with causal value-of-information or belief-intervention tests, and hyperparameter claims should be checked on fresh seeds and held-out play.
+
+\paragraph{Opponent-hand beliefs and public belief states.} Our frozen order-flow encoder tracks only the four-way goal-suit posterior $P(\mathrm{goal})$, not a full Public Belief State (PBS) over all players' private hands as in ReBeL~\cite{brown2020rebel} and Student of Games~\cite{schmid2023sog}. In Figgie, $P(\mathrm{goal})$ alone omits who holds the \$100--\$120 majority-bonus threshold: knowing whether an opponent holds 5--6 goal cards changes whether buying one more goal card is worth \$10 or \$110. Our main conclusion still holds: the $6.5\times$ belief-to-action gap between Concatenated Belief ($+\$2.81$) and the Belief Hypernetwork ($+\$18.19$) is strictly an \emph{interface} bottleneck on identical belief bits, and richer opponent-hand beliefs would still suffer the same OOD opponent-style shift unless co-trained online under self-play, motivating joint online self-play as the next step.
 
 \subsection{Limitations}
 \label{sec:limitations}
