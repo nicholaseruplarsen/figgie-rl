@@ -48,21 +48,28 @@ def init(key, num_envs, hidden=128):
                 h=jnp.zeros((n, 4, hidden), jnp.float32))
 
 
-def step(w, c, _):
+def step(w, c, _, opp=None, lift_alpha=0.0, slim=False):
+    """opp = (opponent parameters, [num_envs, 4] bool): the flagged seats play those parameters instead of w."""
     n = c["seat"].shape[0]
     rows, seat = jnp.arange(n), c["seat"]
     key, k_act, k_order, k_reset = jax.random.split(c["key"], 4)
 
     h = c["h"][rows, seat]
     logits, value, belief, h_new = forward(w, c["obs"], h, c["mask"])
+    if opp is not None:
+        frozen = opp[1][rows, seat][:, None]
+        o_logits, _, _, o_h = forward(opp[0], c["obs"], h, c["mask"])
+        logits, h_new = jnp.where(frozen, o_logits, logits), jnp.where(frozen, o_h, h_new)
     action = jax.random.categorical(k_act, logits)
     logp = jnp.take_along_axis(jax.nn.log_softmax(logits), action[:, None], 1)[:, 0]
     s = c["states"]
     out = dict(obs=c["obs"], mask=c["mask"], h=h, action=action, logp=logp, value=value, belief=belief, seat=seat,
                deck=s.deck, goal=s.goal, reward=c["reward"], done=c["done"], final_reward=c["final_reward"])
+    if slim:                                          # PPO recomputes both, and h alone is GBs per game batch
+        del out["h"], out["belief"]
     hs = c["h"].at[rows, seat].set(h_new)
 
-    s = jax.vmap(fj.turn)(s, seat, action)
+    s = jax.vmap(fj.turn, in_axes=(0, 0, 0, None))(s, seat, action, lift_alpha)
     fresh = jax.vmap(fj.random_order)(jax.random.split(k_order, n))
     s = s._replace(order=jnp.where((s.pos == 0)[:, None], fresh, s.order))
 
@@ -84,7 +91,7 @@ def step(w, c, _):
     return c, out
 
 
-@partial(jax.jit, static_argnames="steps")
-def collect(w, carry, steps):
+@partial(jax.jit, static_argnames=("steps", "slim"))
+def collect(w, carry, steps, opp=None, lift_alpha=0.0, slim=False):
     """(carry, data): data fields are [T, num_envs, ...]."""
-    return jax.lax.scan(partial(step, w), carry, None, length=steps)
+    return jax.lax.scan(partial(step, w, opp=opp, lift_alpha=lift_alpha, slim=slim), carry, None, length=steps)

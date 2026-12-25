@@ -36,7 +36,7 @@ def _load():
     P, I, D, U = C.c_void_p, C.c_int, C.c_double, C.c_uint64
     for name, res, args in (
         ("fg_env_new", P, []), ("fg_env_free", None, [P]), ("fg_env_config", None, [P, I, I, P, P]),
-        ("fg_env_seed", None, [P, U]), ("env_start_play", None, [P, U, P, P, I]),
+        ("fg_env_seed", None, [P, U]), ("fg_env_learner", I, [P]), ("env_start_play", None, [P, U, P, P, I]),
         ("env_start_episode", None, [P, P, P]), ("env_peek", I, [P]), ("env_turn", None, [P, I]),
         ("env_advance", I, [P]), ("fg_env_observe", D, [P, I, P, P]), ("fg_env_final_reward", D, [P, I]),
         ("fg_env_slots", None, [P, I, P, P]), ("fg_env_state", None, [P, P]), ("fg_env_orders", I, [P, P]),
@@ -91,6 +91,9 @@ class CEnv:
         k = None if opp_kinds is None else np.array(opp_kinds, np.int32)
         s = None if opp_seeds is None else np.array(opp_seeds, np.uint64)
         _lib.env_start_episode(self._h, _ptr(k), _ptr(s))
+
+    def learner(self):
+        return _lib.fg_env_learner(self._h)
 
     def peek(self):
         return _lib.env_peek(self._h)

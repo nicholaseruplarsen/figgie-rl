@@ -145,6 +145,7 @@ def train_arm_seed(
     on_update=None,         # T-7766: called as on_update(net, update, row) at update 0 and after every update
     fresh_on_resume: bool = False,  # T-7767: a resumed run draws new deals and action noise instead of replaying its first ones
     aux=None,               # T-7768: figgie.rl.world_model.AuxLoss, an extra loss on the unrolled policy state
+    engine: str = "py",     # T-7833: "c" steps the games in figgie/c_engine (figgie.c_env.CVecEnv)
 ) -> dict:
     run_dir.mkdir(parents=True, exist_ok=True)
     final_pt = run_dir / "final.pt"
@@ -214,15 +215,20 @@ def train_arm_seed(
         links={"post": kb_post},
     ) if rs_parent_dir is not None else None
 
-    venv = VecEnv(
-        envs,
-        procs,
-        env_seed,
-        dict(beta=beta, gamma=gamma, lift_alpha=lift_alpha, flow=flow_spec),
-        dict(p_sp=p_sp, net_config=net.config, heur=heur),
-        start="spawn",
-        opp_server=OppServer(net.config, dev, seed=seed) if batched_opps else None,   # T-5894
-    )
+    if engine == "c":
+        from figgie.c_env import CVecEnv
+        assert p_sp == 0.0 and heur and isinstance(flow_spec, bool), "the C backend has pool seats and flow obs only"
+        venv = CVecEnv(envs, env_seed, (beta, gamma, lift_alpha, 0.1), heur=heur, device=device)
+    else:
+        venv = VecEnv(
+            envs,
+            procs,
+            env_seed,
+            dict(beta=beta, gamma=gamma, lift_alpha=lift_alpha, flow=flow_spec),
+            dict(p_sp=p_sp, net_config=net.config, heur=heur),
+            start="spawn",
+            opp_server=OppServer(net.config, dev, seed=seed) if batched_opps else None,   # T-5894
+        )
     B, T, D = envs, steps, d_obs
     Xc, Mc = venv.reset()
     h = net.init_state(B, dev)

@@ -42,7 +42,7 @@ void env_start_play(Env *e, uint64_t seed, const int32_t kinds[NP], const uint64
  * opp_seeds == NULL seeds opponent i with game_seed*10+i. */
 void env_start_episode(Env *e, const int32_t opp_kinds[NP - 1], const uint64_t *opp_seeds) {
     uint64_t game_seed = rng_getrandbits(&e->rng, 48);
-    int seat = (int)rng_below(&e->rng, NP);
+    int seat = e->learner = (int)rng_below(&e->rng, NP);
     int32_t kinds[NP];
     uint64_t seeds[NP];
     for (int p = 0, k = 0; p < NP; p++) {
@@ -234,6 +234,7 @@ void fg_env_config(Env *e, int cancel_on_trade, int fill_removes_quote, const do
     if (shaping) e->sh = (Shaping){shaping[0], shaping[1], shaping[2], shaping[3]};
     if (mm) e->mm = (MMParams){mm[0], mm[1], mm[2], mm[3], mm[4], mm[5]};
 }
+int fg_env_learner(const Env *e) { return e->learner; }
 void fg_env_seed(Env *e, uint64_t seed) { rng_seed(&e->rng, seed, 0); }
 
 /* observe + mask + phi for a seat; returns the seat's pending reward (0 before its first observation). */
