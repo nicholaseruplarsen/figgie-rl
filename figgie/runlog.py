@@ -50,10 +50,10 @@ def start(out, config, prefix_run=""):
         return _Off()
 
 
-# train_log.jsonl keys -> tracker names. Counts and timings (episodes, pool size, seconds) are not metrics.
+# train_log.jsonl keys -> tracker names. Timings and meta-counts (pool size, seconds) are skipped; episodes is kept.
 NAMES = dict(pg="policy_loss", vf="value_loss", ent="entropy", kl="approx_kl", clipfrac="clip_frac",
              reward="reward_per_step", profit="profit", win="win_rate", lifts="lifts", aux="aux_loss", aux_acc="aux_acc")
-SKIP = {"sec", "episodes", "pool", "games", "n", "seed", "seeds", "n_games"}
+SKIP = {"sec", "pool", "games", "n", "seed", "seeds", "n_games"}
 
 
 def metrics(row, prefix, step_key):
