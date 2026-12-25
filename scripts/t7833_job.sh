@@ -36,6 +36,7 @@ gate)
   step time_sp $PY scripts/t7833_run.py train-sp --name sp --seed 601 --out "$OUT/timing" --updates 3
   step time_c512 $PY scripts/t7833_run.py train-c --name c_h512_c0p0125 --seed 501 --out "$OUT/timing" --updates 6
   step time_c128 $PY scripts/t7833_run.py train-c --name c_h128_c0p0125 --seed 501 --out "$OUT/timing" --updates 6
+  step time_c256 $PY scripts/t7833_run.py train-c --name c_h256_c0p0125 --seed 501 --out "$OUT/timing" --updates 6
   step bench $PY scripts/tests/t7833-bench.py "$OUT/bench.json"
   for h in 256 1024; do
     step bc_h$h $PY scripts/t5894_ladder.py bc --hidden $h --heur-pool tclean
