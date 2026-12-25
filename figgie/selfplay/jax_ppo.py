@@ -79,7 +79,9 @@ def unroll(w, obs, mask, hidden):
         logits, value, belief, h = jax_run.forward(w, x[0], h, x[1])
         return h, (logits, value, belief)
 
-    _, out = jax.lax.scan(one, jnp.zeros((obs.shape[1], hidden), jnp.float32), (obs, mask))
+    # checkpoint: the backward pass recomputes each step instead of holding every activation of 240 x B steps
+    _, out = jax.lax.scan(jax.checkpoint(one, prevent_cse=False), jnp.zeros((obs.shape[1], hidden), jnp.float32),
+                          (obs, mask))
     return out
 
 
