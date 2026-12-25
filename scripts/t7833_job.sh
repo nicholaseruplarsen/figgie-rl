@@ -16,15 +16,18 @@ gate)
   OLD=$(cd "$3" && pwd)                     # a checkout of 843b042, the code before this branch
   OUT=$(cd "$OUT" && pwd)
   step() { local n=$1 t0=$SECONDS rc=0; shift
+    [[ " ${SKIP:-} " == *" $n "* ]] && return 0
     echo "== $n"; "$@" > "$OUT/$n.log" 2>&1 || rc=$?
     echo "$n rc=$rc s=$((SECONDS - t0))" | tee -a "$OUT/steps.txt"; tail -5 "$OUT/$n.log"; }
   nproc | tee "$OUT/box.txt"; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader | tee -a "$OUT/box.txt"
   nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used --format=csv,noheader -l 5 > "$OUT/vram.csv" & mon=$!
   step tests $PY -m pytest -q tests/test_c_env.py tests/test_c_engine.py tests/test_c_eval.py tests/test_jax_ppo.py tests/test_jax_env.py
   mkdir -p "$OLD/scripts/tests"; cp scripts/tests/pin_train.py "$OLD/scripts/tests/"
-  step pin_old env -C "$OLD" PYTHONPATH="$OLD:$OLD/scripts" $PY scripts/tests/pin_train.py "$OUT/pin_old.json"
-  step pin_new $PY scripts/tests/pin_train.py "$OUT/pin_new.json"
+  D="--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"   # bit-comparable GPU floats across processes
+  step pin_old env -C "$OLD" XLA_FLAGS="$D" PYTHONPATH="$OLD:$OLD/scripts" $PY scripts/tests/pin_train.py "$OUT/pin_old.json"
+  step pin_new env XLA_FLAGS="$D" $PY scripts/tests/pin_train.py "$OUT/pin_new.json"
   step pin_cmp cmp "$OUT/pin_old.json" "$OUT/pin_new.json"
+  step pin_obs $PY -c 'import sys,numpy as np;a,b=map(np.load,sys.argv[1:]);print("differing obs values",int((a!=b).sum()),"of",a.size,"max abs",float(np.abs(a-b).max()))' "$OUT/pin_old.json.obs.npy" "$OUT/pin_new.json.obs.npy"
   step smoke_sp $PY scripts/t7833_run.py train-sp --name sp_league --seed 601 --out "$OUT/smoke" --smoke
   step smoke_c $PY scripts/t7833_run.py train-c --name c_h128_c0p0125 --seed 501 --out "$OUT/smoke" --smoke
   step smoke_eval_sp $PY scripts/t7833_run.py eval --name sp_league --seed 601 --out "$OUT/smoke" --smoke

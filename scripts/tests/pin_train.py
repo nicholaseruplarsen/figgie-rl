@@ -31,16 +31,18 @@ def trainer():
     return out
 
 
-def jaxrun():
+def jaxrun(raw):
     import jax
     from figgie.selfplay import jax_run
     from figgie.selfplay.c_torch import Policy
     torch.manual_seed(0)
     w = jax_run.from_torch(Policy().state_dict())
     c, d = jax_run.collect(w, jax_run.init(jax.random.PRNGKey(3), 8), 1000)
+    np.save(raw, np.asarray(d["obs"]))
     return {k: h(np.asarray(v)) for k, v in sorted(d.items())}
 
 
 if __name__ == "__main__":
+    out = str(Path(sys.argv[1]).resolve())
     os.chdir(ROOT)
-    json.dump(dict(trainer=trainer(), jax_run=jaxrun()), open(sys.argv[1], "w"), indent=1)
+    json.dump(dict(trainer=trainer(), jax_run=jaxrun(out + ".obs.npy")), open(out, "w"), indent=1)
