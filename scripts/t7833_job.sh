@@ -20,7 +20,7 @@ gate)
     echo "== $n"; "$@" > "$OUT/$n.log" 2>&1 || rc=$?
     echo "$n rc=$rc s=$((SECONDS - t0))" | tee -a "$OUT/steps.txt"; tail -5 "$OUT/$n.log"; }
   nproc | tee "$OUT/box.txt"; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader | tee -a "$OUT/box.txt"
-  nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used --format=csv,noheader -l 5 > "$OUT/vram.csv" & mon=$!
+  nvidia-smi ${CUDA_VISIBLE_DEVICES:+-i $CUDA_VISIBLE_DEVICES} --query-gpu=timestamp,utilization.gpu,memory.used --format=csv,noheader -l 5 > "$OUT/vram.csv" & mon=$!
   step tests $PY -m pytest -q tests/test_c_env.py tests/test_c_engine.py tests/test_c_eval.py tests/test_jax_ppo.py tests/test_jax_env.py
   mkdir -p "$OLD/scripts/tests"; cp scripts/tests/pin_train.py "$OLD/scripts/tests/"
   D="--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"   # bit-comparable GPU floats across processes
