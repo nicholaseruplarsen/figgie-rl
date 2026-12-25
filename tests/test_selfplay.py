@@ -66,6 +66,8 @@ def run_jax(policy):
     jax = pytest.importorskip("jax")
     from figgie.selfplay import jax_run
 
+    # XLA's GPU default drifts past the tolerances below against a float32 recompute
+    jax.config.update("jax_default_matmul_precision", "highest")
     w, carry = jax_run.from_torch(policy.state_dict()), jax_run.init(jax.random.PRNGKey(3), ENVS)
     chunks = []
     for _ in range(STEPS // CHUNK):
