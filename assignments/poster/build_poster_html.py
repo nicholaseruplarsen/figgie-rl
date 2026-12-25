@@ -2,7 +2,7 @@
 
   uv run --with playwright==1.65.2 --with pypdf python assignments/poster/build_poster_html.py [--copy-to DIR]
 
-Reads raw results only (results/t5894, t7585, t7607, t7766, t7767, t7768, t7799, cue_recall_v2). Rewrites the charts
+Reads raw results only (results/t5894, t7585, t7607, t7766 to t7768, t7799, clip_x_arch, cue_recall_v2). Rewrites the charts
 inside poster.html, then writes poster_a1.pdf and poster_a1.png beside it. Stops if a printed number differs from the
 raw files, if text overflows or is under the minimum size, or if the PDF is not one 594 x 841 mm page.
 """
@@ -20,16 +20,15 @@ R = ROOT / "results"
 W_MM, H_MM = 594, 841
 MIN_PT = 44 * W_MM / 900  # template minimum of 44 pt on a 900 mm wide slide, scaled to A1 width
 F = 10.3                  # chart text in mm (29.2 pt)
-T7 = 2.364624             # t quantile 0.975, 7 df
+T5, T7 = 2.570582, 2.364624  # t quantiles 0.975, 5 and 7 df
 INK, SOFT, RULE, HYPER, SLOTS, BASE = "#211c26", "#5b5462", "#d5d0d9", "#86338f", "#00708c", "#77717d"
 TABLES = {"T_clean_rs": "Matched", "T_eval": "Legacy", "T_heldout": "Unseen"}
 
 
 # ---------- core: numbers ----------
 def t_ci(xs):
-    """Mean and half width of the 95% t interval over eight seeds."""
-    assert len(xs) == 8
-    return mean(xs), T7 * stdev(xs) / sqrt(8)
+    """Mean and half width of the 95% t interval over six or eight seeds."""
+    return mean(xs), {6: T5, 8: T7}[len(xs)] * stdev(xs) / sqrt(len(xs))
 
 
 def money(v, plus=True):
@@ -49,6 +48,24 @@ def benchmark(levels):
             for t, name in TABLES.items() for arm in arms}
 
 
+def clip_arch(profit, summary):
+    """{(arm or "pooled", table): (mean, half, Holm p)}: clip 0.0125 minus 0.2, paired per seed.
+
+    Means and intervals come from the per-seed profits. They must agree with the study's scored summary, which
+    supplies the Holm p values (3 pooled contrasts, 9 arm contrasts).
+    """
+    arms, seeds, out = ("base_cc", "slot_pool", "m2_pool"), range(501, 507), {}
+    diff = lambda arm, t, s: profit[arm, .0125, s][t] - profit[arm, .2, s][t]
+    for r in summary["pooled"] + summary["cells"]:
+        arm, t = r.get("arch", "pooled"), r["table"]
+        m, half = t_ci([mean(diff(a, t, s) for a in (arms if arm == "pooled" else (arm,))) for s in seeds])
+        # The scorer rounds its t quantile, so half widths agree to about 0.05%.
+        assert abs(m - r["mean"]) < 1e-6 and abs(half - r["half"]) < 1e-3 * half, (arm, t, m, half, r)
+        out[arm, TABLES[t]] = m, half, r["p_holm"]
+    assert len(out) == 12
+    return out
+
+
 def saturation(final):
     """{(arm, table): [(update, mean, seeds)]} greedy profit at each checkpoint."""
     return {(arm, t): [(u, mean(final["levels"][str(u)][f"{arm}_{t}"]), final["levels"][str(u)][f"{arm}_{t}"])
@@ -61,12 +78,18 @@ def raw_numbers(d):
     clip, con = d["clip"], d["fcp"]["contrasts"]["m2_vs_slot_fcp|Unseen"]
     kls = [a["kl_last"] for a in d["final"]["arms"].values()]
     wm = {k: v["obs"] for k, v in d["wm"]["manipulation"]["rows"].items() if "_shuf_" not in k}
-    runs = d["final"]["runs"]
+    runs, ca = d["final"]["runs"], d["clip_arch"]
     return {
         "cue.mingru.239": f"{mean(d['cue']['cells']['mingru@239']['acc']):.1f}%",
         "clip.gain": money(clip["primary"]["mean"]),
         "clip.ci": span(clip["primary"]["ci_lo"], clip["primary"]["ci_hi"]),
         "clip.p": f"{clip['p_adj']:.4f}",
+        "clip_arch.slots.Matched": money(ca["slot_pool", "Matched"][0]),
+        "clip_arch.slots.Matched.p": f"{ca['slot_pool', 'Matched'][2]:.3f}",
+        "clip_arch.hyper.Matched": money(ca["m2_pool", "Matched"][0]),
+        "clip_arch.yang.Matched": money(ca["base_cc", "Matched"][0]),
+        "clip_arch.hyper.Unseen": money(ca["m2_pool", "Unseen"][0]),
+        "clip_arch.hyper.Unseen.p": f"{ca['m2_pool', 'Unseen'][2]:.3f}",
         "sat.oracle.Unseen": money(d["sat"]["oracle", "Unseen"][-1][1], plus=False),
         "sat.count": f"{sum(r['saturated_at'] is not None for r in runs.values())} of {len(runs)}",
         "sat.kl": f"{min(kls):.2f}–{max(kls):.2f}",
@@ -145,7 +168,7 @@ def benchmark_chart(g):
     rows = (("m2_pool", "Belief Hypernetwork", HYPER), ("slot_pool", "Valuation Slots", SLOTS),
             ("raw_exog_pool", "Concatenated", INK), ("raw_bneck16_pool", "Compressed", INK),
             ("oracle", "Goal-Aware Oracle", SOFT))
-    out, step, top, pw, bottom = [], 13.6, 17, 132, 17 + 13.6 * 5
+    out, step, top, pw, bottom = [], 11.8, 15, 132, 15 + 11.8 * 5
     for r, (arm, name, color) in enumerate(rows):
         out.append(text(0, top + step * (r + .5) + 3.7, name, color, bold=arm in ("m2_pool", "slot_pool")))
     for p, (table, sub) in enumerate((("Matched", "trained against"), ("Legacy", "2 of 3 new"), ("Unseen", "2 of 3 new"))):
@@ -184,17 +207,17 @@ def fairvalue_chart(c1):
 
 def clip_chart(curve):
     x = lambda c: 30 + (log10(c) - log10(.00625)) / log10(64) * 210
-    y = lambda v: 44 - (v - 10) * 3.8
-    out = [f'<rect x="{x(.00625) - 8}" y="0" width="{x(.025) - x(.00625) + 16:.1f}" height="44" fill="{HYPER}" fill-opacity=".09"/>',
-           f'<rect x="{x(.2) - 8:.1f}" y="0" width="{x(.4) - x(.2) + 16:.1f}" height="44" fill="{BASE}" fill-opacity=".13"/>',
-           text(x(.0125), 41, "low clip", HYPER, "middle", True), text(x(.283), 19.2, "standard", SOFT, "middle", True)]
+    y = lambda v: 40 - (v - 10) * 3.4
+    out = [f'<rect x="{x(.00625) - 8}" y="0" width="{x(.025) - x(.00625) + 16:.1f}" height="40" fill="{HYPER}" fill-opacity=".09"/>',
+           f'<rect x="{x(.2) - 8:.1f}" y="0" width="{x(.4) - x(.2) + 16:.1f}" height="40" fill="{BASE}" fill-opacity=".13"/>',
+           text(x(.0125), 37, "low clip", HYPER, "middle", True), text(x(.283), 17.6, "standard", SOFT, "middle", True)]
     for v in (10, 15, 20):
-        out += [line(22, y(v), 250, y(v)), text(18, min(y(v), 44) + 3.7, f"${v}", SOFT, "end")]
+        out += [line(22, y(v), 250, y(v)), text(18, min(y(v), 40) + 3.7, f"${v}", SOFT, "end")]
     out.append(f'<polyline points="{" ".join(f"{x(p["clip"]):.1f},{y(p["mean"]):.1f}" for p in curve)}" fill="none" stroke="{INK}" stroke-width="1"/>')
     for p in curve:
         out += [line(x(p["clip"]), y(p["ci_lo"]), x(p["clip"]), y(p["ci_hi"]), INK, 1.5, 'stroke-opacity=".5"'), dot(x(p["clip"]), y(p["mean"]), INK)]
-    out += [text(x(p["clip"]), 57, f'{p["clip"]:g}'.lstrip("0"), SOFT, "middle") for p in curve]
-    return svg(257, 59, out)
+    out += [text(x(p["clip"]), 53, f'{p["clip"]:g}'.lstrip("0"), SOFT, "middle") for p in curve]
+    return svg(257, 55, out)
 
 
 def spread(ys, gap):
@@ -213,7 +236,7 @@ def saturation_chart(sat):
     for arm, color, name in arms:
         out += [dot(lx + 3, 5.5, color, 2.9), text(lx + 9, 9.2, name, color, bold=True)]
         lx += {"Hypernetwork": 88, "Slots": 48}.get(name, 0)
-    y = lambda v: 73 - (v + 10) * .92
+    y = lambda v: 69.5 - (v + 10) * .86
     for p, table in enumerate(("Matched", "Unseen")):
         x0 = 20 + p * 122
         x = lambda u, x0=x0: x0 + 5 + (u - 1000) / 5000 * 64
@@ -223,29 +246,45 @@ def saturation_chart(sat):
             if p == 0:
                 out.append(text(x0 - 3, y(v) + 3.7, f"${v}", SOFT, "end"))
         for u in (1000, 3000, 6000):
-            out.append(text(x(u), 85, f"{u // 1000}k", SOFT, "middle"))
+            out.append(text(x(u), 81, f"{u // 1000}k", SOFT, "middle"))
         ends = spread([y(sat[a, table][-1][1]) for a, _, _ in arms], 10.4)
-        ends = [v - max(0, max(ends) - 70) for v in ends]  # keep clear of the axis labels
+        ends = [v - max(0, max(ends) - 67) for v in ends]  # keep clear of the axis labels
         for (arm, color, _), ly in zip(arms, ends):
             pts = sat[arm, table]
             out.append(f'<polyline points="{" ".join(f"{x(u):.1f},{y(m):.1f}" for u, m, _ in pts)}" fill="none" stroke="{color}" stroke-width="1.4"/>')
             out += [dot(x(u), y(m), color, 2.3) for u, m, _ in pts]
             out.append(text(x(6000) + 8, ly + 3.7, money(pts[-1][1], plus=False), color, bold=True))
-    return svg(257, 87, out)
+    return svg(257, 83, out)
 
 
 def fcp_chart(contrasts):
     x = lambda v: 136 + v * 6.2
     out = [dot(3, 5.5, HYPER, 2.9), text(9, 9.2, "Hypernetwork", HYPER, bold=True), dot(91, 5.5, SLOTS, 2.9), text(97, 9.2, "Slots", SLOTS, bold=True)]
     for v in (-8, 0, 8):
-        out += [line(x(v), 14, x(v), 75, INK if v == 0 else RULE, .5), text(x(v), 85, money(v)[:-3] if v else "$0", SOFT, "middle")]
+        out += [line(x(v), 14, x(v), 71, INK if v == 0 else RULE, .5), text(x(v), 81, money(v)[:-3] if v else "$0", SOFT, "middle")]
     for r, table in enumerate(("Matched", "Legacy", "Unseen")):
-        y = 19.5 + r * 21
+        y = 18.5 + r * 20
         out.append(text(0, y + 8.7, table, bold=True))
         for k, (arm, color) in enumerate((("m2", HYPER), ("slot", SLOTS))):
             c = contrasts[f"fcp_vs_matched_{arm}|{table}"]
             forest_row(out, x, y + k * 10, c["mean"], None, color, 257, (c["lo"], c["hi"]))
-    return svg(257, 87, out)
+    return svg(257, 83, out)
+
+
+def clip_arch_chart(ca):
+    """Pooled effect with its interval, and one small dot per agent under it."""
+    x, bottom = lambda v: 87 + v * 6.9, 37.5
+    out = []
+    for v in (-5, 0, 5, 10):
+        out += [line(x(v), 0, x(v), bottom, INK if v == 0 else RULE, .5),
+                text(x(v), bottom + 10, money(v)[:-3] if v else "$0", SOFT, "middle")]
+    for r, table in enumerate(("Matched", "Legacy", "Unseen")):
+        y, (m, half, p) = r * 12.5 + 4.5, ca["pooled", table]
+        out.append(text(0, y + 3.7, table, bold=True))
+        forest_row(out, x, y, m, half, INK, 205)
+        out.append(text(257, y + 3.7, f"p = {p:.3f}" if p < .1 else f"p = {p:.2f}", INK if p < .05 else SOFT, "end"))
+        out += [dot(x(ca[a, table][0]), y + 5, c, 1.9) for a, c in (("base_cc", BASE), ("slot_pool", SLOTS), ("m2_pool", HYPER))]
+    return svg(257, bottom + 12, out)
 
 
 def fill(html, charts):
@@ -262,7 +301,12 @@ def load():
     for f in (R / "t5894/confirm_optA").glob("*_h*_s*/result.json"):
         r = json.loads(f.read_text())
         levels[r["arm"], r["hidden"], r["seed"]] = {t: mean(v) for t, v in r["profit"].items()}
-    d = {"clip": j("t7607/scores.json")["scores"]["A"], "final": j("t7767/final.json"), "fcp": j("t7799/score.json"),
+    clip_runs = {}
+    for f in (R / "clip_x_arch/eval").glob("*.json"):
+        r = json.loads(f.read_text())
+        clip_runs[r["arch"], r["clip"], r["seed"]] = {t: mean(v) for t, v in r["profit"].items()}
+    assert len(clip_runs) == 36
+    d = {"clip_arch": clip_arch(clip_runs, j("clip_x_arch/summary.json")), "clip": j("t7607/scores.json")["scores"]["A"], "final": j("t7767/final.json"), "fcp": j("t7799/score.json"),
          "wm": j("t7768/summary.json"), "gated": j("t7766/summary.json"), "cue": j("cue_recall_v2/probe.json"),
          "c1": j("t7585/c1_score.json"), "bench": benchmark(levels)}
     d["sat"] = saturation(d["final"])
@@ -325,7 +369,8 @@ def main():
     fair, _ = fairvalue_chart(d["c1"])
     path.write_text(fill(html, {
         "deck": deck(), "interfaces": interfaces(), "benchmark": benchmark_chart(d["bench"]), "fairvalue": fair,
-        "clip": clip_chart(d["clip"]["curve"]), "saturation": saturation_chart(d["sat"]), "fcp": fcp_chart(d["fcp"]["contrasts"])}))
+        "clip": clip_chart(d["clip"]["curve"]), "saturation": saturation_chart(d["sat"]), "fcp": fcp_chart(d["fcp"]["contrasts"]),
+        "clip_arch": clip_arch_chart(d["clip_arch"])}))
     pdf, png = HERE / "poster_a1.pdf", HERE / "poster_a1.png"
     rep, sizes = render(path, pdf, png, a.scale), page_sizes(pdf)
     print(f"pages {len(sizes)}, " + ", ".join(f"{w:.2f} x {h:.2f} mm" for w, h in sizes))
