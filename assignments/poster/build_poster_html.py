@@ -23,6 +23,7 @@ F = 10.3                  # chart text in mm (29.2 pt)
 T5, T7 = 2.570582, 2.364624  # t quantiles 0.975, 5 and 7 df
 INK, SOFT, RULE, HYPER, SLOTS, BASE = "#211c26", "#5b5462", "#d5d0d9", "#86338f", "#00708c", "#77717d"
 TABLES = {"T_clean_rs": "Matched", "T_eval": "Legacy", "T_heldout": "Unseen"}
+SHOWN = {"Legacy": "Yang's bots"}  # printed name; the raw results keep "Legacy" in their keys
 
 
 # ---------- core: numbers ----------
@@ -174,7 +175,7 @@ def benchmark_chart(g):
     for p, (table, sub) in enumerate((("Matched", "trained against"), ("Legacy", "2 of 3 new"), ("Unseen", "2 of 3 new"))):
         x0 = 120 + p * (pw + 9)
         x = lambda v, x0=x0: x0 + (v + 4) * 3.3
-        out += [text(x0, 9, table, bold=True, size=12), text(x0 + pw, 9, sub, SOFT, "end")]
+        out += [text(x0, 9, SHOWN.get(table, table), bold=True, size=12), text(x0 + pw, 9, sub, SOFT, "end")]
         for v in (0, 10, 20):
             out += [line(x(v), top, x(v), bottom, INK if v == 0 else RULE, .5), text(x(v), bottom + 10.5, f"${v}", SOFT, "middle")]
         for r, (arm, _, color) in enumerate(rows):
@@ -264,7 +265,7 @@ def fcp_chart(contrasts):
         out += [line(x(v), 14, x(v), 71, INK if v == 0 else RULE, .5), text(x(v), 81, money(v)[:-3] if v else "$0", SOFT, "middle")]
     for r, table in enumerate(("Matched", "Legacy", "Unseen")):
         y = 18.5 + r * 20
-        out.append(text(0, y + 8.7, table, bold=True))
+        out.append(text(0, y + 8.7, SHOWN.get(table, table), bold=True))
         for k, (arm, color) in enumerate((("m2", HYPER), ("slot", SLOTS))):
             c = contrasts[f"fcp_vs_matched_{arm}|{table}"]
             forest_row(out, x, y + k * 10, c["mean"], None, color, 257, (c["lo"], c["hi"]))
@@ -273,14 +274,14 @@ def fcp_chart(contrasts):
 
 def clip_arch_chart(ca):
     """Pooled effect with its interval, and one small dot per agent under it."""
-    x, bottom = lambda v: 87 + v * 6.9, 37.5
+    x, bottom = lambda v: 97 + v * 6, 37.5
     out = []
     for v in (-5, 0, 5, 10):
         out += [line(x(v), 0, x(v), bottom, INK if v == 0 else RULE, .5),
                 text(x(v), bottom + 10, money(v)[:-3] if v else "$0", SOFT, "middle")]
     for r, table in enumerate(("Matched", "Legacy", "Unseen")):
         y, (m, half, p) = r * 12.5 + 4.5, ca["pooled", table]
-        out.append(text(0, y + 3.7, table, bold=True))
+        out.append(text(0, y + 3.7, SHOWN.get(table, table), bold=True))
         forest_row(out, x, y, m, half, INK, 205)
         out.append(text(257, y + 3.7, f"p = {p:.3f}" if p < .1 else f"p = {p:.2f}", INK if p < .05 else SOFT, "end"))
         out += [dot(x(ca[a, table][0]), y + 5, c, 1.9) for a, c in (("base_cc", BASE), ("slot_pool", SLOTS), ("m2_pool", HYPER))]
