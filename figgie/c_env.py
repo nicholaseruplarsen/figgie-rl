@@ -90,7 +90,7 @@ class CVecEnv:
         profits = [float(p) for p in e.settle()]
         return dict(profit=profits[me], win=profits[me] == max(profits), lifts=self.lifts[i],
                     opp_ids=[("heur", n) for n in self.names[i]],
-                    opp_profits=[profits[p] for p in range(4) if p != me])
+                    opp_profits=[profits[p] for p in range(4) if p != me], trades=int(e.state()["n_trades"]))
 
     def reset(self):
         for i in range(self.n):

@@ -41,6 +41,8 @@ look. Training and recording deals are listed because they must not be reused as
 | 2700000 | 2739999 | T_clean_rs, T_eval, T_heldout | 301-308, 401-402 | T-7767, T-7768 | 2026-12-22 (world-model accuracy check, smoke, T-7767 KL bank) | development |
 | 2810000 | 2889999 | T_clean_rs, T_eval, T_heldout | 301-308 | T-7799 | 2026-12-24 | opened |
 | 3000000 | 3059999 | T_clean_rs, T_eval, T_heldout | 501-506 | T-7798 | 2026-12-24 | opened |
+| 2900000 | 2900039 | T_clean_rs, T_eval, T_heldout | 501-506 | T-7798, T-7833 (smoke) | 2026-12-25 | development |
+| 3100000 | 3100199 | T_clean_rs, T_eval, T_heldout | all | T-7833 (in-training dev evals) | 2026-12-25 | development |
 
 T-7585 covers its main analysis and C1, the FairValue comparison sealed in `results/t7585/C1_PREREG.md`.
 

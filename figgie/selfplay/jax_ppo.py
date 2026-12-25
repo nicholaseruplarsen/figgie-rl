@@ -5,6 +5,7 @@ starting from a zero recurrent state and ending in its final reward: no bootstra
 With league_frac > 0, that share of games has one learner seat and three seats played by a past snapshot (FSP).
 The belief head reads the policy's recurrent state and predicts the deck, so it trains on self-play data.
 """
+import time
 from functools import partial
 from typing import NamedTuple
 
@@ -106,7 +107,8 @@ def loss_fn(w, batch, cfg):
     goal = batch["goal"][..., None]
     nll = -mean(jnp.log(jnp.take_along_axis(goal_probs(belief), goal, -1)[..., 0] + 1e-9))
     count_nll = -mean(jnp.log(jnp.take_along_axis(batch["obs"][..., GP], goal, -1)[..., 0] + 1e-9))
-    stats = dict(policy_loss=pg, value_loss=vf, entropy=entropy, deck_ce=deck_ce, goal_nll=nll,
+    ratio_max = jnp.where(weight > 0, ratio, 0.0).max()
+    stats = dict(ratio_max=ratio_max, policy_loss=pg, value_loss=vf, entropy=entropy, deck_ce=deck_ce, goal_nll=nll,
                  counting_goal_nll=count_nll, approx_kl=mean(ratio - 1 - jnp.log(ratio)),
                  clip_frac=mean((jnp.abs(ratio - 1) > cfg.clip).astype(jnp.float32)))
     return total, stats
@@ -125,13 +127,17 @@ def ppo_update(w, opt_state, key, seq, cfg):
         w, opt_state = carry
         batch = dict({k: v[:, idx] for k, v in seq.items()}, weight=weight[idx])
         (_, stats), grad = jax.value_and_grad(loss_fn, has_aux=True)(w, batch, cfg)
+        stats["grad_norm"] = optax.global_norm(grad)
         updates, opt_state = tx.update(grad, opt_state, w)
         return (optax.apply_updates(w, updates), opt_state), stats
 
     idx = jnp.stack([jax.random.permutation(k, weight.shape[0])[:size * cfg.minibatches]
                      for k in jax.random.split(key, cfg.epochs)]).reshape(cfg.epochs * cfg.minibatches, size)
     (w, opt_state), stats = jax.lax.scan(minibatch, (w, opt_state), idx)
-    return w, opt_state, {k: v.mean() for k, v in stats.items()}
+    var = lambda x: ((x - (x * weight).sum() / (x.shape[0] * weight.sum())) ** 2 * weight).sum()   # noqa: E731
+    out = {k: v.max() if k == "ratio_max" else v.mean() for k, v in stats.items()}
+    out["explained_variance"] = 1 - var(seq["ret"] - seq["value"]) / (var(seq["ret"]) + 1e-8)
+    return w, opt_state, out
 
 
 def league_seats(key, envs, frac):
@@ -146,12 +152,19 @@ def update(w, opt_state, carry, key, cfg, snapshot=None):
     key, k_seats, k_perm = jax.random.split(key, 3)
     frozen = league_seats(k_seats, cfg.envs, cfg.league_frac if snapshot is not None else 0.0)
     opp = None if cfg.league_frac == 0 else (snapshot if snapshot is not None else w, frozen)
-    carry, data = jax_run.collect(w, carry, GAME_STEPS, opp=opp, lift_alpha=cfg.lift_alpha, slim=True)
+    t0 = time.time()
+    carry, data = jax.block_until_ready(
+        jax_run.collect(w, carry, GAME_STEPS, opp=opp, lift_alpha=cfg.lift_alpha, slim=True))
+    t1 = time.time()
+    traded = data.pop("traded")                                       # [T, envs, suit]
+    market = dict(trades_per_game=traded.sum() / cfg.envs, pass_rate=(data["action"] == 0).mean(),
+                  goal_suit_share=(traded * jax.nn.one_hot(data["goal"], fj.NP)).sum() / jnp.maximum(traded.sum(), 1))
     seq = seat_sequences(data, carry["final_reward"])
     seq["weight"] = (~frozen).reshape(-1).astype(jnp.float32)
     reward = seq["reward"].mean()
     w, opt_state, stats = ppo_update(w, opt_state, k_perm, seq, cfg)
-    stats["reward_per_step"] = reward
+    jax.block_until_ready(w)
+    stats.update(market, reward_per_step=reward, collect_s=t1 - t0, learn_s=time.time() - t1)
     return w, opt_state, carry, key, stats
 
 

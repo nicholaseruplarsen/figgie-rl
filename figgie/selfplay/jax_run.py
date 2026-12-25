@@ -69,7 +69,10 @@ def step(w, c, _, opp=None, lift_alpha=0.0, slim=False):
         del out["h"], out["belief"]
     hs = c["h"].at[rows, seat].set(h_new)
 
+    before = s.trades_per_suit
     s = jax.vmap(fj.turn, in_axes=(0, 0, 0, None))(s, seat, action, lift_alpha)
+    if slim:
+        out["traded"] = s.trades_per_suit - before                                     # [envs, suit]
     fresh = jax.vmap(fj.random_order)(jax.random.split(k_order, n))
     s = s._replace(order=jnp.where((s.pos == 0)[:, None], fresh, s.order))
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import pickle
 import socket
@@ -133,7 +134,25 @@ def cmd_train_sp(a):
                      dict(cfg._asdict(), arm=a.name, seed=a.seed, init=init, updates=upd, engine="jax"),
                      run / f"rsrun_{a.name}_s{a.seed}", seed=a.seed, ticket=os.environ.get("COMPUTE_JOB"),
                      tags={"rs.title": f"Figgie self-play: {a.name} (seed {a.seed})"}, links={"post": POST})
+    from figgie import c_eval, telemetry as T
+    from figgie.rl.policy import load_net
+
+    ref, mon, started = load_net(REF).eval(), T.Sys(), time.time()
+    deals = list(range(T.DEV_FIRST, T.DEV_FIRST + (8 if a.smoke else T.DEV_DEALS)))
+
+    def dev(w, u):
+        ck = J.to_checkpoint(w, hidden)
+        torch.save(ck, run / "dev.pt")
+        with torch.random.fork_rng(devices=[]):
+            net = load_net(run / "dev.pt").eval()
+        row = c_eval.dev_eval(net, ref, deals, belief=(ck["belief"]["belief.weight"], ck["belief"]["belief.bias"]))
+        (run / "dev.pt").unlink()
+        T.append_curve(run, u, row)
+        return row
+
     log = open(run / "train_log.jsonl", "a")
+    if first == 0 and rs is not None:
+        rs.log(dev(w, 0), step=0)
     for u in range(first + 1, upd + 1):
         t = time.time()
         snap = None
@@ -143,17 +162,32 @@ def cmd_train_sp(a):
         row = {k: float(v) for k, v in stats.items()}
         if cfg.league_frac and u % cfg.snap_every == 0:
             pool = (pool + [jax.tree.map(np.asarray, w)])[-cfg.pool_size:]
-        row["agent_steps_per_s"] = envs * J.GAME_STEPS / (time.time() - t)
-        log.write(json.dumps(dict(update=u, **row)) + "\n")
+        rows = envs * J.GAME_STEPS
+        collect_s, learn_s = row.pop("collect_s"), row.pop("learn_s")
+        ev = dev(w, u) if T.eval_due(u, upd) else {}
+        tick = time.time() - t
+        names = dict(policy_loss="policy_loss", value_loss="value_loss", entropy="entropy", approx_kl="kl",
+                     clip_frac="clipfrac", explained_variance="explained_variance", grad_norm="grad_norm",
+                     ratio_max="ratio_max")
+        out = {f"opt/{v}": row[k] for k, v in names.items()}
+        out.update({f"market/{k}": row[k] for k in ("trades_per_game", "pass_rate", "goal_suit_share")})
+        out.update({"opt/lr": cfg.lr, "train/reward_per_step": row["reward_per_step"], "belief/ce_loss": row["deck_ce"],
+                    "belief/info_gain_in_dist_bits": (row["counting_goal_nll"] - row["goal_nll"]) / math.log(2),
+                    "perf/sps": rows / tick, "perf/env_sps": rows / collect_s, "perf/train_sps": rows / learn_s,
+                    "perf/uptime_s": time.time() - started, "perf/frac_env": collect_s / tick,
+                    "perf/frac_train": learn_s / tick, "perf/frac_eval": ev.get("perf/eval_s", 0.0) / tick})
+        out.update(mon.row())
+        out.update(ev)
+        log.write(json.dumps(dict(update=u, **row, **out)) + "\n")
         log.flush()
         if rs is not None:
-            rs.log({f"train/{k}": v for k, v in row.items()}, step=u)
+            rs.log(out, step=u)
         if u % save_every == 0 or u == upd:
             with open(str(latest) + ".tmp", "wb") as f:
                 pickle.dump(dict(jax.tree.map(np.asarray, dict(w=w, opt_state=opt_state, carry=carry, key=key)),
                                  pool=pool, upd=u), f)
             os.replace(str(latest) + ".tmp", latest)
-            print(f"  [{run.name}] upd {u}/{upd} {row['agent_steps_per_s']:.0f} steps/s ent={row['entropy']:.3f}", flush=True)
+            print(f"  [{run.name}] upd {u}/{upd} {out['perf/sps']:.0f} steps/s ent={row['entropy']:.3f}", flush=True)
     log.close()
     torch.save(J.to_checkpoint(w, hidden), run / "final.pt")
     if rs is not None:
@@ -178,10 +212,46 @@ def cmd_train_c(a):
     if not bc.exists():
         raise SystemExit(f"missing {bc}: run scripts/t5894_ladder.py bc --hidden {hidden} --heur-pool tclean once")
     L.init_ckpt("base_cc", hidden, run / "init.pt", "tclean")
+    from figgie import c_eval, telemetry as T
+    from figgie.rl.policy import load_net
+
+    ref, mon, started = load_net(REF).eval(), T.Sys(), time.time()
+    deals = list(range(T.DEV_FIRST, T.DEV_FIRST + (8 if a.smoke else T.DEV_DEALS)))
+
+    def dev(net, u):                                          # on a CPU copy; dev_eval keeps the torch RNG
+        with torch.random.fork_rng(devices=[]):
+            copy = load_net(run / "init.pt")
+        copy.load_state_dict({k: v.cpu() for k, v in net.state_dict().items()})
+        row = c_eval.dev_eval(copy.eval(), ref, deals)
+        T.append_curve(run, u, row)
+        return row
+
+    def telemetry(net, u, last, t):
+        ev = dev(net, u) if T.eval_due(u, upd) else {}
+        tick = t["tick"] + ev.get("perf/eval_s", 0.0)
+        out = {"opt/policy_loss": last["pg"], "opt/value_loss": last["vf"], "opt/entropy": last["ent"],
+               "opt/kl": last["kl"], "opt/clipfrac": last["clipfrac"], "opt/explained_variance": last["ev"],
+               "opt/grad_norm": t["grad_norm"], "opt/ratio_max": t["ratio_max"], "opt/lr": t["lr"],
+               "perf/sps": t["rows"] / tick, "perf/env_sps": t["rows"] / t["env_s"],
+               "perf/train_sps": t["rows"] / t["train_s"], "perf/uptime_s": time.time() - started,
+               "perf/frac_env": t["env_s"] / tick, "perf/frac_infer": t["infer_s"] / tick,
+               "perf/frac_train": t["train_s"] / tick, "perf/frac_eval": ev.get("perf/eval_s", 0.0) / tick,
+               "market/pass_rate": float((t["actions"] == 0).float().mean())}
+        trades = [i["trades"] for i in t["infos"]]
+        if trades:
+            out["market/trades_per_game"] = sum(trades) / len(trades)
+        out.update(mon.row())
+        out.update(ev)
+        return out
+
+    def on_update(net, u, row):                               # update 0: the BC start of the curve
+        if u == 0:
+            dev(net, 0)
     N.train_arm_seed("base_cc", a.seed, L.FLOW["base_cc"], str(run / "init.pt"), run, updates=upd, envs=envs,
                      steps=steps, clip=clip, p_sp=0.0, heur="tclean", engine="c",
                      device="cuda" if torch.cuda.is_available() else "cpu", snap_every=10 ** 9, rs_parent_dir=run,
-                     track=TRACK_PROJECT, rs_name=f"t7833-{a.name}-s{a.seed}", kb_post=POST)
+                     track=TRACK_PROJECT, rs_name=f"t7833-{a.name}-s{a.seed}", kb_post=POST,
+                     telemetry=telemetry, on_update=on_update)
     close_run(a, run, prov, t0, updates=upd, envs=envs, steps=steps, hidden=hidden, clip=clip, engine="c",
               bc_sha256=sha(bc))
 

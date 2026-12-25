@@ -145,7 +145,7 @@ def train_arm_seed(
     on_update=None,         # T-7766: called as on_update(net, update, row) at update 0 and after every update
     fresh_on_resume: bool = False,  # T-7767: a resumed run draws new deals and action noise instead of replaying its first ones
     aux=None,               # T-7768: figgie.rl.world_model.AuxLoss, an extra loss on the unrolled policy state
-    engine: str = "py",     # T-7833: "c" steps the games in figgie/c_engine (figgie.c_env.CVecEnv)
+    engine: str = "py", telemetry=None,     # T-7833: "c" steps the games in figgie/c_engine (figgie.c_env.CVecEnv)
 ) -> dict:
     run_dir.mkdir(parents=True, exist_ok=True)
     final_pt = run_dir / "final.pt"
@@ -250,6 +250,7 @@ def train_arm_seed(
         infos = []
         venv.sync(pool)
         net.eval()
+        env_s = infer_s = 0.0
         with torch.no_grad():
             for t in range(T):
                 X = torch.from_numpy(Xc).to(dev)
@@ -258,13 +259,17 @@ def train_arm_seed(
                 Ds[t] = start
                 if t % chunk == 0:
                     Hs[t] = h
+                t_a = time.time()
                 logits, v, h = net.step(X, h, M)
                 if aux is not None:
                     Zs[t] = net.last_z
                 dist = torch.distributions.Categorical(logits=logits)
                 a = dist.sample()
                 Xs[t], Ms[t], As[t], LPs[t], Vs[t] = X, M, a, dist.log_prob(a), v
-                Xc, Mc, R, Dn, new = venv.step(a.cpu().numpy())
+                act = a.cpu().numpy()                      # waits for the device
+                t_b = time.time()
+                Xc, Mc, R, Dn, new = venv.step(act)
+                infer_s, env_s = infer_s + t_b - t_a, env_s + time.time() - t_b
                 Rs[t] = torch.from_numpy(R).to(dev)
                 start = torch.from_numpy(Dn.astype(np.float32)).to(dev)
                 for info in new:
@@ -286,6 +291,8 @@ def train_arm_seed(
         if aux is not None:
             aux.prepare(net, upd, Xs, Zs, As, Rs, Ds)
         net.train()
+        t_learn = time.time()
+        ratio_max, norms = 0.0, []
         chunks = list(range(0, T, chunk))
         stats = dict(pg=0.0, vf=0.0, ent=0.0, kl=0.0, clipfrac=0.0, n=0)
         gnorms = []
@@ -317,9 +324,13 @@ def train_arm_seed(
                     lr_ = lp - LPs[sl]
                     stats["kl"] += ((lr_.exp() - 1) - lr_).mean().item()
                     stats["clipfrac"] += ((ratio - 1).abs() > clip).float().mean().item()
+                    if telemetry is not None:
+                        ratio_max = max(ratio_max, ratio.max().item())
                 if (k + 1) % accum == 0 or k == len(chunks) - 1:
                     # the world model's own weights are clipped apart, so the policy keeps its full clipping budget
                     gn = torch.nn.utils.clip_grad_norm_([p for name, p in net.named_parameters() if not name.startswith("wm.")], max_grad_norm)
+                    if telemetry is not None:
+                        norms.append(gn.item())
                     if aux is not None:
                         gnorms.append(gn.item())
                         torch.nn.utils.clip_grad_norm_(net.wm.parameters(), max_grad_norm)
@@ -353,6 +364,10 @@ def train_arm_seed(
         logf.flush()
         if rs is not None:
             m = {f"train/{k}": float(v) for k, v in last_row.items() if k not in ("update", "sec") and isinstance(v, (int, float))}
+            if telemetry is not None:
+                m.update(telemetry(net, upd, last_row, dict(
+                    rows=B * T, tick=time.time() - t0, env_s=env_s, infer_s=infer_s, train_s=time.time() - t_learn,
+                    ratio_max=ratio_max, grad_norm=float(np.mean(norms)), lr=lr, actions=As, infos=infos)))
             rs.log(m, step=upd)
         if upd % 50 == 0 or upd == updates:
             save_full_checkpoint(latest_pt, net, opt, pool, upd, resumed_count)

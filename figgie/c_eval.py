@@ -5,17 +5,25 @@ batched here, so a draw can differ from the Python evaluator's when two probabil
 """
 from __future__ import annotations
 
+import time
 from multiprocessing import get_context
 
 import numpy as np
 import torch
 
 from .c_engine import BOT_KINDS, EXTERNAL, CEnv
+from .engine import DECK_GOAL
+
+
+IS_GOAL = np.eye(4, dtype=np.float32)[list(DECK_GOAL)]          # [deck, suit]
 
 
 @torch.no_grad()
-def play_deals(net, ref, tables, deals):
-    """tables[g] = the four seat names of deals[g] ("EGO", "PPO_REF" or a bot). Returns EGO's $ profit per deal."""
+def play_deals(net, ref, tables, deals, belief=None, extra=None):
+    """tables[g] = the four seat names of deals[g] ("EGO", "PPO_REF" or a bot). Returns EGO's $ profit per deal.
+
+    extra, a dict, collects win (EGO's profit is the table's best) and trades per deal, and with belief = (weight,
+    bias) of a deck head, EGO's per-turn goal NLL under that head and under card counting. Play is unaffected."""
     envs, h, gens, ego = [], {}, {}, []
     for k, (g, seated) in enumerate(zip(deals, tables)):
         e = CEnv()
@@ -48,10 +56,45 @@ def play_deals(net, ref, tables, deals):
                 probs = torch.softmax(logits, -1)
                 acts = [int(torch.multinomial(probs[j:j + 1], 1, generator=gens[r[0], r[1]]))
                         for j, r in enumerate(rows)]
+            if extra is not None and belief is not None and name == "EGO":
+                goal = torch.tensor([int(envs[r[0]].state()["goal"]) for r in rows])[:, None]
+                deck = torch.softmax(state @ belief[0].T + belief[1], -1)
+                for key, p in (("belief_nll", deck @ torch.from_numpy(IS_GOAL)), ("count_nll", x[:, 45:49])):
+                    extra.setdefault(key, []).extend((-torch.log(p.gather(1, goal)[:, 0] + 1e-9)).tolist())
             for j, (r, a) in enumerate(zip(rows, acts)):
                 h[r[0], r[1]] = state[j:j + 1]
                 envs[r[0]].turn(a)
-    return [float(e.settle()[s]) for e, s in zip(envs, ego)]
+    out = []
+    for e, s in zip(envs, ego):
+        profits = e.settle()
+        out.append(float(profits[s]))
+        if extra is not None:
+            extra.setdefault("win", []).append(bool(profits[s] == profits.max()))
+            extra.setdefault("trades", []).append(int(e.state()["n_trades"]))
+    return out
+
+
+DEV_NAMES = {"T_clean_rs": "matched", "T_eval": "legacy", "T_heldout": "unseen"}
+
+
+def dev_eval(net, ref, deals, belief=None):
+    """In-process eval of a live net on the dev deals: eval/*, belief/info_gain_unseen_bits, market/dev_*.
+    Leaves torch's global CPU generator where it was."""
+    from neon_e2b_train_eval import seat_table
+
+    row, t0 = {}, time.time()
+    with torch.random.fork_rng(devices=[]):
+        for kind, name in DEV_NAMES.items():
+            extra = {}
+            profit = play_deals(net, ref, [seat_table(kind, g) for g in deals], deals, belief, extra)
+            row[f"eval/{name}_profit"] = float(np.mean(profit))
+            row[f"eval/{name}_win"] = float(np.mean(extra["win"]))
+            row[f"market/dev_{name}_trades_per_game"] = float(np.mean(extra["trades"]))
+            if belief is not None and name == "unseen":
+                row["belief/info_gain_unseen_bits"] = float(
+                    (np.mean(extra["count_nll"]) - np.mean(extra["belief_nll"])) / np.log(2))
+    row["perf/eval_s"] = time.time() - t0
+    return row
 
 
 def _worker(job):
