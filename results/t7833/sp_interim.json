@@ -1,0 +1,323 @@
+{
+ "contrast": [
+  {
+   "arm": "sp",
+   "base": "base_cc_c0p2",
+   "table": "T_clean_rs",
+   "label": "Matched",
+   "mean": 6.447888888888888,
+   "half": 4.054439680378672,
+   "p": 0.00945854565537263,
+   "seeds": [
+    3.3230000000000004,
+    8.688749999999999,
+    9.118416666666665,
+    3.011249999999997,
+    11.718,
+    2.827916666666667
+   ]
+  },
+  {
+   "arm": "sp",
+   "base": "base_cc_c0p2",
+   "table": "T_eval",
+   "label": "Legacy",
+   "mean": 18.90838888888889,
+   "half": 8.820653567479749,
+   "p": 0.0026906817237933867,
+   "seeds": [
+    27.754333333333335,
+    8.265166666666666,
+    30.01383333333333,
+    14.029166666666669,
+    18.2175,
+    15.170333333333334
+   ]
+  },
+  {
+   "arm": "sp",
+   "base": "base_cc_c0p2",
+   "table": "T_heldout",
+   "label": "Unseen",
+   "mean": -0.8118611111111113,
+   "half": 1.6235896963748926,
+   "p": 0.2549016336338624,
+   "seeds": [
+    -0.7592500000000002,
+    0.8505833333333332,
+    -0.2125833333333338,
+    0.5478333333333341,
+    -2.3023333333333333,
+    -2.995416666666667
+   ]
+  }
+ ],
+ "levels": {
+  "T_clean_rs": {
+   "sp": {
+    "mean": 16.395458333333334,
+    "half": 1.7024084562753456,
+    "p": 2.0041703332474015e-06,
+    "seeds": [
+     14.0335,
+     17.6105,
+     17.32875,
+     17.79433333333333,
+     16.936,
+     14.669666666666666
+    ]
+   },
+   "baseline": {
+    "mean": 9.947569444444445,
+    "half": 3.4490805714564496,
+    "p": 0.0007024474261339009,
+    "seeds": [
+     10.7105,
+     8.92175,
+     8.210333333333335,
+     14.783083333333334,
+     5.218,
+     11.84175
+    ]
+   }
+  },
+  "T_eval": {
+   "sp": {
+    "mean": 16.452638888888888,
+    "half": 3.3451881805708505,
+    "p": 5.496025760820533e-05,
+    "seeds": [
+     15.608833333333333,
+     13.624583333333334,
+     19.50358333333333,
+     17.314666666666668,
+     20.331916666666668,
+     12.33225
+    ]
+   },
+   "baseline": {
+    "mean": -2.4557499999999997,
+    "half": 7.767620448819119,
+    "p": 0.453265825717322,
+    "seeds": [
+     -12.1455,
+     5.359416666666667,
+     -10.51025,
+     3.2855,
+     2.1144166666666666,
+     -2.8380833333333335
+    ]
+   }
+  },
+  "T_heldout": {
+   "sp": {
+    "mean": 2.777722222222222,
+    "half": 1.821113637712921,
+    "p": 0.011164996507972758,
+    "seeds": [
+     2.93375,
+     3.6723333333333334,
+     3.8880833333333333,
+     4.681916666666667,
+     0.0016666666666666145,
+     1.4885833333333331
+    ]
+   },
+   "baseline": {
+    "mean": 3.5895833333333336,
+    "half": 0.8919375633028029,
+    "p": 0.0001451227963829016,
+    "seeds": [
+     3.693,
+     2.82175,
+     4.100666666666667,
+     4.134083333333333,
+     2.304,
+     4.484
+    ]
+   }
+  }
+ },
+ "dev_first_last": {
+  "601": [
+   {
+    "update": 0,
+    "eval/matched_profit": -7.48,
+    "eval/matched_win": 0.435,
+    "market/dev_matched_trades_per_game": 23.47,
+    "eval/legacy_profit": 8.166666666666666,
+    "eval/legacy_win": 0.54,
+    "market/dev_legacy_trades_per_game": 13.415,
+    "eval/unseen_profit": -13.315,
+    "eval/unseen_win": 0.225,
+    "market/dev_unseen_trades_per_game": 6.68,
+    "belief/info_gain_unseen_bits": -0.1868584215350997,
+    "perf/eval_s": 15.869337320327759
+   },
+   {
+    "update": 500,
+    "eval/matched_profit": 11.49,
+    "eval/matched_win": 0.245,
+    "market/dev_matched_trades_per_game": 30.365,
+    "eval/legacy_profit": 8.601666666666667,
+    "eval/legacy_win": 0.44,
+    "market/dev_legacy_trades_per_game": 14.14,
+    "eval/unseen_profit": -1.975,
+    "eval/unseen_win": 0.105,
+    "market/dev_unseen_trades_per_game": 10.96,
+    "belief/info_gain_unseen_bits": -1.8052333728126184,
+    "perf/eval_s": 14.339606046676636
+   }
+  ],
+  "602": [
+   {
+    "update": 0,
+    "eval/matched_profit": -7.48,
+    "eval/matched_win": 0.435,
+    "market/dev_matched_trades_per_game": 23.47,
+    "eval/legacy_profit": 8.166666666666666,
+    "eval/legacy_win": 0.54,
+    "market/dev_legacy_trades_per_game": 13.415,
+    "eval/unseen_profit": -13.315,
+    "eval/unseen_win": 0.225,
+    "market/dev_unseen_trades_per_game": 6.68,
+    "belief/info_gain_unseen_bits": -0.16994153453411892,
+    "perf/eval_s": 12.54683780670166
+   },
+   {
+    "update": 500,
+    "eval/matched_profit": 13.32,
+    "eval/matched_win": 0.32,
+    "market/dev_matched_trades_per_game": 28.59,
+    "eval/legacy_profit": 9.19,
+    "eval/legacy_win": 0.47,
+    "market/dev_legacy_trades_per_game": 13.73,
+    "eval/unseen_profit": -1.475,
+    "eval/unseen_win": 0.16,
+    "market/dev_unseen_trades_per_game": 9.455,
+    "belief/info_gain_unseen_bits": -1.5946659990874097,
+    "perf/eval_s": 11.388967275619507
+   }
+  ],
+  "603": [
+   {
+    "update": 0,
+    "eval/matched_profit": -7.48,
+    "eval/matched_win": 0.435,
+    "market/dev_matched_trades_per_game": 23.47,
+    "eval/legacy_profit": 8.166666666666666,
+    "eval/legacy_win": 0.54,
+    "market/dev_legacy_trades_per_game": 13.415,
+    "eval/unseen_profit": -13.315,
+    "eval/unseen_win": 0.225,
+    "market/dev_unseen_trades_per_game": 6.68,
+    "belief/info_gain_unseen_bits": -0.13367096302353057,
+    "perf/eval_s": 62.633896589279175
+   },
+   {
+    "update": 500,
+    "eval/matched_profit": 14.895,
+    "eval/matched_win": 0.325,
+    "market/dev_matched_trades_per_game": 28.85,
+    "eval/legacy_profit": 14.815,
+    "eval/legacy_win": 0.53,
+    "market/dev_legacy_trades_per_game": 14.685,
+    "eval/unseen_profit": -1.355,
+    "eval/unseen_win": 0.16,
+    "market/dev_unseen_trades_per_game": 9.81,
+    "belief/info_gain_unseen_bits": -1.4355209058652414,
+    "perf/eval_s": 60.73368501663208
+   }
+  ],
+  "604": [
+   {
+    "update": 0,
+    "eval/matched_profit": -7.48,
+    "eval/matched_win": 0.435,
+    "market/dev_matched_trades_per_game": 23.47,
+    "eval/legacy_profit": 8.166666666666666,
+    "eval/legacy_win": 0.54,
+    "market/dev_legacy_trades_per_game": 13.415,
+    "eval/unseen_profit": -13.315,
+    "eval/unseen_win": 0.225,
+    "market/dev_unseen_trades_per_game": 6.68,
+    "belief/info_gain_unseen_bits": -0.17519881095535456,
+    "perf/eval_s": 26.171390295028687
+   },
+   {
+    "update": 500,
+    "eval/matched_profit": 15.28,
+    "eval/matched_win": 0.31,
+    "market/dev_matched_trades_per_game": 29.93,
+    "eval/legacy_profit": 12.976666666666665,
+    "eval/legacy_win": 0.48,
+    "market/dev_legacy_trades_per_game": 14.37,
+    "eval/unseen_profit": -2.345,
+    "eval/unseen_win": 0.145,
+    "market/dev_unseen_trades_per_game": 10.105,
+    "belief/info_gain_unseen_bits": -1.7713438354550612,
+    "perf/eval_s": 25.92860722541809
+   }
+  ],
+  "605": [
+   {
+    "update": 0,
+    "eval/matched_profit": -7.48,
+    "eval/matched_win": 0.435,
+    "market/dev_matched_trades_per_game": 23.47,
+    "eval/legacy_profit": 8.166666666666666,
+    "eval/legacy_win": 0.54,
+    "market/dev_legacy_trades_per_game": 13.415,
+    "eval/unseen_profit": -13.315,
+    "eval/unseen_win": 0.225,
+    "market/dev_unseen_trades_per_game": 6.68,
+    "belief/info_gain_unseen_bits": -0.17902454851749397,
+    "perf/eval_s": 20.808268547058105
+   },
+   {
+    "update": 500,
+    "eval/matched_profit": 10.17,
+    "eval/matched_win": 0.305,
+    "market/dev_matched_trades_per_game": 29.12,
+    "eval/legacy_profit": 12.205,
+    "eval/legacy_win": 0.5,
+    "market/dev_legacy_trades_per_game": 14.325,
+    "eval/unseen_profit": -9.135,
+    "eval/unseen_win": 0.125,
+    "market/dev_unseen_trades_per_game": 9.475,
+    "belief/info_gain_unseen_bits": -1.8510398659085863,
+    "perf/eval_s": 19.788463354110718
+   }
+  ],
+  "606": [
+   {
+    "update": 0,
+    "eval/matched_profit": -7.48,
+    "eval/matched_win": 0.435,
+    "market/dev_matched_trades_per_game": 23.47,
+    "eval/legacy_profit": 8.166666666666666,
+    "eval/legacy_win": 0.54,
+    "market/dev_legacy_trades_per_game": 13.415,
+    "eval/unseen_profit": -13.315,
+    "eval/unseen_win": 0.225,
+    "market/dev_unseen_trades_per_game": 6.68,
+    "belief/info_gain_unseen_bits": -0.14332063904906495,
+    "perf/eval_s": 15.996273040771484
+   },
+   {
+    "update": 500,
+    "eval/matched_profit": 9.52,
+    "eval/matched_win": 0.25,
+    "market/dev_matched_trades_per_game": 30.505,
+    "eval/legacy_profit": 8.215,
+    "eval/legacy_win": 0.415,
+    "market/dev_legacy_trades_per_game": 13.19,
+    "eval/unseen_profit": -4.18,
+    "eval/unseen_win": 0.09,
+    "market/dev_unseen_trades_per_game": 9.735,
+    "belief/info_gain_unseen_bits": -1.720093377476428,
+    "perf/eval_s": 17.22751212120056
+   }
+  ]
+ }
+}
