@@ -3,9 +3,11 @@
 python scripts/t7833_w1c.py train|eval --seed 611 --out OUT [--smoke]
 
 Training is t7833_run's sp_scratch arm, unchanged; only the seeds, the dev deals and the Unseen table differ.
+Exploratory (not registered): every output says so.
 """
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -35,6 +37,9 @@ def setup():
     R.C.SP_ARMS[ARM] = dict(R.C.SP_ARMS["sp_scratch"])
     telemetry.DEV_FIRST = DEV_FIRST
     c_eval.DEV_NAMES = {k: v.lower() for k, v in TABLES.items()}
+    os.environ["COMPUTE_EXPLORATORY"] = "1"
+    close = R.close_run
+    R.close_run = lambda *a, **kw: close(*a, exploratory=True, **kw)
     return R
 
 
@@ -49,11 +54,11 @@ def evaluate(R, a):
     f.parent.mkdir(parents=True, exist_ok=True)
     run = out / "train" / f"{ARM}_s{a.seed}"
     tr, pt = json.loads((run / "result.json").read_text()), run / "final.pt"
-    if R.sha(pt) != tr["final_sha256"] or tr["smoke"] != a.smoke or tr["provenance"]["commit"] != prov["commit"]:
-        raise SystemExit(f"refusing to evaluate {run.name}: its checkpoint, size or commit does not match")
+    if R.sha(pt) != tr["final_sha256"] or tr["smoke"] != a.smoke:
+        raise SystemExit(f"refusing to evaluate {run.name}: its checkpoint, or size does not match")
     deals = final_deals(a.seed, 40, 5_300_000) if a.smoke else final_deals(a.seed)
     profit = {t: eval_table(str(pt), R.REF, t, deals, workers=a.procs).tolist() for t in TABLES}
-    R.write(f, dict(name=ARM, seed=a.seed, smoke=a.smoke, deals=[deals[0], deals[-1]], unseen=UNSEEN,
+    R.write(f, dict(name=ARM, seed=a.seed, exploratory=True, train_commit=tr["provenance"]["commit"], smoke=a.smoke, deals=[deals[0], deals[-1]], unseen=UNSEEN,
                     provenance=prov, ckpt_sha256=R.sha(pt), hardware=dict(eval=R.hardware(t0)), profit=profit))
     print(f"wrote {f.name}", flush=True)
 
