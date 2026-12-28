@@ -23,7 +23,8 @@ def play_deals(net, ref, tables, deals, belief=None, extra=None):
     """tables[g] = the four seat names of deals[g] ("EGO", "PPO_REF" or a bot). Returns EGO's $ profit per deal.
 
     extra, a dict, collects win (EGO's profit is the table's best) and trades per deal, and with belief = (weight,
-    bias) of a deck head, EGO's per-turn goal NLL under that head and under card counting. Play is unaffected."""
+    bias) of a deck head, EGO's per-turn goal NLL under that head and under card counting, and that head's top-suit
+    probability, whether that suit is the goal, and the tick. Play is unaffected."""
     envs, h, gens, ego = [], {}, {}, []
     for k, (g, seated) in enumerate(zip(deals, tables)):
         e = CEnv()
@@ -61,6 +62,10 @@ def play_deals(net, ref, tables, deals, belief=None, extra=None):
                 deck = torch.softmax(state @ belief[0].T + belief[1], -1)
                 for key, p in (("belief_nll", deck @ torch.from_numpy(IS_GOAL)), ("count_nll", x[:, 45:49])):
                     extra.setdefault(key, []).extend((-torch.log(p.gather(1, goal)[:, 0] + 1e-9)).tolist())
+                conf, top = (deck @ torch.from_numpy(IS_GOAL)).max(-1)
+                extra.setdefault("belief_conf", []).extend(conf.tolist())
+                extra.setdefault("belief_hit", []).extend((top == goal[:, 0]).tolist())
+                extra.setdefault("belief_tick", []).extend(int(envs[r[0]].state()["tick"]) for r in rows)
             for j, (r, a) in enumerate(zip(rows, acts)):
                 h[r[0], r[1]] = state[j:j + 1]
                 envs[r[0]].turn(a)
