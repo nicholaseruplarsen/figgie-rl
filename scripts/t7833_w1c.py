@@ -88,6 +88,8 @@ def setup():
 
 
 def evaluate(R, a):
+    # c_eval.py gained the belief fields after T-7833's inputs were sealed; the eval has its own seal
+    R.INPUTS = R.ROOT / "results/t7833/inputs_w1c_eval.json"
     t0, prov = time.time(), R.stamp(a.smoke)
     out = Path(a.out).resolve()
     f = out / "eval" / f"{ARM}_s{a.seed}.json"
