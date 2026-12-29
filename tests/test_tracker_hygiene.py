@@ -107,3 +107,8 @@ def test_simple_rsrun_refuses_unknown_commit_for_new_runs(tmp_path, monkeypatch)
     monkeypatch.setenv("COMPUTE_EXPLORATORY", "1")
     run = m._SimpleRSRun("p", "n", {}, tmp_path / "r2")
     assert run.meta["code"]["commit_warnings"]
+
+
+def test_short_sha_refused_like_rsrun():
+    with pytest.raises(CommitError):
+        check_commit({"commit": "11aa2c3", "dirty": False})
