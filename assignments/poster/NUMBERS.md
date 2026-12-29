@@ -57,7 +57,7 @@ each file's sha256. The raw files (80 MB, git-ignored) are not in any branch. Th
 | +2.27, +6.61 (inside the Fair Value figure) | `results/t7585/c1_score.json` | 301–308, 4,000 deals | 95% t over seeds |
 | cue recall (inside the same figure) | `results/cue_recall_v2/probe.json` | 3 | none |
 | +4.28 [0.82, 7.75] gated head, matched | `results/t7766/summary.json`, `primary.P1` | 301–308 | 95% t |
-| 6.94 [3.51, 10.38] loss, legacy | `results/t7766/summary.json`, `primary.P2` | 301–308 | 95% t |
+| 6.94 [3.51, 10.38] loss, Yang's bots | `results/t7766/summary.json`, `primary.P2` | 301–308 | 95% t |
 | 1 of 12 runs | `results/t7768/summary.json`, `manipulation.rows`, obs skill above 0.05 | | |
 | 3,000 updates, oracle gains on all three tables | commit 4411044 `results/t7767/interim.json` (private remote), `primary` | 2 | 95% |
 
@@ -88,9 +88,44 @@ The build reads these raw files, draws the charts from them, and stops if a numb
 | Panel | Source |
 |---|---|
 | Benchmark | `results/t5894/confirm_optA/*/result.json`, paired per seed, averaged over both widths |
-| Fixed rule and cue recall | `results/t7585/c1_score.json` (Slots gain is C1a + C1d), `results/cue_recall_v2/probe.json` (`mingru@239`, 3 seeds) |
+| Fixed rule, and cue recall (in the panel on fixes) | `results/t7585/c1_score.json` (Slots gain is C1a + C1d), `results/cue_recall_v2/probe.json` (`mingru@239`, 3 seeds) |
 | Clip | `results/t7607/scores.json`, `scores.A` |
 | Longer training | `results/t7767/final.json`, 2 seeds, exploratory. The Unseen drops have intervals that include zero. |
 | Diverse opponents | `results/t7799/score.json`, `contrasts` |
 | Two fixes | `results/t7766/summary.json`, `results/t7768/summary.json` |
-| Clip × interface | T-7798, pending. The slot is marked in `poster.html`. |
+| Low clip across agents (T-7798) | `results/clip_x_arch/eval/*.json`, checked against `results/clip_x_arch/summary.json` |
+
+### T-7798, clip × interface (last panel)
+
+Profit at clip 0.0125 minus clip 0.2, $/game, mean ± 95% t half width over 6 training seeds (501–506, df 5), 4,000 deals per table
+and seed. Means and intervals are recomputed at build time from the 36 files `results/clip_x_arch/eval/*.json` and must equal
+`results/clip_x_arch/summary.json`, which supplies p (`p_holm`: Holm over 3 tables for the pooled row, over 9 for the agent rows).
+The analysis was fixed in `results/clip_x_arch/PREREG.md` before training. The poster prints the pooled row and the four agent
+values with p or "unresolved" in its text. The other agent values appear only as dots.
+
+| Agent | Matched | Yang's bots | Unseen |
+|---|---|---|---|
+| **Pooled over three agents** | −$0.56 ± 2.16, p = 0.537 | +$7.00 ± 3.01, p = 0.006 | +$1.95 ± 1.06, p = 0.010 |
+| Valuation Slots | +$5.79 ± 2.77, p = 0.027 | +$8.27 ± 6.22, p = 0.127 | +$0.77 ± 3.54, p = 1.000 |
+| Belief Hypernetwork | −$5.25 ± 3.91, p = 0.127 | +$3.88 ± 4.22, p = 0.258 | +$4.42 ± 2.48, p = 0.048 |
+| Yang (2026) PPO | −$2.21 ± 5.83, p = 1.000 | +$8.85 ± 8.30, p = 0.204 | +$0.66 ± 2.39, p = 1.000 |
+
+Low clip is better against Yang's bots and on Unseen when pooled. Matched is unresolved when pooled and differs by agent, so the poster does
+not say that low clip helps against Matched opponents. Only Slots on Matched and the Hypernetwork on Unseen survive Holm alone.
+
+### Other printed values
+
+The poster prints "Yang's bots" for the table that the raw results call `Legacy` (`T_eval`).
+
+| Panel | Printed | Key |
+|---|---|---|
+| Benchmark, Matched | Belief Hypernetwork +$18.19, Valuation Slots +$9.93, Concatenated +$2.81, Compressed +$1.18, Goal-Aware Oracle +$77.46 | per-game `profit`, arm minus `base_cc` |
+| Benchmark, Yang's bots | Belief Hypernetwork +$3.36, Valuation Slots +$10.20, Concatenated +$6.62, Compressed +$4.04, Goal-Aware Oracle +$60.28 | per-game `profit`, arm minus `base_cc` |
+| Benchmark, Unseen | Belief Hypernetwork +$0.18, Valuation Slots +$0.40, Concatenated +$0.02, Compressed −$1.41, Goal-Aware Oracle +$48.42 | per-game `profit`, arm minus `base_cc` |
+| Fixed rule | +$2.27 fixed rule, +$6.61 Slots | `rows` C1a, C1a + C1d |
+| Longer training, Matched | Valuation Slots $40.26, Belief Hypernetwork $38.66, Yang (2026) PPO $30.07 | `levels.6000.<arm>_Matched` |
+| Longer training, Unseen | Valuation Slots −$3.46, Belief Hypernetwork −$7.65, Yang (2026) PPO $1.49 | `levels.6000.<arm>_Unseen` |
+| Diverse opponents, Matched | Hypernetwork −$4.32, Slots −$3.43 | `contrasts.fcp_vs_matched_<arm>\|Matched` |
+| Diverse opponents, Yang's bots | Hypernetwork +$7.21, Slots +$4.88 | `contrasts.fcp_vs_matched_<arm>\|Legacy` |
+| Diverse opponents, Unseen | Hypernetwork +$1.12, Slots −$2.02 | `contrasts.fcp_vs_matched_<arm>\|Unseen` |
+| Running text | 55.4%, +$5.18, [3.97, 6.39], 0.0012, $86.55, 0 of 8, 0.84–2.21, +$2.00, [0.74, 3.27], $6.94, 1 of 12 | `raw_numbers()` in `build_poster_html.py` gives the field of each |
