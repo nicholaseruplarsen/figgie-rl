@@ -26,7 +26,7 @@ _MM_ORDER = ("base_spread", "risk_aversion", "uncertainty_weight", "signal_weigh
 
 class _Buffers(C.Structure):
     _fields_ = [(n, C.c_void_p) for n in ("obs", "mask", "reward", "terminal", "truncation", "seat", "goal", "deck",
-                                          "final_reward", "profit")]
+                                          "final_reward", "profit", "hands")]
 
 
 def _load():
@@ -36,7 +36,7 @@ def _load():
     P, I, D, U = C.c_void_p, C.c_int, C.c_double, C.c_uint64
     for name, res, args in (
         ("fg_env_new", P, []), ("fg_env_free", None, [P]), ("fg_env_config", None, [P, I, I, P, P]),
-        ("fg_env_seed", None, [P, U]), ("env_start_play", None, [P, U, P, P, I]),
+        ("fg_env_seed", None, [P, U]), ("fg_env_learner", I, [P]), ("env_start_play", None, [P, U, P, P, I]),
         ("env_start_episode", None, [P, P, P]), ("env_peek", I, [P]), ("env_turn", None, [P, I]),
         ("env_advance", I, [P]), ("fg_env_observe", D, [P, I, P, P]), ("fg_env_final_reward", D, [P, I]),
         ("fg_env_slots", None, [P, I, P, P]), ("fg_env_state", None, [P, P]), ("fg_env_orders", I, [P, P]),
@@ -92,6 +92,9 @@ class CEnv:
         s = None if opp_seeds is None else np.array(opp_seeds, np.uint64)
         _lib.env_start_episode(self._h, _ptr(k), _ptr(s))
 
+    def learner(self):
+        return _lib.fg_env_learner(self._h)
+
     def peek(self):
         return _lib.env_peek(self._h)
 
@@ -144,7 +147,7 @@ class CFiggieVec:
     """num_envs games stepped in one C call; arrays are allocated once and overwritten by every step.
 
     opponents: three scripted-bot names (the learner takes a random seat), or None for pure self-play, where each
-    row is whichever seat acts next and `seat` says which. goal/deck are the ground-truth labels of that row's game.
+    row is whichever seat acts next and `seat` says which. goal/deck/hands are the ground-truth labels of that row's game.
     Env i is seeded like FiggieEnv(seed=seed + i). Finished games restart inside step(); terminals flags them and
     final_rewards / profits hold all four seats' outcome.
     """
@@ -161,9 +164,10 @@ class CFiggieVec:
         self.decks = np.zeros(n, np.int32)
         self.final_rewards = np.zeros((n, N_PLAYERS), np.float32)
         self.profits = np.zeros((n, N_PLAYERS), np.float64)
+        self.hands = np.zeros((n, N_PLAYERS, 4), np.int32)
         self.actions = np.zeros(n, np.int32)
         arrays = (self.observations, self.action_masks, self.rewards, self.terminals, self.truncations, self.seats,
-                  self.goals, self.decks, self.final_rewards, self.profits)
+                  self.goals, self.decks, self.final_rewards, self.profits, self.hands)
         buf = _Buffers(*[_ptr(a) for a in arrays])
         kinds = None if opponents is None else np.array([BOT_KINDS[o] for o in opponents], np.int32)
         seeds = np.arange(seed, seed + n, dtype=np.uint64)

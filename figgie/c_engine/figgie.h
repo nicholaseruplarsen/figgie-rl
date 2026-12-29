@@ -61,6 +61,7 @@ typedef struct {
     Rng order_rng;          /* play() stream, Random(seed*7919+1) */
     int32_t use_env_rng;    /* 1: seat order drawn from rng, as FiggieEnv does */
     int32_t order[NP], pos, started, done;
+    int32_t learner;        /* env_start_episode's learner seat */
     int32_t actor;          /* seat awaiting an external action, -1 when the game is over */
     /* per-seat learner bookkeeping (Featurizer + FiggieEnv reward) */
     int32_t counts[NP][NS]; /* card counts at the seat's last observation */

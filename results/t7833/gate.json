@@ -1,0 +1,37 @@
+{
+ "job": "1e82be02",
+ "commit": "42ed7690b7ce",
+ "gpu": "RTX A4500 20 GB, driver 550.142",
+ "torch": "2.8.0+cu128",
+ "jax": "0.12.2",
+ "tests_passed": 28,
+ "pin_differing_obs_values": 0,
+ "pin_obs_values": 680000,
+ "sp_h": {
+  "env_s_per_update": 0.93,
+  "learn_s_per_update": 14.7,
+  "dev_eval_s": 7.0,
+  "peak_vram_mib": 15335,
+  "peak_ram_gb": 2.2,
+  "cpu_cores": 3.4
+ },
+ "c_sec_per_update": {
+  "128": 0.68,
+  "256": 0.71,
+  "512": 0.74,
+  "1024": 0.91
+ },
+ "c_dev_eval_s": {
+  "128": 2.5,
+  "256": 2.9,
+  "512": 4.1,
+  "1024": 8.2
+ },
+ "c_peak_vram_gb": {
+  "128": 0.35,
+  "256": 0.35,
+  "512": 0.45,
+  "1024": 0.7
+ },
+ "c_peak_ram_gb": 1.6
+}

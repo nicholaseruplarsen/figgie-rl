@@ -17,7 +17,7 @@ import math
 import re
 
 WIDTH_RATIO_FLAG = 4.0
-_HEX = re.compile(r"^[0-9a-f]{7,40}$")
+_HEX = re.compile(r"^[0-9a-f]{40}$")  # full sha, as rsrun.init (platform 7369edf)
 
 
 # ---- interval scoring -------------------------------------------------------------------------------------------

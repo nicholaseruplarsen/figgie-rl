@@ -35,7 +35,7 @@ def sample(logits, generator=None):
 
 
 class _Half:
-    def __init__(self, n, seed, device, threads, hidden):
+    def __init__(self, n, seed, device, threads, hidden, hands=False):
         self.env = CFiggieVec(n, seed=seed, threads=threads)
         self.n, self.cuda = n, device.type == "cuda"
         e = self.env
@@ -43,6 +43,8 @@ class _Half:
         self.host = [torch.from_numpy(a) for a in
                      (e.observations, e.action_masks, e.rewards, e.terminals, e.seats, e.decks, e.goals,
                       e.final_rewards)]
+        if hands:
+            self.host.append(torch.from_numpy(e.hands))
         if self.cuda:
             self.staging = [torch.empty_like(t).pin_memory() for t in self.host]
             self.actions = torch.empty(n, dtype=torch.int64).pin_memory()
@@ -59,25 +61,30 @@ class _Half:
 
 
 class Rollout:
-    def __init__(self, policy, num_envs, steps, device="cuda", seed=0, threads=1, generator=None):
+    """label(hands [n, 4, 4], seat, goal) -> dict of tensors adds privileged training targets to the returned data,
+    e.g. pbs_torch.labels. The policy never receives them. start_state is every seat's recurrent state at row 0."""
+
+    def __init__(self, policy, num_envs, steps, device="cuda", seed=0, threads=1, generator=None, label=None):
         assert num_envs % 2 == 0
         self.device = device = torch.device(device)
         self.policy, self.steps, self.generator = policy.to(device).eval(), steps, generator
+        self.label = label
         n = num_envs // 2
-        self.halves = [_Half(n, seed + i * n, device, threads, policy.hidden) for i in range(2)]
+        self.halves = [_Half(n, seed + i * n, device, threads, policy.hidden, label is not None) for i in range(2)]
 
         def buf(*shape, dtype=torch.float32):
             return torch.zeros((steps, num_envs, *shape), dtype=dtype, device=device)
 
         self.data = dict(obs=buf(85), mask=buf(257, dtype=torch.bool), h=buf(policy.hidden),
-                         action=buf(dtype=torch.int64), logp=buf(), value=buf(), belief=buf(N_DECKS), reward=buf(),
+                         action=buf(dtype=torch.int64), logp=buf(), value=buf(),
+                         belief=buf(getattr(policy, "belief_dim", N_DECKS)), reward=buf(),
                          seat=buf(dtype=torch.int32), deck=buf(dtype=torch.int32), goal=buf(dtype=torch.int32),
                          # set on the row where a game just ended: the next row starts a new game
                          done=buf(dtype=torch.bool), final_reward=buf(4))
 
     @torch.no_grad()
     def _infer(self, half, t, cols):
-        obs, mask, reward, terminal, seat, deck, goal, final = half.upload(self.device)
+        obs, mask, reward, terminal, seat, deck, goal, final, *hands = half.upload(self.device)
         d = self.data
         # rewards, terminals and final rewards describe the step that led here
         d["reward"][t, cols], d["done"][t, cols], d["final_reward"][t, cols] = reward, terminal, final
@@ -90,6 +97,11 @@ class Rollout:
         for k, v in (("obs", obs), ("mask", mask), ("h", h), ("action", action), ("logp", logp), ("value", value),
                      ("belief", belief), ("seat", seat), ("deck", deck), ("goal", goal)):
             d[k][t, cols] = v
+        if hands:
+            for k, v in self.label(hands[0], seat, goal).items():
+                if k not in d:
+                    d[k] = torch.zeros((self.steps, 2 * half.n, *v.shape[1:]), dtype=v.dtype, device=self.device)
+                d[k][t, cols] = v
         if half.cuda:
             half.actions.copy_(action, non_blocking=True)
             half.event.record()
@@ -105,6 +117,7 @@ class Rollout:
         """T steps of every game. done/reward/final_reward at row t refer to the transition into row t."""
         n = self.halves[0].n
         cols = [slice(0, n), slice(n, 2 * n)]
+        self.start_state = torch.cat([half.h for half in self.halves])
         for half, c in zip(self.halves, cols):
             self._infer(half, 0, c)
         for t in range(1, self.steps + 1):
