@@ -214,7 +214,8 @@ def clip_chart(curve):
            text(x(.0125), 37, "low clip", HYPER, "middle", True), text(x(.283), 17.6, "standard", SOFT, "middle", True)]
     for v in (10, 15, 20):
         out += [line(22, y(v), 250, y(v)), text(18, min(y(v), 40) + 3.7, f"${v}", SOFT, "end")]
-    out.append(f'<polyline points="{" ".join(f"{x(p["clip"]):.1f},{y(p["mean"]):.1f}" for p in curve)}" fill="none" stroke="{INK}" stroke-width="1"/>')
+    points = " ".join(f"{x(p['clip']):.1f},{y(p['mean']):.1f}" for p in curve)
+    out.append(f'<polyline points="{points}" fill="none" stroke="{INK}" stroke-width="1"/>')
     for p in curve:
         out += [line(x(p["clip"]), y(p["ci_lo"]), x(p["clip"]), y(p["ci_hi"]), INK, 1.5, 'stroke-opacity=".5"'), dot(x(p["clip"]), y(p["mean"]), INK)]
     out += [text(x(p["clip"]), 53, f'{p["clip"]:g}'.lstrip("0"), SOFT, "middle") for p in curve]
