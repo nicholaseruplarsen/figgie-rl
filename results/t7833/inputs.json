@@ -1,0 +1,22 @@
+{
+ "results/t7833/PREREG.md": "3cf02054254720d19ebb131ddf632bd84c6fcd21ccf740091e79a5daf738aec9",
+ "scripts/t7833_core.py": "17624082ad658d960b98f5ef00c660a067811b436a1ae4706d6cc7eb6ffae977",
+ "scripts/t7833_run.py": "0ae919045d20225bdcf8a4b9b537ede812fb233e1074bc4f1d2ff58a18370062",
+ "scripts/t7833_score.py": "f74a49b187fd460d24ca2c1394b019e8cbceb183d6d437924aa24562567fc075",
+ "scripts/t7833_job.sh": "4098062ec8b269d3c511b12e4e8ffbf5453beb260f85d6e47fe15b9eb7d8fdc8",
+ "figgie/selfplay/jax_ppo.py": "cea6401fdb5894e8bac28cfed7cb2c16fdef9a1b668046280882f2c5a9d33729",
+ "figgie/selfplay/jax_run.py": "7d4c607f9ba75f10941382e03ed241397c7027f87a059c7e6efdb0d6594db701",
+ "figgie/jax_env.py": "a96a54e6fbb89da5a38df91ba8f1548aca223476a644b5c2d8fa5b78af803a80",
+ "figgie/c_env.py": "e85263862d7d0378195becbf9c69835d54a3850eba17606ebb15b641d270ab97",
+ "figgie/c_eval.py": "d36a702b189a72d88797c5b25ddef645d85353895d376ef0e9a09b3ef10eb7c2",
+ "figgie/telemetry.py": "f081e2ef184dcfee7f2fdd09d968b55594b1c1f5d62735d637c3423070c71162",
+ "figgie/c_engine/__init__.py": "a348f1c12ae092024e98513bf368d5ec313fa0dcbb92c6cb1ff390f890e4b582",
+ "figgie/c_engine/env.c": "4ea1e9ff2eb37cb6d7f29f2e6146bb4af194d11bc5991f23cdcf6f92245133f1",
+ "figgie/c_engine/figgie.h": "d77c4e2275a304c45ca1a541eef852c9e0fdcd6eb917bbce01323ca9fc93ed25",
+ "scripts/neon_e2b_train_eval.py": "c1aeabfa6ddb985759972eedde8f020d6ea1bc53309d019a27827853612b151e",
+ "checkpoints/ppo_v2.pt": "edf5e8fb32dc4b61d2700f3c6cce5030c3facdeedfa3c90a93f64368b066f8c4",
+ "checkpoints/t5894/bc_h128_tclean.pt": "5f12231f11307e2b3cbee6c33c62b786bea2763525b1ab20148064a2dc3fd9d7",
+ "checkpoints/t5894/bc_h512_tclean.pt": "7e568c7f24e87f9c08dcce1069b98583183737a6ded7c8dc810bbf67dbf1f17b",
+ "figgie/c_engine/bots.c": "31f88a59b5dd7436478a57ae4098afc3c6a1b4aeb7b250fc198ee2d1cea0c2bb",
+ "figgie/c_engine/engine.c": "d8e8f7ace38508f8519c4cc5489aca613fa339f8b6cae4835457892dd6cfe001"
+}
