@@ -17,19 +17,25 @@ def from_torch(state_dict):
     return {k: jnp.asarray(v.detach().cpu().numpy()) for k, v in state_dict.items()}
 
 
-def forward(w, obs, h, mask):
-    """c_torch.Policy.forward in JAX: (masked logits, value, deck logits, new recurrent state)."""
-    def lin(name, x):
-        return x @ w[name + ".weight"].T + w[name + ".bias"]
+def linear(w, name, x):
+    return x @ w[name + ".weight"].T + w[name + ".bias"]
 
-    e = jnp.tanh(lin("ac.enc.2", jnp.tanh(lin("ac.enc.0", obs))))
+
+def recurrent(w, obs, h):
+    """Encoder and GRU cell: the new recurrent state."""
+    e = jnp.tanh(linear(w, "ac.enc.2", jnp.tanh(linear(w, "ac.enc.0", obs))))
     ir, iz, in_ = jnp.split(e @ w["ac.gru.weight_ih"].T + w["ac.gru.bias_ih"], 3, -1)
     hr, hz, hn = jnp.split(h @ w["ac.gru.weight_hh"].T + w["ac.gru.bias_hh"], 3, -1)
     r, z = jax.nn.sigmoid(ir + hr), jax.nn.sigmoid(iz + hz)
     n = jnp.tanh(in_ + r * hn)
-    h = (1 - z) * n + z * h
-    logits = jnp.where(mask, lin("ac.actor", h), -1e9)
-    return logits, lin("ac.critic", h)[:, 0], lin("belief", h), h
+    return (1 - z) * n + z * h
+
+
+def forward(w, obs, h, mask):
+    """c_torch.Policy.forward in JAX: (masked logits, value, deck logits, new recurrent state)."""
+    h = recurrent(w, obs, h)
+    logits = jnp.where(mask, linear(w, "ac.actor", h), -1e9)
+    return logits, linear(w, "ac.critic", h)[:, 0], linear(w, "belief", h), h
 
 
 def _first_look(states):
@@ -48,7 +54,7 @@ def init(key, num_envs, hidden=128):
                 h=jnp.zeros((n, 4, hidden), jnp.float32))
 
 
-def step(w, c, _, opp=None, lift_alpha=0.0, slim=False):
+def step(w, c, _, opp=None, lift_alpha=0.0, slim=False, *, forward=forward, label=None):
     """opp = (opponent parameters, [num_envs, 4] bool): the flagged seats play those parameters instead of w."""
     n = c["seat"].shape[0]
     rows, seat = jnp.arange(n), c["seat"]
@@ -67,6 +73,8 @@ def step(w, c, _, opp=None, lift_alpha=0.0, slim=False):
                deck=s.deck, goal=s.goal, reward=c["reward"], done=c["done"], final_reward=c["final_reward"])
     if slim:                                          # PPO recomputes both, and h alone is GBs per game batch
         del out["h"], out["belief"]
+    if label is not None:                            # training targets only: the forward above never sees them
+        out.update(label(s, seat))
     hs = c["h"].at[rows, seat].set(h_new)
 
     before = s.trades_per_suit
@@ -94,7 +102,11 @@ def step(w, c, _, opp=None, lift_alpha=0.0, slim=False):
     return c, out
 
 
-@partial(jax.jit, static_argnames=("steps", "slim"))
-def collect(w, carry, steps, opp=None, lift_alpha=0.0, slim=False):
-    """(carry, data): data fields are [T, num_envs, ...]."""
-    return jax.lax.scan(partial(step, w, opp=opp, lift_alpha=lift_alpha, slim=slim), carry, None, length=steps)
+@partial(jax.jit, static_argnames=("steps", "slim", "forward", "label"))
+def collect(w, carry, steps, opp=None, lift_alpha=0.0, slim=False, *, forward=forward, label=None):
+    """(carry, data): data fields are [T, num_envs, ...].
+
+    forward swaps the network (same signature as forward above). label(states, seat) -> dict adds privileged training
+    targets to data, e.g. pbs_jax.labels."""
+    return jax.lax.scan(partial(step, w, opp=opp, lift_alpha=lift_alpha, slim=slim,
+                                forward=forward, label=label), carry, None, length=steps)

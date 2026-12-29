@@ -49,3 +49,26 @@ It times rollouts only, with an untrained policy and no learner update.
 
 All games in a JAX batch start and end together, so 128 steps cover 32 of a game's 240 ticks. Collect 960 steps, one whole
 game, if every training batch should contain all phases and the final reward.
+
+### Opponent-hand belief (PBS)
+
+`figgie/pbs.py` defines a 20-number belief (goal suit, the three opponents' suit counts, and per suit whether some
+opponent holds at least as many cards as you), its targets, the valuation slots priced with it, and its loss.
+`figgie/selfplay/pbs_torch.py` and `pbs_jax.py` hold the policy with its belief head, valuation slots and hypernetwork.
+The hidden hands reach only the loss, through `label`:
+
+```python
+from figgie.pbs import PBSLossConfig
+from figgie.selfplay import jax_run, pbs_jax
+from figgie.selfplay.pbs_torch import PBSPolicy
+
+w = jax_run.from_torch(PBSPolicy().state_dict())
+carry = jax_run.init(jax.random.PRNGKey(0), 1024)
+h0 = carry["h"]
+carry, data = jax_run.collect(w, carry, 960, forward=pbs_jax.forward, label=pbs_jax.labels)
+update = pbs_jax.make_update(tx, rl_loss, PBSLossConfig(pbs_loss_coef=0.5))   # tx: optax; rl_loss(logits, value, data)
+w, opt_state, stats = update(w, opt_state, data, h0)
+```
+
+With the C env, use `Rollout(policy, envs, steps, label=pbs_torch.labels)`, then
+`pbs_torch.co_training_loss(policy, data, rollout.start_state, rl_loss)`.
