@@ -43,6 +43,10 @@ look. Training and recording deals are listed because they must not be reused as
 | 3000000 | 3059999 | T_clean_rs, T_eval, T_heldout | 501-506 | T-7798 | 2026-12-24 | opened |
 | 2900000 | 2900039 | T_clean_rs, T_eval, T_heldout | 501-506 | T-7798, T-7833 (smoke) | 2026-12-25 | development |
 | 3100000 | 3100199 | T_clean_rs, T_eval, T_heldout | all | T-7833 (in-training dev evals) | 2026-12-25 | development |
+| 7600000 | 7600999 | JAX training streams (root key 7600000 + seed) | 601-606, 798 | E3-Kyle | not opened | reserved |
+| 7700000 | 7709999 | JAX reset keys, smoke and pilot | 798 | E3-Kyle | not opened | reserved |
+| 7710000 | 7719999 | JAX reset keys, synthetic development | 601-606 | E3-Kyle | not opened | reserved |
+| 7800000 | 7859999 | final deals: JAX reset keys and engine deals | 601-606 | E3-Kyle | not opened | reserved |
 
 T-7585 covers its main analysis and C1, the FairValue comparison sealed in `results/t7585/C1_PREREG.md`.
 
@@ -58,3 +62,7 @@ play 4000 deals per seed, on the other tables 1000.
 T-7767 and T-7768 reserved overlapping blocks on parallel branches. T-7767's test deals, 2,610,000 to 2,610,999 and 2,620,000 to 2,620,999,
 are also the test deals of T-7768 seeds 301 and 302, which was scored first (2026-12-22, 22:38 UTC). The block is therefore T-7768's in the
 table, and by the rule above the T-7767 results on it are exploratory. The two studies are not independent evidence.
+
+E3-Kyle's rows cover two generators. In JAX a number is a reset key, `jax_env.reset(PRNGKey(n))`. In the C engine deal n
+is played with seed 1,000,000 + n, so its final deals use engine seeds 8,800,000 to 8,859,999. None of these numbers
+falls in another row, before or after the offset.
