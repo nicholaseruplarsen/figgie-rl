@@ -41,9 +41,12 @@ class FiggieEnv:
         self.beta, self.gamma, self.lift_alpha, self.scale = beta, gamma, lift_alpha, reward_scale
         self.cfg = cfg or Config()
 
-    def reset(self):
-        self.g = Game(self.cfg, self.rng.getrandbits(48))
-        self.seat = self.rng.randrange(self.g.n)
+    def reset(self, *, deal_seed=None, seat=None):
+        """Optionally pin the deal and learner seat for paired benchmarks."""
+        self.g = Game(self.cfg, self.rng.getrandbits(48) if deal_seed is None else deal_seed)
+        self.seat = self.rng.randrange(self.g.n) if seat is None else seat
+        if not 0 <= self.seat < self.g.n:
+            raise ValueError("invalid learner seat")
         self.opp_ids, opps = self.sample_opps(self.rng)
         self.agents = {}
         k = 0
